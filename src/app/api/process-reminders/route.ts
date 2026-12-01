@@ -12,7 +12,6 @@ function escapeHtml(value: string) {
       '"': "&quot;",
       "'": "&#39;",
     };
-
     return entities[char];
   });
 }
@@ -31,9 +30,7 @@ function getLocalDateAndTime(timezone: string) {
   const parts = formatter.formatToParts(new Date());
   const values: Record<string, string> = {};
 
-  for (const part of parts) {
-    values[part.type] = part.value;
-  }
+  for (const part of parts) values[part.type] = part.value;
 
   return {
     date: `${values.year}-${values.month}-${values.day}`,
@@ -44,7 +41,6 @@ function getLocalDateAndTime(timezone: string) {
 function daysBetween(today: string, dueDate: string) {
   const todayTime = new Date(`${today}T00:00:00.000Z`).getTime();
   const dueTime = new Date(`${dueDate}T00:00:00.000Z`).getTime();
-
   return Math.round((dueTime - todayTime) / 86400000);
 }
 
@@ -59,10 +55,35 @@ function isValidTimeZone(timezone: string) {
 
 function getReminderTimeMinutes(value: string) {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
-
   if (!match) return null;
-
   return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function getTemplateType(reminderType: string) {
+  if (reminderType.startsWith("before_")) return "before_due";
+  if (reminderType === "on_due_date") return "due_today";
+  if (reminderType.startsWith("after_")) return "overdue";
+  return null;
+}
+
+function renderBody(template: string, values: Record<string, string>) {
+  return template.replace(
+    /\{\{([a-z_]+)\}\}/gi,
+    (match, key: string) => {
+      const value = values[key.toLowerCase()];
+      return value === undefined ? match : escapeHtml(value);
+    }
+  ).replace(/\r?\n/g, "<br>");
+}
+
+function renderSubject(template: string, values: Record<string, string>) {
+  return template.replace(
+    /\{\{([a-z_]+)\}\}/gi,
+    (match, key: string) => {
+      const value = values[key.toLowerCase()];
+      return value === undefined ? match : value.replace(/[\r\n]/g, " ");
+    }
+  );
 }
 
 export async function GET(request: Request) {
@@ -77,10 +98,7 @@ export async function GET(request: Request) {
   }
 
   if (request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
-    return NextResponse.json(
-      { error: "Unauthorized." },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
   if (!apiKey) {
@@ -92,20 +110,15 @@ export async function GET(request: Request) {
 
   try {
     const resend = new Resend(apiKey);
+    const testInvoiceId = process.env.TEST_INVOICE_ID;
 
-  const testInvoiceId = process.env.TEST_INVOICE_ID;
+    let invoiceQuery = supabaseAdmin.from("invoices").select("*");
 
-let invoiceQuery = supabaseAdmin
-  .from("invoices")
-  .select("*");
+    if (testInvoiceId) {
+      invoiceQuery = invoiceQuery.eq("id", testInvoiceId);
+    }
 
-if (testInvoiceId) {
-  invoiceQuery = invoiceQuery.eq("id", testInvoiceId);
-}
-
-const { data: invoices, error: invoiceError } =
-  await invoiceQuery;
-
+    const { data: invoices, error: invoiceError } = await invoiceQuery;
     if (invoiceError) throw invoiceError;
 
     let checked = 0;
@@ -114,6 +127,7 @@ const { data: invoices, error: invoiceError } =
     let failed = 0;
 
     const settingsCache = new Map<string, any>();
+    const templatesCache = new Map<string, any[]>();
 
     for (const invoice of invoices ?? []) {
       if (String(invoice.status).toLowerCase() === "paid") {
@@ -130,7 +144,7 @@ const { data: invoices, error: invoiceError } =
 
       let settings = settingsCache.get(invoice.user_id);
 
-      if (!settings) {
+      if (!settingsCache.has(invoice.user_id)) {
         const { data, error } = await supabaseAdmin
           .from("reminder_settings")
           .select("*")
@@ -152,6 +166,24 @@ const { data: invoices, error: invoiceError } =
         continue;
       }
 
+      let templates = templatesCache.get(invoice.user_id);
+
+      if (!templatesCache.has(invoice.user_id)) {
+        const { data, error } = await supabaseAdmin
+          .from("email_templates")
+          .select("template_type, subject, body, enabled")
+          .eq("user_id", invoice.user_id);
+
+        if (error) {
+          console.error("Email templates error:", error);
+          failed++;
+          continue;
+        }
+
+        templates = data ?? [];
+        templatesCache.set(invoice.user_id, templates);
+      }
+
       const timezone = settings.timezone || "UTC";
 
       if (!isValidTimeZone(timezone)) {
@@ -162,13 +194,11 @@ const { data: invoices, error: invoiceError } =
 
       const local = getLocalDateAndTime(timezone);
 
-     const reminderTimeValue = String(
-  settings.reminder_time || "09:00"
-).trim().slice(0, 5);
+      const reminderTimeValue = String(settings.reminder_time || "09:00")
+        .trim()
+        .slice(0, 5);
 
-const reminderTime = getReminderTimeMinutes(
-  reminderTimeValue
-);
+      const reminderTime = getReminderTimeMinutes(reminderTimeValue);
 
       if (reminderTime === null) {
         console.error("Invalid reminder delivery time.");
@@ -182,7 +212,6 @@ const reminderTime = getReminderTimeMinutes(
       }
 
       const daysUntilDue = daysBetween(local.date, invoice.due_date);
-
       const reminders: { type: string; label: string }[] = [];
 
       const beforeDays = Array.isArray(settings.days_before_due)
@@ -215,18 +244,49 @@ const reminderTime = getReminderTimeMinutes(
       }
 
       for (const reminder of reminders) {
-        // Atomically claim this reminder.
-        // Only one scheduler run can claim it.
-        const { data: logId, error: claimError } = await supabaseAdmin.rpc(
-          "claim_reminder_log",
-          {
+        const { data: latestInvoice, error: latestInvoiceError } =
+          await supabaseAdmin
+            .from("invoices")
+            .select("status, amount, currency")
+            .eq("id", invoice.id)
+            .eq("user_id", invoice.user_id)
+            .maybeSingle();
+
+        if (latestInvoiceError) {
+          console.error("Latest invoice check failed:", latestInvoiceError);
+          failed++;
+          continue;
+        }
+
+        if (!latestInvoice) {
+          skipped++;
+          break;
+        }
+
+        if (String(latestInvoice.status).toLowerCase() === "paid") {
+          skipped++;
+          break;
+        }
+
+        const templateType = getTemplateType(reminder.type);
+        const template = templates?.find(
+          (item) => item.template_type === templateType
+        );
+
+        // Do not send a reminder when its template is disabled.
+        if (!template || !template.enabled) {
+          skipped++;
+          continue;
+        }
+
+        const { data: logId, error: claimError } =
+          await supabaseAdmin.rpc("claim_reminder_log", {
             p_invoice_id: invoice.id,
             p_user_id: invoice.user_id,
             p_reminder_type: reminder.type,
             p_due_date: invoice.due_date,
             p_recipient_email: invoice.customer_email,
-          }
-        );
+          });
 
         if (claimError) {
           console.error("Reminder claim error:", claimError);
@@ -234,43 +294,69 @@ const reminderTime = getReminderTimeMinutes(
           continue;
         }
 
-        // Null means another scheduler run already claimed it,
-        // or this reminder was already sent.
         if (!logId) {
           skipped++;
           continue;
         }
 
-        const safeName = escapeHtml(
-          String(invoice.customer_name ?? "Customer")
-        );
-
-        const safeInvoice = escapeHtml(
-          String(invoice.invoice_number ?? "")
-        );
-
-        const safeCurrency = escapeHtml(
-          String(invoice.currency ?? "")
-        );
-
-        const safeDueDate = escapeHtml(String(invoice.due_date));
-
         try {
+          const { data: payments, error: paymentsError } =
+            await supabaseAdmin
+              .from("payments")
+              .select("amount")
+              .eq("invoice_id", invoice.id)
+              .eq("user_id", invoice.user_id);
+
+          if (paymentsError) throw paymentsError;
+
+          const totalPaid = (payments ?? []).reduce(
+            (sum, payment) => sum + Number(payment.amount || 0),
+            0
+          );
+
+          const totalAmount = Number(latestInvoice.amount || 0);
+          const remainingBalance = Math.max(0, totalAmount - totalPaid);
+
+          if (remainingBalance <= 0) {
+            skipped++;
+            await supabaseAdmin
+              .from("reminder_logs")
+              .update({
+                status: "skipped",
+                error_message: "No outstanding balance remains.",
+                claimed_at: null,
+              })
+              .eq("id", logId);
+            continue;
+          }
+
+          const values: Record<string, string> = {
+            customer_name: String(invoice.customer_name ?? "Customer"),
+            invoice_number: String(invoice.invoice_number ?? ""),
+            due_date: String(invoice.due_date),
+            currency: String(latestInvoice.currency ?? invoice.currency ?? ""),
+            remaining_balance: remainingBalance.toFixed(2),
+            amount: totalAmount.toFixed(2),
+            business_name: String(settings.business_name || "BillChaser"),
+          };
+
+          const subject = renderSubject(
+            String(template.subject || "Payment reminder"),
+            values
+          );
+
+          const body = renderBody(
+            String(template.body || "Please arrange payment for your outstanding balance."),
+            values
+          );
+
           const { data, error } = await resend.emails.send({
             from: "BillChaser <onboarding@resend.dev>",
             to: [invoice.customer_email],
-            subject: `Payment Reminder: Invoice ${invoice.invoice_number}`,
+            subject,
             html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
-                <h2>Payment Reminder</h2>
-                <p>Dear ${safeName},</p>
-                <p>This is a friendly reminder that your invoice is still outstanding.</p>
-                <p><strong>Invoice:</strong> ${safeInvoice}</p>
-                <p><strong>Amount:</strong> ${safeCurrency} ${Number(invoice.amount).toFixed(2)}</p>
-                <p><strong>Due date:</strong> ${safeDueDate}</p>
-                <p>This reminder is being sent ${reminder.label}.</p>
-                <p>Please arrange payment at your earliest convenience.</p>
-                <p>Thank you,<br />BillChaser</p>
+              <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;line-height:1.6;white-space:normal;">
+                ${body}
               </div>
             `,
           });

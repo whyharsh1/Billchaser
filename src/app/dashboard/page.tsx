@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { createClient } from "../lib/supabase";
 
 type Invoice = {
@@ -18,29 +19,23 @@ type Invoice = {
 
 function getTodayString() {
   const today = new Date();
-
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 }
 
 function getDaysUntilDue(dueDate: string) {
   const today = getTodayString();
-
   const due = new Date(`${dueDate}T00:00:00Z`).getTime();
   const current = new Date(`${today}T00:00:00Z`).getTime();
 
   if (!Number.isFinite(due)) return null;
-
   return Math.round((due - current) / 86400000);
 }
 
 function getInvoiceStatus(invoice: Invoice) {
-  if (invoice.status?.toLowerCase() === "paid") {
-    return "Paid";
-  }
+  if (invoice.status?.toLowerCase() === "paid") return "Paid";
 
   const difference = getDaysUntilDue(invoice.due_date);
 
@@ -66,10 +61,10 @@ function formatAmount(amount: number, currency: string) {
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency,
+      currency: currency || "USD",
     }).format(amount);
   } catch {
-    return `${currency} ${amount.toFixed(2)}`;
+    return `${currency || "USD"} ${amount.toFixed(2)}`;
   }
 }
 
@@ -78,7 +73,6 @@ function getCurrencyTotals(invoices: Invoice[]) {
 
   invoices.forEach((invoice) => {
     const currency = invoice.currency || "USD";
-
     totals[currency] =
       (totals[currency] || 0) + Number(invoice.amount || 0);
   });
@@ -86,39 +80,42 @@ function getCurrencyTotals(invoices: Invoice[]) {
   return Object.entries(totals);
 }
 
+function formatCurrencyTotals(invoices: Invoice[]) {
+  const totals = getCurrencyTotals(invoices);
+
+  if (totals.length === 0) return ["0"];
+
+  return totals.map(([currency, amount]) =>
+    formatAmount(amount, currency)
+  );
+}
+
 function getStatusStyle(status: string) {
   switch (status) {
     case "Paid":
-      return "bg-emerald-100 text-emerald-700";
+      return "border-emerald-400/20 bg-emerald-400/10 text-emerald-300";
     case "Overdue":
-      return "bg-red-100 text-red-700";
+      return "border-rose-400/20 bg-rose-400/10 text-rose-300";
     case "Due Soon":
-      return "bg-amber-100 text-amber-700";
+      return "border-amber-400/20 bg-amber-400/10 text-amber-300";
     default:
-      return "bg-slate-100 text-slate-700";
+      return "border-violet-400/20 bg-violet-400/10 text-violet-200";
   }
 }
 
 export default function Dashboard() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState("");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [refreshing, setRefreshing] = useState(false);
 
-  async function loadInvoices(isRefresh = false) {
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
+  const supabase = useMemo(() => createClient(), []);
 
-    setMessage("");
+  const loadInvoices = useCallback(async (refresh = false) => {
+    if (refresh) setRefreshing(true);
+    else setLoading(true);
 
     try {
-      const supabase = createClient();
-
       const {
         data: { user },
         error: userError,
@@ -144,6 +141,7 @@ export default function Dashboard() {
       }
 
       setInvoices((data || []) as Invoice[]);
+      setMessage("");
     } catch (error) {
       console.error("Dashboard loading error:", error);
       setMessage("Something went wrong while loading your dashboard.");
@@ -151,11 +149,11 @@ export default function Dashboard() {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, [supabase]);
 
   useEffect(() => {
     loadInvoices();
-  }, []);
+  }, [loadInvoices]);
 
   const paidInvoices = invoices.filter(
     (invoice) => getInvoiceStatus(invoice) === "Paid"
@@ -175,273 +173,289 @@ export default function Dashboard() {
 
   const summary = [
     {
-      label: "Total Invoiced",
-      invoices: invoices,
-      color: "text-slate-900",
+      label: "Total invoiced",
+      invoices,
+      color: "text-white",
+      icon: "↗",
     },
     {
-      label: "Total Collected",
+      label: "Total collected",
       invoices: paidInvoices,
-      color: "text-emerald-600",
+      color: "text-white",
+      icon: "✓",
     },
     {
       label: "Outstanding",
       invoices: outstandingInvoices,
-      color: "text-amber-600",
+      color: "text-white",
+      icon: "◷",
     },
     {
-      label: "Overdue Amount",
+      label: "Overdue amount",
       invoices: overdueInvoices,
-      color: "text-red-600",
+      color: "text-white",
+      icon: "!",
     },
   ];
 
-  const filteredInvoices = invoices.filter((invoice) => {
-    const searchText = search.toLowerCase().trim();
+  const recentInvoices = invoices.slice(0, 5);
 
-    const matchesSearch =
-      invoice.customer_name.toLowerCase().includes(searchText) ||
-      (invoice.customer_email || "").toLowerCase().includes(searchText) ||
-      invoice.invoice_number.toLowerCase().includes(searchText);
+  const countCards = [
+    {
+      label: "Total invoices",
+      value: invoices.length,
+      color: "text-white",
+    },
+    {
+      label: "Paid invoices",
+      value: paidInvoices.length,
+      color: "text-emerald-300",
+    },
+    {
+      label: "Due soon",
+      value: dueSoonInvoices.length,
+      color: "text-amber-300",
+    },
+    {
+      label: "Overdue invoices",
+      value: overdueInvoices.length,
+      color: "text-rose-300",
+    },
+  ];
 
-    const status = getInvoiceStatus(invoice);
-    const matchesStatus =
-      statusFilter === "All" || status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
+  const navClass =
+    "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-10">
-      <div className="mx-auto max-w-6xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
 
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+      {/* Homepage-matching purple lighting */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
+        <div className="absolute top-[10%] left-[-20%] h-[700px] w-[650px] rounded-full bg-purple-600/25 blur-[160px]" />
+        <div className="absolute top-[5%] right-[-20%] h-[700px] w-[650px] rounded-full bg-fuchsia-600/20 blur-[160px]" />
+        <div className="absolute bottom-[-350px] left-[25%] h-[750px] w-[900px] rounded-full bg-indigo-600/30 blur-[170px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#35106b]/35 via-transparent to-[#250743]/45" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1500px]">
+
+        {/* Header and consistent brand logo */}
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
           <div>
-            <a
-              href="/"
-              className="text-2xl font-bold text-slate-900"
-            >
-              Bill<span className="text-emerald-600">Chaser.</span>
-            </a>
+            <Link href="/" className="inline-flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
+  B
+</span>
+              <span className="text-3xl font-extrabold tracking-tight text-white">
+                BillChaser<span className="text-violet-300">.</span>
+              </span>
+            </Link>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Welcome back! Here is your payment overview.
+            <p className="mt-2 text-sm text-violet-100/55">
+              Your business payments, under control.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="/invoices"
-              className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 hover:bg-slate-100"
-            >
+          <nav className="flex flex-wrap gap-2">
+            <Link href="/dashboard" className={`${navClass} border-violet-400/40 bg-violet-500/20 text-white`}>
+              Dashboard
+            </Link>
+            <Link href="/invoices" className={navClass}>
               My Invoices
-            </a>
-
-            <a
+            </Link>
+            <Link href="/customers" className={navClass}>
+              Clients
+            </Link>
+            <Link href="/settings" className={navClass}>
+              Settings
+            </Link>
+            <Link href="/settings/email" className={navClass}>
+  Email Management
+</Link>
+            <Link href="/account" className={navClass}>
+              My Account
+            </Link>
+            <Link href="/billing" className={navClass}>
+              Billing
+            </Link>
+            <Link
               href="/invoices/new"
-              className="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700"
+              className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"
             >
               + Create Invoice
-            </a>
-          </div>
+            </Link>
+          </nav>
         </header>
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold text-slate-900">
-            Dashboard
-          </h1>
+        {/* Page heading */}
+        <section className="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.28em] text-violet-200">
+              Workspace overview
+            </p>
+            <h1 className="text-4xl font-extrabold tracking-tight">
+              Dashboard
+            </h1>
+            <p className="mt-3 text-violet-100/60">
+              Here's what's happening with your payments.
+            </p>
+          </div>
 
           <button
             onClick={() => loadInvoices(true)}
             disabled={loading || refreshing}
-            className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl border border-violet-300/25 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-violet-100 transition hover:border-violet-300/50 hover:bg-violet-500/15 disabled:opacity-50"
           >
-            {refreshing ? "Refreshing..." : "↻ Refresh Data"}
+            {refreshing ? "Refreshing..." : "↻ Refresh data"}
           </button>
-        </div>
+        </section>
 
         {message && (
-          <div className="mb-6 rounded-xl bg-white p-5 text-center text-red-600 shadow-sm">
+          <div className="mb-6 rounded-xl border border-rose-400/20 bg-rose-500/10 px-5 py-4 text-sm text-rose-200">
             {message}
           </div>
         )}
 
         {loading ? (
-          <div className="rounded-xl bg-white p-8 text-center shadow-sm">
+          <div className="rounded-2xl border border-violet-300/20 bg-violet-950/40 p-12 text-center text-violet-100/65 backdrop-blur-xl">
             Loading your financial overview...
           </div>
         ) : (
           <>
-            <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Financial summary */}
+            <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {summary.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border bg-white p-6 shadow-sm"
+                  className={`relative overflow-hidden rounded-2xl border border-violet-200/15 bg-gradient-to-br ${item} to-[#170d29]/90 p-6 shadow-xl shadow-black/20 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-violet-300/35`}
                 >
-                  <p className="text-sm text-slate-500">
-                    {item.label}
-                  </p>
+                  <div className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-violet-400/15 blur-3xl" />
 
-                  <div className={`mt-3 space-y-1 text-xl font-bold ${item.color}`}>
-                    {getCurrencyTotals(item.invoices).length === 0 ? (
-                      <p>0</p>
-                    ) : (
-                      getCurrencyTotals(item.invoices).map(
-                        ([currency, amount]) => (
-                          <p key={currency}>
-                            {formatAmount(amount, currency)}
-                          </p>
-                        )
-                      )
-                    )}
+                  <div className="relative flex items-center justify-between">
+                    <p className="text-sm font-medium text-violet-100/65">
+                      {item.label}
+                    </p>
+                    <span className={`flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-xl font-bold ${item.color}`}>
+                      {item.icon}
+                    </span>
                   </div>
 
-                  <p className="mt-3 text-xs text-slate-400">
+                  <div className={`relative mt-7 space-y-2 text-2xl font-extrabold ${item.color}`}>
+                    {formatCurrencyTotals(item.invoices).map((amount, index) => (
+                      <p key={index}>{amount}</p>
+                    ))}
+                  </div>
+
+                  <p className="relative mt-5 text-xs text-violet-100/45">
                     {item.invoices.length} invoice(s)
                   </p>
                 </div>
               ))}
             </section>
 
-            <section className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <p className="text-sm text-slate-500">Total Invoices</p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
-                  {invoices.length}
-                </p>
-              </div>
-
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <p className="text-sm text-slate-500">Paid Invoices</p>
-                <p className="mt-2 text-2xl font-bold text-emerald-600">
-                  {paidInvoices.length}
-                </p>
-              </div>
-
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <p className="text-sm text-slate-500">Due Soon</p>
-                <p className="mt-2 text-2xl font-bold text-amber-600">
-                  {dueSoonInvoices.length}
-                </p>
-              </div>
-
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <p className="text-sm text-slate-500">Overdue Invoices</p>
-                <p className="mt-2 text-2xl font-bold text-red-600">
-                  {overdueInvoices.length}
-                </p>
-              </div>
+            {/* Invoice count cards */}
+            <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {countCards.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-violet-200/15 bg-[#25113e]/65 p-6 shadow-lg shadow-black/10 backdrop-blur-xl transition hover:border-violet-300/30"
+                >
+                  <p className="text-sm text-violet-100/60">
+                    {item.label}
+                  </p>
+                  <p className={`mt-3 text-3xl font-extrabold ${item.color}`}>
+                    {item.value}
+                  </p>
+                </div>
+              ))}
             </section>
 
-            <section className="mt-10 rounded-xl border bg-white p-6 shadow-sm">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            {/* Recent invoices */}
+            <section className="mt-10 overflow-hidden rounded-2xl border border-violet-200/15 bg-[#190d2c]/85 shadow-2xl shadow-black/20 backdrop-blur-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-200/10 p-6">
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Your Invoices
+                  <h2 className="text-xl font-bold text-white">
+                    Recent invoices
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Search and filter your invoices.
+                  <p className="mt-1 text-sm text-violet-100/50">
+                    Your latest customer invoices and payment status.
                   </p>
                 </div>
 
-                <a
+                <Link
                   href="/invoices"
-                  className="font-semibold text-emerald-600 hover:text-emerald-700"
+                  className="text-sm font-semibold text-violet-300 transition hover:text-white"
                 >
-                  Manage All Invoices →
-                </a>
+                  View all invoices →
+                </Link>
               </div>
 
-              <div className="mb-5 grid gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search customer or invoice number..."
-                  className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-emerald-500"
-                />
-
-                <select
-                  value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-emerald-500"
-                >
-                  <option value="All">All Status</option>
-                  <option value="Paid">Paid</option>
-                  <option value="Unpaid">Unpaid</option>
-                  <option value="Due Soon">Due Soon</option>
-                  <option value="Overdue">Overdue</option>
-                </select>
-              </div>
-
-              {filteredInvoices.length === 0 ? (
-                <div className="py-10 text-center">
-                  <p className="text-slate-500">
-                    {invoices.length === 0
-                      ? "No invoices yet. Create your first invoice to get started."
-                      : "No invoices match your search or filter."}
+              {recentInvoices.length === 0 ? (
+                <div className="py-14 text-center">
+                  <p className="text-violet-100/55">
+                    No invoices yet.
                   </p>
-
-                  {invoices.length === 0 && (
-                    <a
-                      href="/invoices/new"
-                      className="mt-4 inline-block font-semibold text-emerald-600"
-                    >
-                      Create your first invoice
-                    </a>
-                  )}
+                  <Link
+                    href="/invoices/new"
+                    className="mt-5 inline-block rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/20"
+                  >
+                    Create your first invoice
+                  </Link>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[750px] text-left text-sm">
-                    <thead className="border-b bg-slate-50 text-slate-500">
+                    <thead className="bg-violet-500/[0.09] text-xs uppercase tracking-wider text-violet-100/55">
                       <tr>
-                        <th className="p-3">Customer</th>
-                        <th className="p-3">Invoice</th>
-                        <th className="p-3">Amount</th>
-                        <th className="p-3">Due Date</th>
-                        <th className="p-3">Status</th>
+                        <th className="p-5">Customer</th>
+                        <th className="p-5">Invoice</th>
+                        <th className="p-5">Amount</th>
+                        <th className="p-5">Due date</th>
+                        <th className="p-5">Status</th>
                       </tr>
                     </thead>
 
                     <tbody>
-                      {filteredInvoices.map((invoice) => {
+                      {recentInvoices.map((invoice) => {
                         const status = getInvoiceStatus(invoice);
 
                         return (
                           <tr
                             key={invoice.id}
-                            className="border-b last:border-0"
+                            className="border-t border-violet-200/10 transition hover:bg-violet-500/[0.06]"
                           >
-                            <td className="p-3 font-semibold text-slate-800">
-                              {invoice.customer_name}
-                              <p className="font-normal text-slate-500">
+                            <td className="p-5">
+                              <p className="font-semibold text-white">
+                                {invoice.customer_name}
+                              </p>
+                              <p className="mt-1 text-xs text-violet-100/45">
                                 {invoice.customer_email || "No email"}
                               </p>
                             </td>
 
-                            <td className="p-3">
+                            <td className="p-5 text-violet-100/80">
                               {invoice.invoice_number}
                             </td>
 
-                            <td className="p-3 font-semibold">
+                            <td className="p-5 font-bold text-white">
                               {formatAmount(
                                 Number(invoice.amount),
                                 invoice.currency
                               )}
                             </td>
 
-                            <td className="p-3">
-                              <p>{invoice.due_date}</p>
-                              <p className="text-xs text-slate-500">
+                            <td className="p-5">
+                              <p className="text-violet-100/80">
+                                {invoice.due_date}
+                              </p>
+                              <p className="mt-1 text-xs text-violet-100/40">
                                 {getDueText(invoice.due_date)}
                               </p>
                             </td>
 
-                            <td className="p-3">
-                              <span
-                                className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(status)}`}
-                              >
+                            <td className="p-5">
+                              <span className={`inline-flex rounded-full border px-3 py-1.5 text-xs font-semibold ${getStatusStyle(status)}`}>
                                 {status}
                               </span>
                             </td>
@@ -452,18 +466,13 @@ export default function Dashboard() {
                   </table>
                 </div>
               )}
-
-              <p className="mt-4 text-sm text-slate-400">
-                Showing {filteredInvoices.length} of {invoices.length} invoices.
-              </p>
             </section>
           </>
         )}
 
-        <p className="mt-8 text-center text-sm text-slate-400">
+        <footer className="py-9 text-center text-sm text-violet-100/35">
           BillChaser — Stop Chasing Payments. Start Getting Paid.
-        </p>
-
+        </footer>
       </div>
     </main>
   );

@@ -1,6 +1,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "../../lib/supabase";
 
@@ -27,6 +28,34 @@ const emptyProfile: BusinessProfile = {
   business_website: "",
   business_tax_id: "",
 };
+
+const inputClass =
+  "w-full rounded-xl border border-violet-300/20 bg-[#1b0833] px-4 py-3 text-sm text-white outline-none transition placeholder:text-violet-200/30 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-violet-100/80";
+
+function SectionHeading({
+  number,
+  title,
+  description,
+}: {
+  number: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="mb-7 flex items-start gap-4">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 font-bold text-violet-200 shadow-[0_0_20px_rgba(139,32,245,0.12)]">
+        {number}
+      </div>
+      <div>
+        <h2 className="text-lg font-bold text-white">{title}</h2>
+        <p className="mt-1 text-sm text-violet-100/50">{description}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function NewInvoice() {
   const [message, setMessage] = useState("");
@@ -184,6 +213,11 @@ export default function NewInvoice() {
         return;
       }
 
+      if (!issueDate || !dueDate) {
+        setMessage("Please select both invoice dates.");
+        return;
+      }
+
       if (dueDate < issueDate) {
         setMessage("Due date cannot be before issue date.");
         return;
@@ -204,7 +238,6 @@ export default function NewInvoice() {
       const { error } = await supabase.from("invoices").insert({
         user_id: user.id,
 
-        // Business / invoice issuer details
         issuer_name: issuer.business_name.trim(),
         issuer_email: issuer.business_email.trim() || null,
         issuer_phone: issuer.business_phone.trim() || null,
@@ -212,14 +245,12 @@ export default function NewInvoice() {
         issuer_website: issuer.business_website.trim() || null,
         issuer_tax_id: issuer.business_tax_id.trim() || null,
 
-        // Customer / invoice recipient details
         customer_name: customerName.trim(),
         customer_email: customerEmail.trim() || null,
         customer_phone: customerPhone.trim() || null,
         customer_address: customerAddress.trim() || null,
         customer_tax_id: customerTaxId.trim() || null,
 
-        // Invoice details
         invoice_number: invoiceNumber,
         amount,
         currency,
@@ -252,44 +283,85 @@ export default function NewInvoice() {
     }
   }
 
-  function inputClass() {
-    return "w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
-  }
+  const cardClass =
+    "rounded-3xl border border-violet-300/15 bg-gradient-to-br from-[#2b1048]/95 to-[#1c0734]/95 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-8";
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-3xl rounded-xl bg-white p-8 shadow-sm">
-        <h1 className="mb-2 text-3xl font-bold text-slate-900">
-          Create Invoice
-        </h1>
+    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
+      {/* Background glow */}
+      <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
+      <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
+      <div className="pointer-events-none absolute bottom-0 left-1/3 h-[450px] w-[450px] rounded-full bg-indigo-600/20 blur-[150px]" />
 
-        <p className="mb-8 text-slate-500">
-          Add your business details, customer information and invoice details.
-        </p>
+      <div className="relative mx-auto max-w-6xl">
+        {/* Header and logo */}
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black text-white shadow-[0_0_30px_rgba(139,32,245,0.4)]">
+              B
+            </span>
+            <span>
+              <span className="block text-2xl font-black tracking-tight text-white">
+                BillChaser<span className="text-violet-300">.</span>
+              </span>
+              <span className="mt-1 block text-xs text-violet-200/55">
+                Stop Chasing Payments. Start Getting Paid.
+              </span>
+            </span>
+          </Link>
 
-        <form onSubmit={handleSave} className="space-y-8">
-          {/* BUSINESS / ISSUER */}
-          <section className="space-y-4 rounded-xl border border-slate-200 p-5">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                From — Your Business
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Your saved business profile is filled in automatically.
-                You can edit it for this invoice only.
-              </p>
-            </div>
+          <nav className="flex flex-wrap gap-2">
+            <Link
+              href="/dashboard"
+              className="rounded-xl border border-violet-300/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-white/[0.08]"
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/invoices"
+              className="rounded-xl border border-violet-300/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-white/[0.08]"
+            >
+              My Invoices
+            </Link>
+          </nav>
+        </header>
+
+        {/* Page title */}
+        <section className="relative mb-8 overflow-hidden rounded-3xl border border-violet-300/20 bg-gradient-to-br from-[#35105a] via-[#241044] to-[#18072f] p-7 shadow-[0_25px_80px_rgba(0,0,0,0.3)] sm:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-[90px]" />
+          <div className="pointer-events-none absolute bottom-0 right-1/3 h-40 w-60 rounded-full bg-violet-500/20 blur-[80px]" />
+
+          <div className="relative max-w-2xl">
+            <span className="inline-flex rounded-full border border-violet-300/25 bg-white/[0.07] px-4 py-2 text-xs font-bold tracking-wider text-violet-200">
+              INVOICE MANAGEMENT
+            </span>
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Create a new invoice
+            </h1>
+            <p className="mt-3 text-sm leading-7 text-violet-100/65 sm:text-base">
+              Add your business and customer details, enter the payment
+              information and create a professional invoice.
+            </p>
+          </div>
+        </section>
+
+        <form onSubmit={handleSave} className="space-y-6">
+          {/* Business details */}
+          <section className={cardClass}>
+            <SectionHeading
+              number="01"
+              title="Your Business"
+              description="The business issuing this invoice."
+            />
 
             {profileLoading ? (
-              <p className="text-sm text-slate-500">
-                Loading your business profile...
+              <p className="rounded-xl border border-violet-300/15 bg-[#1b0833] p-5 text-sm text-violet-100/50">
+                Loading your saved business profile...
               </p>
             ) : (
-              <>
+              <div className="grid gap-5 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block font-medium">
-                    Business / Your Name *
-                  </label>
+                  <label className={labelClass}>Business / Your Name *</label>
                   <input
                     value={issuer.business_name}
                     onChange={(e) =>
@@ -297,14 +369,12 @@ export default function NewInvoice() {
                     }
                     placeholder="Your business name"
                     required
-                    className={inputClass()}
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block font-medium">
-                    Business Email
-                  </label>
+                  <label className={labelClass}>Business Email</label>
                   <input
                     type="email"
                     value={issuer.business_email}
@@ -312,28 +382,36 @@ export default function NewInvoice() {
                       updateIssuer("business_email", e.target.value)
                     }
                     placeholder="business@example.com"
-                    className={inputClass()}
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block font-medium">
-                    Business Phone
-                  </label>
+                  <label className={labelClass}>Business Phone</label>
                   <input
                     value={issuer.business_phone}
                     onChange={(e) =>
                       updateIssuer("business_phone", e.target.value)
                     }
                     placeholder="Business phone number"
-                    className={inputClass()}
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block font-medium">
-                    Business Address
-                  </label>
+                  <label className={labelClass}>Website</label>
+                  <input
+                    value={issuer.business_website}
+                    onChange={(e) =>
+                      updateIssuer("business_website", e.target.value)
+                    }
+                    placeholder="https://example.com"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className={labelClass}>Business Address</label>
                   <textarea
                     rows={3}
                     value={issuer.business_address}
@@ -341,27 +419,12 @@ export default function NewInvoice() {
                       updateIssuer("business_address", e.target.value)
                     }
                     placeholder="Street, city, state, postal code, country"
-                    className={inputClass()}
+                    className={inputClass}
                   />
                 </div>
 
-                <div>
-                  <label className="mb-2 block font-medium">
-                    Website
-                  </label>
-                  <input
-                    type="text"
-                    value={issuer.business_website}
-                    onChange={(e) =>
-                      updateIssuer("business_website", e.target.value)
-                    }
-                    placeholder="https://example.com"
-                    className={inputClass()}
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block font-medium">
+                <div className="md:col-span-2">
+                  <label className={labelClass}>
                     Tax / GST / VAT Number
                   </label>
                   <input
@@ -370,41 +433,36 @@ export default function NewInvoice() {
                       updateIssuer("business_tax_id", e.target.value)
                     }
                     placeholder="Tax registration number"
-                    className={inputClass()}
+                    className={inputClass}
                   />
                 </div>
-              </>
+              </div>
             )}
           </section>
 
-          {/* CUSTOMER / RECIPIENT */}
-          <section className="space-y-4 rounded-xl border border-slate-200 p-5">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                Bill To — Your Customer
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Select an existing customer or enter new customer details.
-              </p>
-            </div>
+          {/* Customer details */}
+          <section className={cardClass}>
+            <SectionHeading
+              number="02"
+              title="Customer Details"
+              description="Choose an existing customer or add a new one."
+            />
 
-            <div>
-              <label className="mb-2 block font-medium">
+            <div className="mb-6 rounded-2xl border border-violet-300/15 bg-violet-500/[0.08] p-5">
+              <label className="mb-2 block text-sm font-bold text-violet-100">
                 Select Existing Customer
               </label>
-
               <select
                 value={selectedCustomerId}
                 onChange={(e) => handleCustomerChange(e.target.value)}
                 disabled={customersLoading}
-                className={inputClass()}
+                className={inputClass}
               >
                 <option value="">
                   {customersLoading
                     ? "Loading customers..."
                     : "Choose a customer or enter manually"}
                 </option>
-
                 {customers.map((customer) => (
                   <option key={customer.id} value={customer.id}>
                     {customer.name}
@@ -412,193 +470,204 @@ export default function NewInvoice() {
                   </option>
                 ))}
               </select>
-
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-violet-200/50">
                 {customers.length} saved customer(s) available.
               </p>
             </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Customer Name *
-              </label>
-              <input
-                value={customerName}
-                onChange={(e) => {
-                  setCustomerName(e.target.value);
-                  setSelectedCustomerId("");
-                }}
-                placeholder="Enter customer name"
-                required
-                className={inputClass()}
-              />
-            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <div>
+                <label className={labelClass}>Customer Name *</label>
+                <input
+                  value={customerName}
+                  onChange={(e) => {
+                    setCustomerName(e.target.value);
+                    setSelectedCustomerId("");
+                  }}
+                  placeholder="Enter customer name"
+                  required
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Customer Email
-              </label>
-              <input
-                type="email"
-                value={customerEmail}
-                onChange={(e) => {
-                  setCustomerEmail(e.target.value);
-                  setSelectedCustomerId("");
-                }}
-                placeholder="customer@example.com"
-                className={inputClass()}
-              />
-            </div>
+              <div>
+                <label className={labelClass}>Customer Email</label>
+                <input
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => {
+                    setCustomerEmail(e.target.value);
+                    setSelectedCustomerId("");
+                  }}
+                  placeholder="customer@example.com"
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Customer Phone
-              </label>
-              <input
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="Customer phone number"
-                className={inputClass()}
-              />
-            </div>
+              <div>
+                <label className={labelClass}>Customer Phone</label>
+                <input
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="Customer phone number"
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Customer Address
-              </label>
-              <textarea
-                rows={3}
-                value={customerAddress}
-                onChange={(e) => setCustomerAddress(e.target.value)}
-                placeholder="Customer billing address"
-                className={inputClass()}
-              />
-            </div>
+              <div>
+                <label className={labelClass}>
+                  Customer Tax / GST / VAT Number
+                </label>
+                <input
+                  value={customerTaxId}
+                  onChange={(e) => setCustomerTaxId(e.target.value)}
+                  placeholder="Customer tax registration number"
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Customer Tax / GST / VAT Number
-              </label>
-              <input
-                value={customerTaxId}
-                onChange={(e) => setCustomerTaxId(e.target.value)}
-                placeholder="Customer tax registration number"
-                className={inputClass()}
-              />
+              <div className="md:col-span-2">
+                <label className={labelClass}>Customer Address</label>
+                <textarea
+                  rows={3}
+                  value={customerAddress}
+                  onChange={(e) => setCustomerAddress(e.target.value)}
+                  placeholder="Customer billing address"
+                  className={inputClass}
+                />
+              </div>
             </div>
           </section>
 
-          {/* INVOICE DETAILS */}
-          <section className="space-y-4 rounded-xl border border-slate-200 p-5">
-            <h2 className="text-xl font-bold text-slate-900">
-              Invoice Details
-            </h2>
+          {/* Invoice details */}
+          <section className={cardClass}>
+            <SectionHeading
+              number="03"
+              title="Invoice Information"
+              description="Set the amount, currency and payment dates."
+            />
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Invoice Number *
-              </label>
-              <input
-                name="invoiceNumber"
-                type="text"
-                placeholder="INV-001"
-                required
-                className={inputClass()}
-              />
-            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <div>
+                <label className={labelClass}>Invoice Number *</label>
+                <input
+                  name="invoiceNumber"
+                  type="text"
+                  placeholder="INV-001"
+                  required
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Invoice Amount *
-              </label>
-              <input
-                name="amount"
-                type="number"
-                min="0.01"
-                step="0.01"
-                placeholder="Enter amount"
-                required
-                className={inputClass()}
-              />
-            </div>
+              <div>
+                <label className={labelClass}>Invoice Amount *</label>
+                <input
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter amount"
+                  required
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Currency
-              </label>
-              <select
-                name="currency"
-                defaultValue="USD"
-                className={inputClass()}
-              >
-                <option value="USD">USD - US Dollar</option>
-                <option value="EUR">EUR - Euro</option>
-                <option value="GBP">GBP - British Pound</option>
-                <option value="INR">INR - Indian Rupee</option>
-                <option value="CAD">CAD - Canadian Dollar</option>
-                <option value="AUD">AUD - Australian Dollar</option>
-                <option value="JPY">JPY - Japanese Yen</option>
-                <option value="SGD">SGD - Singapore Dollar</option>
-                <option value="CHF">CHF - Swiss Franc</option>
-                <option value="AED">AED - UAE Dirham</option>
-              </select>
-            </div>
+              <div>
+                <label className={labelClass}>Currency</label>
+                <select
+                  name="currency"
+                  defaultValue="USD"
+                  className={inputClass}
+                >
+                  <option value="USD">USD - US Dollar</option>
+                  <option value="EUR">EUR - Euro</option>
+                  <option value="GBP">GBP - British Pound</option>
+                  <option value="INR">INR - Indian Rupee</option>
+                  <option value="CAD">CAD - Canadian Dollar</option>
+                  <option value="AUD">AUD - Australian Dollar</option>
+                  <option value="JPY">JPY - Japanese Yen</option>
+                  <option value="SGD">SGD - Singapore Dollar</option>
+                  <option value="CHF">CHF - Swiss Franc</option>
+                  <option value="AED">AED - UAE Dirham</option>
+                </select>
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Issue Date *
-              </label>
-              <input
-                name="issueDate"
-                type="date"
-                required
-                className={inputClass()}
-              />
-            </div>
+              <div>
+                <label className={labelClass}>Issue Date *</label>
+                <input
+                  name="issueDate"
+                  type="date"
+                  required
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Due Date *
-              </label>
-              <input
-                name="dueDate"
-                type="date"
-                required
-                className={inputClass()}
-              />
-            </div>
+              <div>
+                <label className={labelClass}>Due Date *</label>
+                <input
+                  name="dueDate"
+                  type="date"
+                  required
+                  className={inputClass}
+                />
+              </div>
 
-            <div>
-              <label className="mb-2 block font-medium">
-                Notes (Optional)
-              </label>
-              <textarea
-                name="notes"
-                rows={3}
-                placeholder="Additional invoice details"
-                className={inputClass()}
-              />
+              <div>
+                <label className={labelClass}>Payment Terms</label>
+                <div className="flex min-h-[46px] items-center rounded-xl border border-violet-300/20 bg-[#1b0833] px-4 text-sm text-violet-100/50">
+                  Payment due by the selected due date
+                </div>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className={labelClass}>
+                  Additional Notes (Optional)
+                </label>
+                <textarea
+                  name="notes"
+                  rows={4}
+                  placeholder="Add payment instructions or any additional invoice details..."
+                  className={inputClass}
+                />
+              </div>
             </div>
           </section>
 
-          <button
-            type="submit"
-            disabled={loading || profileLoading}
-            className="w-full rounded-lg bg-emerald-600 p-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-          >
-            {loading ? "Saving..." : "Save Invoice"}
-          </button>
-
+          {/* Success or error message */}
           {message && (
-            <p
-              className={`text-center font-medium ${
-                success ? "text-emerald-600" : "text-red-600"
+            <div
+              className={`rounded-2xl border p-4 text-sm font-semibold ${
+                success
+                  ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300"
+                  : "border-red-400/25 bg-red-500/10 text-red-300"
               }`}
             >
               {message}
-            </p>
+            </div>
           )}
+
+          {/* Form actions */}
+          <div className="flex flex-col-reverse justify-between gap-4 rounded-3xl border border-violet-300/15 bg-[#240b42]/90 p-5 shadow-xl sm:flex-row sm:items-center sm:p-6">
+            <Link
+              href="/invoices"
+              className="rounded-xl border border-violet-300/20 px-6 py-3 text-center text-sm font-semibold text-violet-100/75 transition hover:bg-white/[0.07]"
+            >
+              Cancel
+            </Link>
+
+            <button
+              type="submit"
+              disabled={loading || profileLoading}
+              className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-8 py-3.5 text-sm font-bold text-white shadow-[0_8px_30px_rgba(139,32,245,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? "Saving Invoice..." : "Save Invoice →"}
+            </button>
+          </div>
         </form>
+
+        <footer className="py-8 text-center text-xs text-violet-100/35">
+          BillChaser — Stop Chasing Payments. Start Getting Paid.
+        </footer>
       </div>
     </main>
   );

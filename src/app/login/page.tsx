@@ -2,33 +2,34 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/app/lib/supabase";
+import { createClient } from "../lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
+  const supabase = createClient();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
+    setError("");
     setMessage("");
-
-    const supabase = createClient();
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    setLoading(false);
-
     if (error) {
-      setMessage(error.message);
+      setError(error.message);
+      setLoading(false);
       return;
     }
 
@@ -37,66 +38,113 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-sm">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#100827] px-5 py-12 text-white">
+      {/* Purple glow from every side */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-1/2 top-1/2 h-[650px] w-[850px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5b21b6]/25 blur-[150px]" />
+        <div className="absolute -left-48 top-[-100px] h-[500px] w-[500px] rounded-full bg-[#7c3aed]/30 blur-[140px]" />
+        <div className="absolute -right-48 top-[-80px] h-[500px] w-[500px] rounded-full bg-[#9333ea]/25 blur-[140px]" />
+        <div className="absolute -bottom-64 left-1/4 h-[500px] w-[600px] rounded-full bg-[#6d28d9]/30 blur-[150px]" />
+        <div className="absolute -bottom-64 right-[-100px] h-[450px] w-[500px] rounded-full bg-[#a855f7]/20 blur-[140px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#100827_100%)]" />
+      </div>
 
-        <h1 className="text-3xl font-bold text-slate-900">
-          Welcome Back
-        </h1>
+      <div className="relative z-10 w-full max-w-[460px]">
+        <Link href="/" className="mb-10 flex items-center justify-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 text-2xl font-black shadow-[0_0_30px_rgba(139,92,246,0.5)]">
+            B
+          </span>
+          <span className="text-2xl font-bold tracking-tight">
+            BillChaser<span className="text-violet-400">.</span>
+          </span>
+        </Link>
 
-        <p className="text-slate-500 mt-2 mb-8">
-          Login to your Bill Chaser account.
-        </p>
-
-        <form onSubmit={handleLogin} className="space-y-5">
-
-          <div>
-            <label className="block mb-2 font-medium">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="you@example.com"
-              className="w-full border rounded-lg p-3"
-            />
+        <section className="rounded-[28px] border border-violet-300/20 bg-[#160d2c]/75 p-7 shadow-[0_0_80px_rgba(124,58,237,0.20)] backdrop-blur-2xl sm:p-10">
+          <div className="mb-8">
+            <span className="mb-5 inline-flex rounded-full border border-violet-300/25 bg-violet-400/10 px-3 py-1.5 text-xs font-medium text-violet-200">
+              Welcome back
+            </span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Sign in to your account
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-violet-100/60">
+              Manage invoices and automate your payment follow-ups.
+            </p>
           </div>
 
-          <div>
-            <label className="block mb-2 font-medium">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              placeholder="Enter your password"
-              className="w-full border rounded-lg p-3"
-            />
-          </div>
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-violet-100/85">
+                Email address
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-white/10 bg-[#0d071c]/80 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-emerald-600 text-white rounded-lg p-3 font-semibold hover:bg-emerald-700 disabled:opacity-50"
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-violet-100/85">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full rounded-xl border border-white/10 bg-[#0d071c]/80 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20"
+              />
+            </div>
 
-        </form>
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-sm text-violet-300 transition hover:text-white"
+              >
+                Forgot password?
+              </Link>
+            </div>
 
-        {message && (
-          <p className="mt-5 text-center text-sm text-red-600">
-            {message}
+            {error && (
+              <p className="rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">
+                {error}
+              </p>
+            )}
+
+            {message && (
+              <p className="rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-200">
+                {message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 px-5 py-4 text-sm font-bold text-white shadow-[0_0_30px_rgba(139,92,246,0.35)] transition hover:-translate-y-0.5 hover:shadow-[0_0_40px_rgba(139,92,246,0.55)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? "Signing in..." : "Sign in to BillChaser →"}
+            </button>
+          </form>
+
+          <p className="mt-8 text-center text-sm text-violet-100/60">
+            Don't have an account?{" "}
+            <Link
+              href="/signup"
+              className="font-semibold text-violet-300 hover:text-white"
+            >
+              Create account
+            </Link>
           </p>
-        )}
+        </section>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don't have an account?{" "}
-          <a href="/signup" className="text-emerald-700 font-semibold">
-            Sign Up
-          </a>
+        <p className="mt-7 text-center text-xs text-violet-200/40">
+          Secure invoice management · BillChaser
         </p>
-
       </div>
     </main>
   );

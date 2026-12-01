@@ -20,15 +20,24 @@ function getAllTimeZones(): string[] {
   const zones = intlWithTimeZones.supportedValuesOf
     ? intlWithTimeZones.supportedValuesOf("timeZone")
     : [
-        "Africa/Cairo", "Africa/Johannesburg",
-        "America/Los_Angeles", "America/New_York",
-        "America/Chicago", "America/Toronto",
-        "America/Sao_Paulo", "Asia/Dubai",
-        "Asia/Kolkata", "Asia/Singapore",
-        "Asia/Tokyo", "Asia/Shanghai",
-        "Asia/Seoul", "Australia/Sydney",
-        "Europe/London", "Europe/Paris",
-        "Europe/Berlin", "Pacific/Auckland",
+        "Africa/Cairo",
+        "Africa/Johannesburg",
+        "America/Los_Angeles",
+        "America/New_York",
+        "America/Chicago",
+        "America/Toronto",
+        "America/Sao_Paulo",
+        "Asia/Dubai",
+        "Asia/Kolkata",
+        "Asia/Singapore",
+        "Asia/Tokyo",
+        "Asia/Shanghai",
+        "Asia/Seoul",
+        "Australia/Sydney",
+        "Europe/London",
+        "Europe/Paris",
+        "Europe/Berlin",
+        "Pacific/Auckland",
       ];
 
   return [...new Set(["UTC", ...zones])].sort();
@@ -45,7 +54,7 @@ function isValidTimeZone(timeZone: string) {
 
 export default function ReminderSettingsPage() {
   const [enabled, setEnabled] = useState(true);
-  const [beforeDays, setBeforeDays] = useState<number[]>([1, 3]);
+  const [beforeDays, setBeforeDays] = useState<number[]>([3, 1]);
   const [onDueDate, setOnDueDate] = useState(true);
   const [afterDays, setAfterDays] = useState<number[]>([1, 3, 7]);
 
@@ -53,13 +62,6 @@ export default function ReminderSettingsPage() {
   const [detectedTimezone, setDetectedTimezone] = useState("UTC");
   const [timeZones, setTimeZones] = useState<string[]>([]);
   const [reminderTime, setReminderTime] = useState("09:00");
-
-  const [businessName, setBusinessName] = useState("");
-  const [businessEmail, setBusinessEmail] = useState("");
-  const [businessPhone, setBusinessPhone] = useState("");
-  const [businessAddress, setBusinessAddress] = useState("");
-  const [businessWebsite, setBusinessWebsite] = useState("");
-  const [businessTaxId, setBusinessTaxId] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -74,6 +76,7 @@ export default function ReminderSettingsPage() {
       setError("");
 
       const detected = getDeviceTimeZone();
+
       setDetectedTimezone(detected);
       setTimeZones(getAllTimeZones());
       setTimezone(detected);
@@ -82,7 +85,7 @@ export default function ReminderSettingsPage() {
         await supabase.auth.getUser();
 
       if (authError || !authData.user) {
-        setError("Please log in to manage your settings.");
+        setError("Please log in to manage reminder settings.");
         setLoading(false);
         return;
       }
@@ -101,21 +104,19 @@ export default function ReminderSettingsPage() {
 
       if (data) {
         setEnabled(data.enabled ?? true);
-        setBeforeDays(data.days_before_due ?? [1, 3]);
+        setBeforeDays(data.days_before_due ?? [3, 1]);
         setOnDueDate(data.on_due_date ?? true);
         setAfterDays(data.days_after_due ?? [1, 3, 7]);
 
-        setTimezone(data.timezone || detected);
+        const savedTimeZone = data.timezone || detected;
+
+        setTimezone(
+          savedTimeZone === "UTC" ? detected : savedTimeZone
+        );
+
         setReminderTime(
           String(data.reminder_time || "09:00").slice(0, 5)
         );
-
-        setBusinessName(data.business_name || "");
-        setBusinessEmail(data.business_email || "");
-        setBusinessPhone(data.business_phone || "");
-        setBusinessAddress(data.business_address || "");
-        setBusinessWebsite(data.business_website || "");
-        setBusinessTaxId(data.business_tax_id || "");
       }
 
       setLoading(false);
@@ -147,15 +148,6 @@ export default function ReminderSettingsPage() {
       return;
     }
 
-    if (
-      businessEmail &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail)
-    ) {
-      setError("Please enter a valid business email address.");
-      setSaving(false);
-      return;
-    }
-
     try {
       const { data: authData, error: authError } =
         await supabase.auth.getUser();
@@ -177,12 +169,6 @@ export default function ReminderSettingsPage() {
             days_after_due: afterDays,
             timezone,
             reminder_time: reminderTime,
-            business_name: businessName.trim(),
-            business_email: businessEmail.trim(),
-            business_phone: businessPhone.trim(),
-            business_address: businessAddress.trim(),
-            business_website: businessWebsite.trim(),
-            business_tax_id: businessTaxId.trim(),
             updated_at: new Date().toISOString(),
           },
           { onConflict: "user_id" }
@@ -191,7 +177,7 @@ export default function ReminderSettingsPage() {
       if (saveError) {
         setError("Could not save settings: " + saveError.message);
       } else {
-        setMessage("Your business profile and reminder settings were saved successfully!");
+        setMessage("Reminder settings saved successfully!");
       }
     } catch (saveError) {
       setError(
@@ -204,160 +190,119 @@ export default function ReminderSettingsPage() {
     setSaving(false);
   }
 
+  const navClass =
+    "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
+
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 p-8">
-        <p className="text-slate-700">Loading settings...</p>
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#16072f] text-white">
+        <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-violet-600/30 blur-[140px]" />
+        <p className="relative text-sm font-medium text-violet-100/70">
+          Loading your settings...
+        </p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10">
-      <div className="mx-auto max-w-3xl">
-        <Link
-          href="/dashboard"
-          className="mb-6 inline-block text-blue-600 hover:underline"
-        >
-          ← Back to Dashboard
-        </Link>
+    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+      {/* Homepage-style violet lighting */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
+        <div className="absolute top-[10%] left-[-20%] h-[700px] w-[650px] rounded-full bg-purple-600/25 blur-[160px]" />
+        <div className="absolute top-[5%] right-[-20%] h-[700px] w-[650px] rounded-full bg-fuchsia-600/20 blur-[160px]" />
+        <div className="absolute bottom-[-350px] left-[25%] h-[750px] w-[900px] rounded-full bg-indigo-600/30 blur-[170px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#35106b]/35 via-transparent to-[#250743]/45" />
+      </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-3xl font-bold text-slate-900">
-            BillChaser Settings
-          </h1>
+      <div className="relative z-10 mx-auto max-w-[1200px]">
+        {/* Header */}
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
+                B
+              </span>
+              <span className="text-3xl font-extrabold tracking-tight text-white">
+                BillChaser<span className="text-violet-300">.</span>
+              </span>
+            </Link>
 
-          <p className="mt-2 text-slate-600">
-            Manage your business information and automatic payment reminders.
+            <p className="mt-2 text-sm text-violet-100/55">
+              Your business payments, under control.
+            </p>
+          </div>
+
+          <nav className="flex flex-wrap gap-2">
+            <Link href="/dashboard" className={navClass}>Dashboard</Link>
+            <Link href="/invoices" className={navClass}>My Invoices</Link>
+            <Link href="/customers" className={navClass}>Clients</Link>
+            <Link
+              href="/settings/reminders"
+              className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-4 py-3 text-sm font-semibold text-white"
+            >
+              Settings
+            </Link>
+            <Link href="/account" className={navClass}>My Account</Link>
+            <Link href="/billing" className={navClass}>Billing</Link>
+          </nav>
+        </header>
+
+        {/* Page heading */}
+        <section className="mb-8">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.28em] text-violet-200">
+            Personalise your workflow
           </p>
+          <h1 className="text-4xl font-extrabold tracking-tight">
+            Reminder Settings
+          </h1>
+          <p className="mt-3 max-w-2xl text-violet-100/60">
+            Decide when BillChaser automatically follows up with your
+            customers about unpaid invoices.
+          </p>
+        </section>
 
-          {error && (
-            <div className="mt-6 rounded-lg bg-red-50 p-4 text-red-700">
-              {error}
+        {error && (
+          <div className="mb-6 rounded-xl border border-rose-400/25 bg-rose-500/10 px-5 py-4 text-sm text-rose-200">
+            {error}
+          </div>
+        )}
+
+        {message && (
+          <div className="mb-6 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-200">
+            {message}
+          </div>
+        )}
+
+        {/* Time zone */}
+        <section className="mb-6 rounded-2xl border border-violet-200/15 bg-[#190d2c]/85 p-6 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-8">
+          <div className="mb-6 flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 text-xl">
+              ◷
             </div>
-          )}
-
-          {message && (
-            <div className="mt-6 rounded-lg bg-green-50 p-4 text-green-700">
-              {message}
+            <div>
+              <h2 className="text-xl font-bold">Worldwide time zone</h2>
+              <p className="mt-1 text-sm text-violet-100/50">
+                Schedule reminders according to your local time.
+              </p>
             </div>
-          )}
+          </div>
 
-          {/* BUSINESS PROFILE */}
-          <section className="mt-8 rounded-xl border border-slate-200 p-5">
-            <h2 className="text-xl font-bold text-slate-900">
-              Business Profile — Invoice Issuer
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-600">
-              Enter your business details once. BillChaser will use these as
-              the default sender details when you create invoices.
-            </p>
-
-            <div className="mt-5 space-y-4">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Business / Your Name
-                </label>
-                <input
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="Example: ABC Consulting"
-                  className="w-full rounded-lg border border-slate-300 p-3"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Business Email
-                </label>
-                <input
-                  type="email"
-                  value={businessEmail}
-                  onChange={(e) => setBusinessEmail(e.target.value)}
-                  placeholder="business@example.com"
-                  className="w-full rounded-lg border border-slate-300 p-3"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Phone Number
-                </label>
-                <input
-                  value={businessPhone}
-                  onChange={(e) => setBusinessPhone(e.target.value)}
-                  placeholder="Enter business phone number"
-                  className="w-full rounded-lg border border-slate-300 p-3"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Business Address
-                </label>
-                <textarea
-                  rows={3}
-                  value={businessAddress}
-                  onChange={(e) => setBusinessAddress(e.target.value)}
-                  placeholder="Street, city, state, postal code, country"
-                  className="w-full rounded-lg border border-slate-300 p-3"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Website (Optional)
-                </label>
-                <input
-                  type="url"
-                  value={businessWebsite}
-                  onChange={(e) => setBusinessWebsite(e.target.value)}
-                  placeholder="https://example.com"
-                  className="w-full rounded-lg border border-slate-300 p-3"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Tax / GST / VAT Number (Optional)
-                </label>
-                <input
-                  value={businessTaxId}
-                  onChange={(e) => setBusinessTaxId(e.target.value)}
-                  placeholder="Enter your tax registration number"
-                  className="w-full rounded-lg border border-slate-300 p-3"
-                />
-              </div>
-            </div>
-
-            <p className="mt-4 text-xs text-slate-500">
-              These details are private to your account. You can change them
-              for an individual invoice when creating it.
-            </p>
-          </section>
-
-          {/* TIME ZONE */}
-          <section className="mt-6 rounded-xl border border-slate-200 p-5">
-            <h2 className="font-semibold text-slate-900">
-              Worldwide Time Zone Settings
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-600">
-              Choose any supported time zone around the world.
-            </p>
-
-            <div className="mt-5">
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Automatically detected time zone
+          <div className="grid gap-5 md:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-violet-100/75">
+                Detected time zone
               </label>
-              <div className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-800">
+              <div className="rounded-xl border border-violet-300/15 bg-white/[0.04] px-4 py-3 text-sm text-violet-100/70">
                 {detectedTimezone}
               </div>
             </div>
 
-            <div className="mt-5">
-              <label htmlFor="timezone" className="mb-2 block text-sm font-medium text-slate-700">
+            <div>
+              <label
+                htmlFor="timezone"
+                className="mb-2 block text-sm font-semibold text-violet-100/75"
+              >
                 Select your time zone
               </label>
               <input
@@ -367,20 +312,25 @@ export default function ReminderSettingsPage() {
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
                 placeholder="Search a city or time zone..."
-                className="w-full rounded-lg border border-slate-300 px-4 py-3"
+                className="w-full rounded-xl border border-violet-300/20 bg-[#100821] px-4 py-3 text-sm text-white outline-none placeholder:text-violet-100/30 focus:border-violet-400"
               />
+
               <datalist id="world-timezones">
                 {timeZones.map((zone) => (
                   <option key={zone} value={zone} />
                 ))}
               </datalist>
-              <p className="mt-2 text-xs text-slate-500">
-                Examples: Asia/Kolkata, Europe/London, America/New_York or UTC.
+
+              <p className="mt-2 text-xs text-violet-100/40">
+                Example: Asia/Kolkata, Europe/London, America/New_York.
               </p>
             </div>
 
-            <div className="mt-5">
-              <label htmlFor="reminderTime" className="mb-2 block text-sm font-medium text-slate-700">
+            <div className="md:col-span-2">
+              <label
+                htmlFor="reminderTime"
+                className="mb-2 block text-sm font-semibold text-violet-100/75"
+              >
                 Reminder delivery time
               </label>
               <input
@@ -388,109 +338,183 @@ export default function ReminderSettingsPage() {
                 type="time"
                 value={reminderTime}
                 onChange={(e) => setReminderTime(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-4 py-3"
+                className="w-full rounded-xl border border-violet-300/20 bg-[#100821] px-4 py-3 text-sm text-white outline-none focus:border-violet-400 md:max-w-sm"
               />
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-violet-100/40">
                 Default: 9:00 AM in your selected time zone.
               </p>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* REMINDER SETTINGS */}
-          <div className="mt-6 rounded-xl border border-slate-200 p-5">
-            <label className="flex cursor-pointer items-center justify-between gap-4">
+        {/* Automatic reminders toggle */}
+        <section className="mb-6 rounded-2xl border border-violet-200/15 bg-[#190d2c]/85 p-6 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 text-xl">
+                ✦
+              </div>
               <div>
-                <h2 className="font-semibold text-slate-900">
-                  Automatic reminders
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Enable or disable your reminder preferences.
+                <h2 className="text-lg font-bold">Automatic reminders</h2>
+                <p className="mt-1 text-sm text-violet-100/50">
+                  Turn automatic customer follow-ups on or off.
                 </p>
               </div>
-              <input
-                type="checkbox"
-                checked={enabled}
-                onChange={(e) => setEnabled(e.target.checked)}
-                className="h-5 w-5 accent-blue-600"
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={enabled}
+              onClick={() => setEnabled(!enabled)}
+              className={`relative h-8 w-14 rounded-full transition ${
+                enabled ? "bg-violet-600" : "bg-white/20"
+              }`}
+            >
+              <span
+                className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${
+                  enabled ? "left-7" : "left-1"
+                }`}
               />
-            </label>
+            </button>
           </div>
 
-          <fieldset disabled={!enabled} className="mt-6 space-y-6 disabled:opacity-50">
-            <section className="rounded-xl border border-slate-200 p-5">
-              <h2 className="font-semibold text-slate-900">
-                1. Before the due date
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Send reminders this many days before payment is due.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4">
-                {BEFORE_OPTIONS.map((day) => (
-                  <label key={day} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={beforeDays.includes(day)}
-                      onChange={() => toggleDay(day, beforeDays, setBeforeDays)}
-                      className="h-4 w-4 accent-blue-600"
-                    />
-                    <span className="text-sm text-slate-700">
-                      {day} {day === 1 ? "day" : "days"} before
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </section>
+          <p className={`mt-4 text-xs font-semibold ${enabled ? "text-emerald-300" : "text-amber-300"}`}>
+            {enabled ? "Automatic reminders are enabled" : "Automatic reminders are paused"}
+          </p>
+        </section>
 
-            <section className="rounded-xl border border-slate-200 p-5">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={onDueDate}
-                  onChange={(e) => setOnDueDate(e.target.checked)}
-                  className="h-4 w-4 accent-blue-600"
+        {/* Reminder schedule */}
+        <fieldset
+          disabled={!enabled}
+          className="space-y-6 disabled:opacity-45"
+        >
+          <section className="rounded-2xl border border-violet-200/15 bg-[#190d2c]/85 p-6 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-8">
+            <div className="mb-6 flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 text-xl">
+                01
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">Before the due date</h2>
+                <p className="mt-1 text-sm text-violet-100/50">
+                  Remind customers before payment is due.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              {BEFORE_OPTIONS.map((day) => {
+                const selected = beforeDays.includes(day);
+
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => toggleDay(day, beforeDays, setBeforeDays)}
+                    className={`rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+                      selected
+                        ? "border-violet-400/50 bg-violet-500/25 text-white shadow-lg shadow-violet-900/20"
+                        : "border-violet-200/15 bg-white/[0.035] text-violet-100/55 hover:border-violet-300/30"
+                    }`}
+                  >
+                    {day} {day === 1 ? "day" : "days"} before
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-violet-200/15 bg-[#190d2c]/85 p-6 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 text-xl">
+                  02
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold">On the due date</h2>
+                  <p className="mt-1 text-sm text-violet-100/50">
+                    Send a reminder on the invoice due date.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={onDueDate}
+                onClick={() => setOnDueDate(!onDueDate)}
+                className={`relative h-8 w-14 rounded-full transition ${
+                  onDueDate ? "bg-violet-600" : "bg-white/20"
+                }`}
+              >
+                <span
+                  className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${
+                    onDueDate ? "left-7" : "left-1"
+                  }`}
                 />
-                <span className="font-semibold text-slate-900">
-                  2. Send a reminder on the due date
-                </span>
-              </label>
-              <p className="ml-7 mt-1 text-sm text-slate-600">
-                Remind the customer on the invoice's due date.
-              </p>
-            </section>
+              </button>
+            </div>
+          </section>
 
-            <section className="rounded-xl border border-slate-200 p-5">
-              <h2 className="font-semibold text-slate-900">
-                3. After the due date
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Send follow-up reminders if payment is still outstanding.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4">
-                {AFTER_OPTIONS.map((day) => (
-                  <label key={day} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={afterDays.includes(day)}
-                      onChange={() => toggleDay(day, afterDays, setAfterDays)}
-                      className="h-4 w-4 accent-blue-600"
-                    />
-                    <span className="text-sm text-slate-700">
-                      {day} {day === 1 ? "day" : "days"} after
-                    </span>
-                  </label>
-                ))}
+          <section className="rounded-2xl border border-violet-200/15 bg-[#190d2c]/85 p-6 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-8">
+            <div className="mb-6 flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-300/20 bg-violet-500/15 text-xl">
+                03
               </div>
-            </section>
-          </fieldset>
+              <div>
+                <h2 className="text-xl font-bold">After the due date</h2>
+                <p className="mt-1 text-sm text-violet-100/50">
+                  Follow up when an invoice remains unpaid.
+                </p>
+              </div>
+            </div>
 
-          <button
-            onClick={saveSettings}
-            disabled={saving}
-            className="mt-8 w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {saving ? "Saving..." : "Save All Settings"}
-          </button>
-        </div>
+            <div className="flex flex-wrap gap-3">
+              {AFTER_OPTIONS.map((day) => {
+                const selected = afterDays.includes(day);
+
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => toggleDay(day, afterDays, setAfterDays)}
+                    className={`rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+                      selected
+                        ? "border-violet-400/50 bg-violet-500/25 text-white shadow-lg shadow-violet-900/20"
+                        : "border-violet-200/15 bg-white/[0.035] text-violet-100/55 hover:border-violet-300/30"
+                    }`}
+                  >
+                    {day} {day === 1 ? "day" : "days"} after
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </fieldset>
+
+        {/* Save */}
+        <section className="mt-8 rounded-2xl border border-violet-300/20 bg-gradient-to-r from-violet-600/20 to-fuchsia-600/10 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <div>
+              <h2 className="text-lg font-bold">Save your preferences</h2>
+              <p className="mt-1 text-sm text-violet-100/55">
+                Your reminder schedule will be saved to your account.
+              </p>
+            </div>
+
+            <button
+              onClick={saveSettings}
+              disabled={saving}
+              className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? "Saving settings..." : "Save Settings →"}
+            </button>
+          </div>
+        </section>
+
+        <footer className="py-8 text-center text-sm text-violet-100/35">
+          BillChaser — Stop Chasing Payments. Start Getting Paid.
+        </footer>
       </div>
     </main>
   );
