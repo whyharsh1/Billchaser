@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type PageViewEvent = CustomEvent<{ pageViews?: number }>;
+type VisitEvent = CustomEvent<{ visits?: number }>;
 
 export default function ReachCounter() {
   const [count, setCount] = useState<number | null>(null);
@@ -15,27 +15,27 @@ export default function ReachCounter() {
         const response = await fetch("/api/analytics/visit", { cache: "no-store" });
         if (!response.ok) return;
 
-        const result: { pageViews?: number } = await response.json();
-        if (!cancelled && typeof result.pageViews === "number") {
-          setCount(result.pageViews);
+        const result: { visits?: number } = await response.json();
+        if (!cancelled && typeof result.visits === "number") {
+          setCount(result.visits);
         }
       } catch {
         // Keep the homepage usable if the aggregate counter is unavailable.
       }
     }
 
-    function handlePageView(event: Event) {
-      const pageViews = (event as PageViewEvent).detail?.pageViews;
-      if (typeof pageViews === "number") setCount(pageViews);
+    function handleVisit(event: Event) {
+      const visits = (event as VisitEvent).detail?.visits;
+      if (typeof visits === "number") setCount(visits);
       else void refreshCount();
     }
 
     void refreshCount();
-    window.addEventListener("billchaser-page-view-recorded", handlePageView);
+    window.addEventListener("billchaser-visit-recorded", handleVisit);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("billchaser-page-view-recorded", handlePageView);
+      window.removeEventListener("billchaser-visit-recorded", handleVisit);
     };
   }, []);
 
