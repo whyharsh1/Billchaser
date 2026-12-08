@@ -33,10 +33,16 @@ export default function ReachCounter() {
       }
     }
 
+    const handleConsentChange = () => {
+      void recordVisit();
+    };
+
     recordVisit();
+    window.addEventListener("billchaser-consent-changed", handleConsentChange);
 
     return () => {
       cancelled = true;
+      window.removeEventListener("billchaser-consent-changed", handleConsentChange);
     };
   }, []);
 
