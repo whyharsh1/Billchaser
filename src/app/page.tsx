@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "./components/SponsorBar";
+import BrandMark from "./components/BrandMark";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ReachCounter from "./components/ReachCounter";
@@ -30,9 +31,7 @@ const navigation = [
 function Brand({ large = false }: { large?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-3">
-      <span className={`flex items-center justify-center rounded-xl bg-violet-600 font-black text-white shadow-lg shadow-violet-950/40 ${large ? "h-10 w-10 text-2xl" : "h-9 w-9 text-xl"}`}>
-        B
-      </span>
+      <BrandMark size={large ? "md" : "sm"} />
       <span className={`font-bold tracking-tight text-white ${large ? "text-2xl" : "text-lg"}`}>
         BillChaser<span className="text-violet-400">.</span>
       </span>
