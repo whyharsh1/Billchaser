@@ -77,7 +77,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#080f20] px-5 py-12 text-white">
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
+        <div className="text-center">
           <Link href="/" className="text-3xl font-extrabold tracking-tight">
             Bill<span className="text-blue-400">Chaser</span>.
           </Link>
