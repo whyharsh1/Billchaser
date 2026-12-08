@@ -1,5 +1,7 @@
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -91,6 +93,8 @@ export default function AccountPage() {
             <Link href="/sponsors" className={navClass}>Sponsors</Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <section className="mb-8 max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">YOUR ACCOUNT</p>
