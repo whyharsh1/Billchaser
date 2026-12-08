@@ -1,10 +1,8 @@
-
 "use client";
-
 
 import SponsorBar from "../components/SponsorBar";
 import BrandMark from "../components/BrandMark";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "../lib/supabase";
@@ -18,6 +16,16 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("error") === "confirmation_failed") {
+      setError(
+        "This email confirmation link is invalid or expired. Go to Create account, enter your email, and choose Resend confirmation email."
+      );
+    }
+  }, []);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,7 +50,6 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#100827] px-5 py-12 text-white">
-      {/* Purple glow from every side */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-1/2 top-1/2 h-[650px] w-[850px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5b21b6]/25 blur-[150px]" />
         <div className="absolute -left-48 top-[-100px] h-[500px] w-[500px] rounded-full bg-[#7c3aed]/30 blur-[140px]" />
@@ -85,6 +92,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
+                autoComplete="email"
                 className="w-full rounded-xl border border-white/10 bg-[#0d071c]/80 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20"
               />
             </div>
@@ -99,6 +107,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
+                autoComplete="current-password"
                 className="w-full rounded-xl border border-white/10 bg-[#0d071c]/80 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20"
               />
             </div>
@@ -113,13 +122,13 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <p className="rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">
+              <p role="alert" className="rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">
                 {error}
               </p>
             )}
 
             {message && (
-              <p className="rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-200">
+              <p role="status" className="rounded-xl border border-violet-400/20 bg-violet-500/10 p-3 text-sm text-violet-200">
                 {message}
               </p>
             )}
