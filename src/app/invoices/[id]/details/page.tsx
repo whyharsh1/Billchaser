@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../../components/SponsorBar";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -395,6 +397,8 @@ function InvoiceDetailsContent() {
             </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <div className="no-print mb-6 flex flex-wrap justify-between gap-3">
           <Link
