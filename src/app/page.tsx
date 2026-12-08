@@ -49,6 +49,7 @@ export default function Home() {
 
   function chooseCookiePreference(choice: "accepted" | "essential") {
     window.localStorage.setItem("billchaser_cookie_choice", choice);
+    window.dispatchEvent(new Event("billchaser-consent-changed"));
     setCookieVisible(false);
   }
 
