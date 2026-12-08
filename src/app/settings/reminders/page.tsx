@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../components/SponsorBar";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase";
@@ -247,6 +249,8 @@ export default function ReminderSettingsPage() {
             <Link href="/sponsors" className={navClass}>Sponsors</Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         {/* Page heading */}
         <section className="mb-8">
