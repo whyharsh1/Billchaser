@@ -53,6 +53,12 @@ export default function Home() {
     setCookieVisible(false);
   }
 
+  function openCookieSettings() {
+    window.localStorage.removeItem("billchaser_cookie_choice");
+    window.dispatchEvent(new Event("billchaser-consent-changed"));
+    setCookieVisible(true);
+  }
+
   const tabs = ["All invoices", "Overdue", "Scheduled"];
 
   const visibleInvoices = invoices.filter((invoice) => {
@@ -413,6 +419,7 @@ export default function Home() {
           <div className="flex gap-5 text-xs text-white/45">
             <Link href="/login" className="hover:text-white">Login</Link>
             <Link href="/signup" className="hover:text-white">Sign up</Link>
+            <button type="button" onClick={openCookieSettings} className="hover:text-white">Cookie settings</button>
           </div>
         </div>
       </footer>
