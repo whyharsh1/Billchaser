@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import PageViewTracker from "./components/PageViewTracker";
 
 export const metadata: Metadata = {
   title: "BillChaser - Automated Invoice Reminders",
@@ -21,6 +22,7 @@ export default function RootLayout({
       } as React.CSSProperties}
     >
       <body className="min-h-full flex flex-col">
+        <PageViewTracker />
         {children}
       </body>
     </html>
