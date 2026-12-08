@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/app/lib/supabase";
@@ -51,6 +53,7 @@ export default function ForgotPasswordPage() {
             Bill<span className="text-blue-400">Chaser</span>.
           </Link>
         </div>
+        <SponsorBar />
 
         <div className="rounded-3xl border border-white/10 bg-[#111c32] p-7 shadow-2xl sm:p-10">
           <div className="mb-7">
