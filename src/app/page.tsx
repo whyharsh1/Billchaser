@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ReachCounter from "./components/ReachCounter";
 import SponsorSlots from "./components/SponsorSlots";
 
@@ -41,6 +41,16 @@ function Brand({ large = false }: { large?: boolean }) {
 export default function Home() {
   const [activeTab, setActiveTab] = useState("All invoices");
   const [cookieVisible, setCookieVisible] = useState(true);
+
+  useEffect(() => {
+    const savedChoice = window.localStorage.getItem("billchaser_cookie_choice");
+    if (savedChoice) setCookieVisible(false);
+  }, []);
+
+  function chooseCookiePreference(choice: "accepted" | "essential") {
+    window.localStorage.setItem("billchaser_cookie_choice", choice);
+    setCookieVisible(false);
+  }
 
   const tabs = ["All invoices", "Overdue", "Scheduled"];
 
@@ -413,13 +423,13 @@ export default function Home() {
             <a href="#about" className="underline underline-offset-4">Cookie policy</a>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => setCookieVisible(false)} className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-black/5">
-              Customise
+            <button onClick={() => chooseCookiePreference("essential")} className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-black/5">
+              Essential only
             </button>
-            <button onClick={() => setCookieVisible(false)} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
-              Reject all
+            <button onClick={() => chooseCookiePreference("essential")} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
+              Reject optional
             </button>
-            <button onClick={() => setCookieVisible(false)} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
+            <button onClick={() => chooseCookiePreference("accepted")} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
               Accept all
             </button>
           </div>
