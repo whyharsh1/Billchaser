@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
@@ -431,6 +433,8 @@ export default function InvoicesPage() {
     </Link>
   </nav>
 </header>
+
+        <SponsorBar />
 
 
         {/* Heading */}
