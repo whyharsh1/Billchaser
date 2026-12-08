@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "../../../components/SponsorBar";
+import BrandMark from "../../../components/BrandMark";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -368,9 +369,7 @@ function InvoiceDetailsContent() {
       <div className="relative mx-auto max-w-6xl">
         <header className="no-print flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black text-white">
-              B
-            </span>
+            <BrandMark size="md" />
             <span className="text-2xl font-black text-white">
               BillChaser<span className="text-violet-300">.</span>
             </span>
@@ -427,9 +426,7 @@ function InvoiceDetailsContent() {
         <div id="invoice-document" className="space-y-6">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-violet-300/20 bg-gradient-to-r from-[#35105a] to-[#1b0833] p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#8b20f5] text-3xl font-black text-white">
-                B
-              </span>
+              <BrandMark size="md" />
               <div>
                 <p className="text-2xl font-black text-white">
                   BillChaser<span className="text-violet-300">.</span>
