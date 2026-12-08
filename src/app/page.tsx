@@ -127,6 +127,7 @@ export default function Home() {
             </div>
           </div>
 
+          <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
           <div className="max-w-xl md:justify-self-end md:pl-8">
             <p className="text-base leading-7 text-violet-100/85 sm:text-lg">
               Send timely payment reminders, track overdue invoices, and follow up with clients automatically without manual spreadsheets.
