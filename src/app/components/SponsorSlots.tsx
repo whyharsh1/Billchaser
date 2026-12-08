@@ -57,6 +57,7 @@ function SponsorCard({
           {slot.tagline}
         </span>
       ) : null}
+      <span className="mt-2 rounded-full border border-violet-300/20 bg-violet-400/10 px-2.5 py-1 text-[10px] font-bold text-violet-200">$9/mo</span>
     </>
   );
 
