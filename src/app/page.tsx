@@ -102,6 +102,7 @@ export default function Home() {
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-6 pb-28 pt-24 md:grid-cols-[1.2fr_0.8fr] lg:px-12 lg:pb-36 lg:pt-28">
 
           <div>
+            <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-xs font-medium text-violet-100 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_12px_#c4b5fd]" />
               Intelligent invoice follow-ups
@@ -128,7 +129,6 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
           <div className="max-w-xl md:justify-self-end md:pl-8">
             <p className="text-base leading-7 text-violet-100/85 sm:text-lg">
               Send timely payment reminders, track overdue invoices, and follow up with clients automatically without manual spreadsheets.
