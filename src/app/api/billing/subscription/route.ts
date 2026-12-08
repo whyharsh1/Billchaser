@@ -65,86 +65,12 @@ export async function GET(request: Request) {
   }
 }
 
-// POST: Start a seven-day free trial
-export async function POST(request: Request) {
-  try {
-    const { user, error: authError } = await authenticateUser(request);
-
-    if (!user) {
-      return NextResponse.json(
-        { error: authError },
-        { status: 401 }
-      );
-    }
-
-    let body: { planInterval?: string };
-
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json(
-        { error: "Invalid request body." },
-        { status: 400 }
-      );
-    }
-
-    const planInterval = body.planInterval;
-
-    if (!["monthly", "annual"].includes(planInterval || "")) {
-      return NextResponse.json(
-        { error: "Please select a valid monthly or annual plan." },
-        { status: 400 }
-      );
-    }
-
-    // Start the trial through the protected database function.
-    const { data, error } = await supabaseAdmin.rpc(
-      "start_billing_trial",
-      {
-        p_user_id: user.id,
-        p_plan_interval: planInterval,
-      }
-    );
-
-    if (error) {
-      console.error("Trial creation error:", error);
-
-      const message = error.message || "";
-
-      if (
-        message.includes("already been used") ||
-        message.includes("already have an active subscription")
-      ) {
-        return NextResponse.json(
-          { error: message },
-          { status: 409 }
-        );
-      }
-
-      if (message.includes("Invalid subscription plan")) {
-        return NextResponse.json(
-          { error: message },
-          { status: 400 }
-        );
-      }
-
-      return NextResponse.json(
-        { error: "Unable to start your free trial. Please try again." },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "Your 7-day free trial has started!",
-      subscription: data,
-    });
-  } catch (error) {
-    console.error("Subscription POST error:", error);
-
-    return NextResponse.json(
-      { error: "Something went wrong while starting your trial." },
-      { status: 500 }
-    );
-  }
+// POST: Paid subscription activation is retired. Existing billing records are preserved.
+export async function POST() {
+  return NextResponse.json(
+    {
+      error: "BillChaser is free to use. Paid subscriptions have been discontinued.",
+    },
+    { status: 410 }
+  );
 }
