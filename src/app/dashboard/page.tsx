@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
@@ -287,6 +289,8 @@ export default function Dashboard() {
             </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         {/* Page heading */}
         <section className="mb-8 flex flex-wrap items-end justify-between gap-5">
