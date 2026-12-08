@@ -49,25 +49,50 @@ export default function AccountPage() {
     );
   }
 
+  const navClass =
+    "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-5 py-9 text-white sm:px-8">
-      <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
-      <div className="relative mx-auto max-w-7xl">
-        <header className="flex flex-col gap-6 border-b border-violet-300/15 pb-8 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-600 text-2xl font-black">B</span>
-            <span className="text-2xl font-black">BillChaser<span className="text-violet-300">.</span></span>
-          </Link>
-          <nav className="flex flex-wrap gap-2 text-sm">
-            <Link href="/dashboard" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Dashboard</Link>
-            <Link href="/invoices" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Invoices</Link>
-            <Link href="/customers" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Clients</Link>
-            <Link href="/settings" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Settings</Link>
-            <Link href="/sponsors" className="rounded-lg border border-violet-300/20 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Sponsors</Link>
+    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
+        <div className="absolute top-[10%] left-[-20%] h-[700px] w-[650px] rounded-full bg-purple-600/25 blur-[160px]" />
+        <div className="absolute top-[5%] right-[-20%] h-[700px] w-[650px] rounded-full bg-fuchsia-600/20 blur-[160px]" />
+        <div className="absolute bottom-[-350px] left-[25%] h-[750px] w-[900px] rounded-full bg-indigo-600/30 blur-[170px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#35106b]/35 via-transparent to-[#250743]/45" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-[1200px]">
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
+          <div>
+            <Link href="/dashboard" className="inline-flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
+                B
+              </span>
+              <span className="text-3xl font-extrabold tracking-tight text-white">
+                BillChaser<span className="text-violet-300">.</span>
+              </span>
+            </Link>
+            <p className="mt-2 text-sm text-violet-100/55">
+              Your business payments, under control.
+            </p>
+          </div>
+          <nav className="flex flex-wrap gap-2">
+            <Link href="/dashboard" className={navClass}>Dashboard</Link>
+            <Link href="/invoices" className={navClass}>My Invoices</Link>
+            <Link href="/customers" className={navClass}>Clients</Link>
+            <Link href="/settings/reminders" className={navClass}>Settings</Link>
+            <Link
+              href="/account"
+              aria-current="page"
+              className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-4 py-3 text-sm font-semibold text-white"
+            >
+              My Account
+            </Link>
+            <Link href="/sponsors" className={navClass}>Sponsors</Link>
           </nav>
         </header>
 
-        <section className="mt-14 max-w-3xl">
+        <section className="mb-8 max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">YOUR ACCOUNT</p>
           <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Account details</h1>
           <p className="mt-4 text-violet-100/60">Manage your BillChaser account and workspace.</p>
