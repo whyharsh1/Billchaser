@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "../components/SponsorBar";
+import BrandMark from "../components/BrandMark";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
@@ -391,9 +392,7 @@ export default function InvoicesPage() {
         {/* Header */}
 <header className="flex flex-col justify-between gap-7 border-b border-violet-300/15 pb-8 xl:flex-row xl:items-center">
   <Link href="/dashboard" className="flex items-center gap-4">
-    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black shadow-[0_0_35px_rgba(139,32,245,0.4)]">
-      B
-    </span>
+    <BrandMark size="lg" />
     <span>
       <span className="block text-3xl font-black tracking-tight">
         BillChaser<span className="text-violet-300">.</span>
