@@ -104,11 +104,21 @@ export default function Home() {
           </div>
         </header>
 
+        {/* SPONSOR DISPLAY STRIP */}
+        <div className="relative z-20 border-b border-white/10 bg-[#090515]/75">
+          <div className="mx-auto max-w-[1500px] px-6 py-5 lg:px-12">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-200/65">Supported by</p>
+              <a href="#sponsors" className="text-xs font-semibold text-violet-200/80 transition hover:text-white">Become a sponsor →</a>
+            </div>
+            <SponsorSlots />
+          </div>
+        </div>
+
         {/* HERO CONTENT */}
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-6 pb-28 pt-24 md:grid-cols-[1.2fr_0.8fr] lg:px-12 lg:pb-36 lg:pt-28">
 
           <div>
-            <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-xs font-medium text-violet-100 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_12px_#c4b5fd]" />
               Intelligent invoice follow-ups
@@ -381,14 +391,9 @@ export default function Home() {
             </p>
           </div>
 
-          <SponsorSlots />
-
           <div className="mt-8 rounded-2xl border border-fuchsia-300/25 bg-gradient-to-r from-violet-500/15 to-fuchsia-500/10 p-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">BECOME A BILLCHASER SPONSOR</p>
             <p className="mt-3 text-4xl font-semibold">$9 <span className="text-base font-medium text-white/55">/ month</span></p>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/55">
-              Five monthly sponsor placements are planned. Apply to be considered for a placement.
-            </p>
             <Link href="/sponsors" className="mt-6 inline-flex rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-500">
               Become a sponsor →
             </Link>
