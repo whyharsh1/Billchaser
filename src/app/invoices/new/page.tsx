@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../components/SponsorBar";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "../../lib/supabase";
@@ -331,6 +333,8 @@ export default function NewInvoice() {
             </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         {/* Page title */}
         <section className="relative mb-8 overflow-hidden rounded-3xl border border-violet-300/20 bg-gradient-to-br from-[#35105a] via-[#241044] to-[#18072f] p-7 shadow-[0_25px_80px_rgba(0,0,0,0.3)] sm:p-10">
