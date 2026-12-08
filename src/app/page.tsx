@@ -4,7 +4,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ReachCounter from "./components/ReachCounter";
-import SponsorSlots from "./components/SponsorSlots";
 import ProductVisuals from "./components/ProductVisuals";
 
 const invoices = [
@@ -104,17 +103,6 @@ export default function Home() {
             </div>
           </div>
         </header>
-
-        {/* SPONSOR DISPLAY STRIP */}
-        <div className="relative z-20 border-b border-white/10 bg-[#090515]/75">
-          <div className="mx-auto max-w-[1500px] px-6 py-5 lg:px-12">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-200/65">Supported by</p>
-              <a href="#sponsors" className="text-xs font-semibold text-violet-200/80 transition hover:text-white">Become a sponsor →</a>
-            </div>
-            <SponsorSlots />
-          </div>
-        </div>
 
         {/* HERO CONTENT */}
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-6 pb-28 pt-24 md:grid-cols-[1.2fr_0.8fr] lg:px-12 lg:pb-36 lg:pt-28">
