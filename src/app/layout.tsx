@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "BillChaser - Automated Invoice Reminders",
   description:
     "Free invoice management, payment tracking, and automated payment reminders for businesses.",
+  icons: {
+    icon: "/billchaser-mascot.webp",
+    shortcut: "/billchaser-mascot.webp",
+    apple: "/billchaser-mascot.webp",
+  },
 };
 
 export default function RootLayout({
