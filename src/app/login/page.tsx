@@ -52,7 +52,7 @@ export default function LoginPage() {
       </div>
 
       <div className="relative z-10 w-full max-w-[460px]">
-        <Link href="/" className="mb-10 flex items-center justify-center gap-3">
+        <Link href="/" className="flex items-center justify-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 text-2xl font-black shadow-[0_0_30px_rgba(139,92,246,0.5)]">
             B
           </span>
