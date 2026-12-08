@@ -323,6 +323,12 @@ export default function NewInvoice() {
             >
               My Invoices
             </Link>
+            <Link
+              href="/sponsors"
+              className="rounded-xl border border-violet-300/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-white/[0.08]"
+            >
+              Sponsors
+            </Link>
           </nav>
         </header>
 
