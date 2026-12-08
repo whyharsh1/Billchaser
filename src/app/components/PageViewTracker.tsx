@@ -1,18 +1,26 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+
+const VISIT_SESSION_KEY = "billchaser_visit_recorded_v1";
 
 export default function PageViewTracker() {
   const pathname = usePathname();
-  const lastRecordedPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pathname || lastRecordedPath.current === pathname) return;
+    if (!pathname) return;
 
-    lastRecordedPath.current = pathname;
+    // Count only once in this tab session. Refreshes and route changes are ignored.
+    // If session storage is unavailable, skip tracking rather than risk inflating the count.
+    try {
+      if (window.sessionStorage.getItem(VISIT_SESSION_KEY)) return;
+      window.sessionStorage.setItem(VISIT_SESSION_KEY, "pending");
+    } catch {
+      return;
+    }
 
-    async function recordPageView() {
+    async function recordVisit() {
       try {
         const response = await fetch("/api/analytics/visit", {
           method: "POST",
@@ -20,23 +28,32 @@ export default function PageViewTracker() {
           keepalive: true,
         });
 
-        if (!response.ok) return;
+        if (!response.ok) {
+          window.sessionStorage.removeItem(VISIT_SESSION_KEY);
+          return;
+        }
 
-        const result: { pageViews?: number } = await response.json();
+        const result: { visits?: number } = await response.json();
 
-        if (typeof result.pageViews === "number") {
+        window.sessionStorage.setItem(VISIT_SESSION_KEY, "yes");
+
+        if (typeof result.visits === "number") {
           window.dispatchEvent(
-            new CustomEvent("billchaser-page-view-recorded", {
-              detail: { pageViews: result.pageViews },
+            new CustomEvent("billchaser-visit-recorded", {
+              detail: { visits: result.visits },
             })
           );
         }
       } catch {
-        // Never interrupt a visitor's page navigation because analytics is unavailable.
+        try {
+          window.sessionStorage.removeItem(VISIT_SESSION_KEY);
+        } catch {
+          // Ignore storage cleanup errors; analytics must never block the app.
+        }
       }
     }
 
-    void recordPageView();
+    void recordVisit();
   }, [pathname]);
 
   return null;
