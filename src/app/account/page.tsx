@@ -63,7 +63,6 @@ export default function AccountPage() {
             <Link href="/invoices" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Invoices</Link>
             <Link href="/customers" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Clients</Link>
             <Link href="/settings" className="rounded-lg border border-white/10 px-4 py-2.5 text-violet-100/75 hover:bg-white/10">Settings</Link>
-            <Link href="/sponsors" className="rounded-lg border border-violet-400/40 bg-violet-500/15 px-4 py-2.5 font-semibold text-white">Sponsors</Link>
           </nav>
         </header>
 
