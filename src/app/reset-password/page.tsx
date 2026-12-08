@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "../components/SponsorBar";
+import BrandMark from "../components/BrandMark";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -78,8 +79,11 @@ export default function ResetPasswordPage() {
     <main className="flex min-h-screen items-center justify-center bg-[#080f20] px-5 py-12 text-white">
       <div className="w-full max-w-md">
         <div className="text-center">
-          <Link href="/" className="text-3xl font-extrabold tracking-tight">
-            Bill<span className="text-blue-400">Chaser</span>.
+          <Link href="/" className="inline-flex items-center justify-center gap-3">
+            <BrandMark size="md" />
+            <span className="text-3xl font-extrabold tracking-tight">
+              Bill<span className="text-blue-400">Chaser</span>.
+            </span>
           </Link>
         </div>
         <SponsorBar />

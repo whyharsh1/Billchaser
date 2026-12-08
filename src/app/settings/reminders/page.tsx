@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "../../components/SponsorBar";
+import BrandMark from "../../components/BrandMark";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase";
@@ -222,9 +223,7 @@ export default function ReminderSettingsPage() {
         <header className="flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
-                B
-              </span>
+              <BrandMark size="md" />
               <span className="text-3xl font-extrabold tracking-tight text-white">
                 BillChaser<span className="text-violet-300">.</span>
               </span>
