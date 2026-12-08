@@ -216,7 +216,7 @@ export default function SponsorsPage() {
         </section>
 
         <footer className="mt-16 border-t border-white/10 py-8 text-center text-xs text-violet-100/40">
-          © {new Date().getFullYear()} BillChaser. All rights reserved.
+          © 2026 BillChaser. All rights reserved.
         </footer>
       </div>
     </main>
