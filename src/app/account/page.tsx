@@ -64,7 +64,7 @@ export default function AccountPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-[#35106b]/35 via-transparent to-[#250743]/45" />
       </div>
       <div className="relative z-10 mx-auto max-w-[1200px]">
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
+        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
           <div>
             <Link href="/dashboard" className="inline-flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
