@@ -22,6 +22,9 @@ const initialForm: FormState = {
   faxNumber: "",
 };
 
+const navClass =
+  "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
+
 export default function SponsorsPage() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [submitting, setSubmitting] = useState(false);
@@ -64,20 +67,41 @@ export default function SponsorsPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#0b061b] px-5 py-8 text-white sm:px-8">
-      <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
-      <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
+    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
+        <div className="absolute top-[10%] left-[-20%] h-[700px] w-[650px] rounded-full bg-purple-600/25 blur-[160px]" />
+        <div className="absolute top-[5%] right-[-20%] h-[700px] w-[650px] rounded-full bg-fuchsia-600/20 blur-[160px]" />
+        <div className="absolute bottom-[-350px] left-[25%] h-[750px] w-[900px] rounded-full bg-indigo-600/30 blur-[170px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#35106b]/35 via-transparent to-[#250743]/45" />
+      </div>
 
-      <div className="relative mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-2xl font-black">B</span>
-            <span className="text-2xl font-bold">BillChaser<span className="text-violet-300">.</span></span>
-          </Link>
-          <nav className="flex flex-wrap gap-3 text-sm text-violet-100/75">
-            <Link href="/" className="hover:text-white">Home</Link>
-            <Link href="/login" className="hover:text-white">Log in</Link>
-            <Link href="/signup" className="hover:text-white">Create account</Link>
+      <div className="relative z-10 mx-auto max-w-[1200px]">
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
+          <div>
+            <Link href="/" className="inline-flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
+                B
+              </span>
+              <span className="text-3xl font-extrabold tracking-tight text-white">
+                BillChaser<span className="text-violet-300">.</span>
+              </span>
+            </Link>
+            <p className="mt-2 text-sm text-violet-100/55">
+              Your business payments, under control.
+            </p>
+          </div>
+          <nav className="flex flex-wrap gap-2">
+            <Link href="/" className={navClass}>Home</Link>
+            <Link
+              href="/sponsors#application"
+              aria-current="page"
+              className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-4 py-3 text-sm font-semibold text-white"
+            >
+              Sponsors
+            </Link>
+            <Link href="/login" className={navClass}>Log in</Link>
+            <Link href="/signup" className={navClass}>Create account</Link>
           </nav>
         </header>
 
