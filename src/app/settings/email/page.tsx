@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "../../components/SponsorBar";
+import BrandMark from "../../components/BrandMark";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase";
@@ -249,9 +250,7 @@ export default function EmailManagementPage() {
       <div className="relative mx-auto max-w-7xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-violet-300/15 pb-6">
           <Link href="/dashboard" className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#8b20f5] text-3xl font-black">
-              B
-            </span>
+            <BrandMark size="sm" />
             <span className="text-2xl font-black">
               BillChaser<span className="text-violet-300">.</span>
             </span>
