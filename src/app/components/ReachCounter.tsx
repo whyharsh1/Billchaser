@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+type PageViewEvent = CustomEvent<{ pageViews?: number }>;
+
 export default function ReachCounter() {
   const [count, setCount] = useState<number | null>(null);
 
@@ -12,52 +14,28 @@ export default function ReachCounter() {
       try {
         const response = await fetch("/api/analytics/visit", { cache: "no-store" });
         if (!response.ok) return;
-        const result: { uniqueBrowsers?: number } = await response.json();
-        if (!cancelled && typeof result.uniqueBrowsers === "number") {
-          setCount(result.uniqueBrowsers);
+
+        const result: { pageViews?: number } = await response.json();
+        if (!cancelled && typeof result.pageViews === "number") {
+          setCount(result.pageViews);
         }
       } catch {
-        // Keep the page usable if the aggregate count is temporarily unavailable.
+        // Keep the homepage usable if the aggregate counter is unavailable.
       }
     }
 
-    async function recordConsentedVisit() {
-      if (window.localStorage.getItem("billchaser_cookie_choice") !== "accepted") return;
-
-      const sessionKey = "billchaser_reach_recorded";
-      if (window.sessionStorage.getItem(sessionKey) === "yes") return;
-      window.sessionStorage.setItem(sessionKey, "yes");
-
-      try {
-        const response = await fetch("/api/analytics/visit", {
-          method: "POST",
-          cache: "no-store",
-        });
-        if (!response.ok) {
-          window.sessionStorage.removeItem(sessionKey);
-          return;
-        }
-
-        const result: { uniqueBrowsers?: number } = await response.json();
-        if (!cancelled && typeof result.uniqueBrowsers === "number") {
-          setCount(result.uniqueBrowsers);
-        }
-      } catch {
-        window.sessionStorage.removeItem(sessionKey);
-      }
+    function handlePageView(event: Event) {
+      const pageViews = (event as PageViewEvent).detail?.pageViews;
+      if (typeof pageViews === "number") setCount(pageViews);
+      else void refreshCount();
     }
-
-    const handleConsentChange = () => {
-      void recordConsentedVisit();
-    };
 
     void refreshCount();
-    void recordConsentedVisit();
-    window.addEventListener("billchaser-consent-changed", handleConsentChange);
+    window.addEventListener("billchaser-page-view-recorded", handlePageView);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("billchaser-consent-changed", handleConsentChange);
+      window.removeEventListener("billchaser-page-view-recorded", handlePageView);
     };
   }, []);
 
