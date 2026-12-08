@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../components/SponsorBar";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "../../lib/supabase";
@@ -295,7 +297,7 @@ export default function NewInvoice() {
 
       <div className="relative mx-auto max-w-6xl">
         {/* Header and logo */}
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
+        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
           <Link href="/" className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black text-white shadow-[0_0_30px_rgba(139,32,245,0.4)]">
               B
@@ -323,8 +325,16 @@ export default function NewInvoice() {
             >
               My Invoices
             </Link>
+            <Link
+              href="/sponsors"
+              className="rounded-xl border border-violet-300/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-white/[0.08]"
+            >
+              Sponsors
+            </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         {/* Page title */}
         <section className="relative mb-8 overflow-hidden rounded-3xl border border-violet-300/20 bg-gradient-to-br from-[#35105a] via-[#241044] to-[#18072f] p-7 shadow-[0_25px_80px_rgba(0,0,0,0.3)] sm:p-10">

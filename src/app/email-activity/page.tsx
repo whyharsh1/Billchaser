@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
@@ -233,7 +235,7 @@ export default function EmailActivityPage() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1500px]">
-        <header className="mb-10 flex flex-col justify-between gap-7 border-b border-violet-300/15 pb-8 xl:flex-row xl:items-center">
+        <header className="flex flex-col justify-between gap-7 border-b border-violet-300/15 pb-8 xl:flex-row xl:items-center">
           <Link href="/dashboard" className="flex items-center gap-4">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black shadow-[0_0_35px_rgba(139,32,245,0.4)]">
               B
@@ -261,9 +263,11 @@ export default function EmailActivityPage() {
               Email Activity
             </Link>
             <Link href="/account" className={navClass}>My Account</Link>
-            <Link href="/billing" className={navClass}>Billing</Link>
+            <Link href="/sponsors" className={navClass}>Sponsors</Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <section className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>

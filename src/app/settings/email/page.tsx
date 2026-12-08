@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../components/SponsorBar";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase";
@@ -245,7 +247,7 @@ export default function EmailManagementPage() {
       <div className="pointer-events-none absolute -right-40 top-40 h-[450px] w-[450px] rounded-full bg-fuchsia-600/15 blur-[150px]" />
 
       <div className="relative mx-auto max-w-7xl">
-        <header className="mb-9 flex flex-wrap items-center justify-between gap-4 border-b border-violet-300/15 pb-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-violet-300/15 pb-6">
           <Link href="/dashboard" className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#8b20f5] text-3xl font-black">
               B
@@ -268,8 +270,16 @@ export default function EmailManagementPage() {
             >
               Reminder Settings
             </Link>
+            <Link
+              href="/sponsors"
+              className="rounded-xl border border-violet-300/20 px-4 py-2.5 text-sm font-semibold"
+            >
+              Sponsors
+            </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <div className="mb-8">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-violet-300">

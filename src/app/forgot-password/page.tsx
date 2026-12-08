@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/app/lib/supabase";
@@ -46,11 +48,12 @@ export default function ForgotPasswordPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#080f20] px-5 py-12 text-white">
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
+        <div className="text-center">
           <Link href="/" className="text-3xl font-extrabold">
             Bill<span className="text-blue-400">Chaser</span>.
           </Link>
         </div>
+        <SponsorBar />
 
         <div className="rounded-3xl border border-white/10 bg-[#111c32] p-7 shadow-2xl sm:p-10">
           <div className="mb-7">

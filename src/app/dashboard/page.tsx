@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
@@ -241,7 +243,7 @@ export default function Dashboard() {
       <div className="relative z-10 mx-auto max-w-[1500px]">
 
         {/* Header and consistent brand logo */}
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
+        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-violet-200/15 pb-7">
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#8B20F5] text-2xl font-black text-white shadow-lg shadow-violet-500/25">
@@ -276,8 +278,8 @@ export default function Dashboard() {
             <Link href="/account" className={navClass}>
               My Account
             </Link>
-            <Link href="/billing" className={navClass}>
-              Billing
+            <Link href="/sponsors" className={navClass}>
+              Sponsors
             </Link>
             <Link
               href="/invoices/new"
@@ -287,6 +289,8 @@ export default function Dashboard() {
             </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         {/* Page heading */}
         <section className="mb-8 flex flex-wrap items-end justify-between gap-5">

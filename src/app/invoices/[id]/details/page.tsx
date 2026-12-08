@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../../components/SponsorBar";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -364,7 +366,7 @@ function InvoiceDetailsContent() {
       <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
 
       <div className="relative mx-auto max-w-6xl">
-        <header className="no-print mb-8 flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
+        <header className="no-print flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
           <Link href="/" className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black text-white">
               B
@@ -387,8 +389,16 @@ function InvoiceDetailsContent() {
             >
               My Invoices
             </Link>
+            <Link
+              href="/sponsors"
+              className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
+            >
+              Sponsors
+            </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <div className="no-print mb-6 flex flex-wrap justify-between gap-3">
           <Link

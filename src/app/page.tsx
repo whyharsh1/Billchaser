@@ -1,8 +1,12 @@
 
 "use client";
 
+
+import SponsorBar from "./components/SponsorBar";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ReachCounter from "./components/ReachCounter";
+import ProductVisuals from "./components/ProductVisuals";
 
 const invoices = [
   { id: "INV-1042", client: "Acme Corp", email: "billing@acme.com", amount: "$4,250.00", due: "Nov 15, 2026", status: "Overdue", initials: "MP", assigned: "Maya Patel" },
@@ -40,6 +44,23 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("All invoices");
   const [cookieVisible, setCookieVisible] = useState(true);
 
+  useEffect(() => {
+    const savedChoice = window.localStorage.getItem("billchaser_cookie_choice");
+    if (savedChoice) setCookieVisible(false);
+  }, []);
+
+  function chooseCookiePreference(choice: "accepted" | "essential") {
+    window.localStorage.setItem("billchaser_cookie_choice", choice);
+    window.dispatchEvent(new Event("billchaser-consent-changed"));
+    setCookieVisible(false);
+  }
+
+  function openCookieSettings() {
+    window.localStorage.removeItem("billchaser_cookie_choice");
+    window.dispatchEvent(new Event("billchaser-consent-changed"));
+    setCookieVisible(true);
+  }
+
   const tabs = ["All invoices", "Overdue", "Scheduled"];
 
   const visibleInvoices = invoices.filter((invoice) => {
@@ -69,25 +90,29 @@ export default function Home() {
             <nav className="hidden items-center gap-10 text-sm font-medium text-white/75 md:flex">
               <a href="#product" className="transition hover:text-white">Product</a>
               <a href="#how-it-works" className="transition hover:text-white">How it works</a>
-              <a href="#pricing" className="transition hover:text-white">Pricing</a>
+              <a href="#sponsors" className="transition hover:text-white">Sponsors</a>
               <a href="#about" className="transition hover:text-white">About</a>
             </nav>
 
             <div className="flex items-center gap-3">
+              <div className="hidden lg:block"><ReachCounter /></div>
               <Link href="/login" className="rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10">
                 Log in
               </Link>
               <Link href="/signup" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#180c35] shadow-lg transition hover:bg-violet-100">
-                Start for $9 <span className="ml-1">→</span>
+                Use BillChaser free <span className="ml-1">→</span>
               </Link>
             </div>
           </div>
         </header>
 
+        <SponsorBar />
+
         {/* HERO CONTENT */}
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-6 pb-28 pt-24 md:grid-cols-[1.2fr_0.8fr] lg:px-12 lg:pb-36 lg:pt-28">
 
           <div>
+            <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-xs font-medium text-violet-100 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_12px_#c4b5fd]" />
               Intelligent invoice follow-ups
@@ -110,6 +135,7 @@ export default function Home() {
               <span>✓ Easy invoice tracking</span>
               <span>✓ Automated reminders</span>
               <span>✓ Global businesses</span>
+              <span>✓ Free to use</span>
             </div>
           </div>
 
@@ -331,55 +357,29 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {[
-              ["01", "Create invoices", "Add your customer details, invoice amount and payment due date."],
-              ["02", "Set reminders", "Choose when BillChaser should send professional reminder emails."],
-              ["03", "Track payments", "See paid, upcoming and overdue invoices in one workspace."],
-            ].map(([number, title, description]) => (
-              <div key={number} className="rounded-2xl border border-white/10 bg-[#151022] p-7 transition hover:-translate-y-1 hover:border-violet-500/40">
-                <p className="text-sm font-semibold text-violet-400">{number}</p>
-                <h3 className="mt-8 text-xl font-semibold">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/45">{description}</p>
-              </div>
-            ))}
-          </div>
+          <ProductVisuals />
         </div>
       </section>
 
-      {/* PRICING */}
-      <section id="pricing" className="border-t border-white/10 bg-[#100a20] px-6 py-24 lg:px-12">
-        <div className="mx-auto max-w-5xl text-center">
-          <p className="text-xs font-bold tracking-[0.2em] text-violet-400">PRICING</p>
-          <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Simple plans. Clear pricing.</h2>
-          <p className="mt-5 text-white/45">Choose the billing plan that works for your business.</p>
-
-          <div className="mt-12 grid gap-5 text-left md:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-[#181522] p-8">
-              <h3 className="text-xl font-semibold">Monthly</h3>
-              <p className="mt-5 text-5xl font-semibold">$9</p>
-              <p className="mt-2 text-sm text-white/45">First month, then $15/month</p>
-              <Link href="/signup" className="mt-8 block rounded-xl border border-violet-400/40 py-3 text-center text-sm font-semibold text-violet-200 transition hover:bg-violet-500/10">
-                Get started →
-              </Link>
-            </div>
-
-            <div className="rounded-2xl border border-violet-400/50 bg-gradient-to-b from-violet-500/15 to-[#181522] p-8">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold">Annual</h3>
-                <span className="rounded-full bg-violet-500/20 px-3 py-1 text-[10px] font-bold text-violet-200">YEARLY</span>
-              </div>
-              <p className="mt-5 text-5xl font-semibold">$89</p>
-              <p className="mt-2 text-sm text-white/45">First year, then $130/year</p>
-              <Link href="/signup" className="mt-8 block rounded-xl bg-violet-600 py-3 text-center text-sm font-semibold text-white transition hover:bg-violet-500">
-                Get started →
-              </Link>
-            </div>
+      {/* SPONSORSHIPS */}
+      <section id="sponsors" className="border-t border-white/10 bg-[#100a20] px-6 py-24 lg:px-12">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SUPPORTED BY SPONSORS</p>
+            <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">BillChaser is free to use.</h2>
+            <p className="mt-5 leading-7 text-white/55">
+              Invoice management and payment follow-ups should be accessible to every business.
+              Relevant sponsors help us support the platform.
+            </p>
           </div>
 
-          <p className="mt-6 text-xs leading-6 text-white/30">
-            Introductory pricing is available once per customer. Renewal pricing is shown before subscription checkout.
-          </p>
+          <div className="mt-8 rounded-2xl border border-fuchsia-300/25 bg-gradient-to-r from-violet-500/15 to-fuchsia-500/10 p-8 text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">BECOME A BILLCHASER SPONSOR</p>
+            <p className="mt-3 text-4xl font-semibold">$9 <span className="text-base font-medium text-white/55">/ month</span></p>
+            <Link href="/sponsors" className="mt-6 inline-flex rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-500">
+              Become a sponsor →
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -390,10 +390,10 @@ export default function Home() {
             Your time is worth more than chasing invoices.
           </h2>
           <p className="mt-5 leading-7 text-white/45">
-            Let BillChaser make payment follow-ups a little easier.
+            Let BillChaser make payment follow-ups a little easier. Free to use, supported by relevant sponsors.
           </p>
           <Link href="/signup" className="mt-8 inline-block rounded-xl bg-violet-600 px-8 py-4 font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:-translate-y-1 hover:bg-violet-500">
-            Start for $9 →
+            Get started for free →
           </Link>
         </div>
       </section>
@@ -406,6 +406,7 @@ export default function Home() {
           <div className="flex gap-5 text-xs text-white/45">
             <Link href="/login" className="hover:text-white">Login</Link>
             <Link href="/signup" className="hover:text-white">Sign up</Link>
+            <button type="button" onClick={openCookieSettings} className="hover:text-white">Cookie settings</button>
           </div>
         </div>
       </footer>
@@ -418,13 +419,13 @@ export default function Home() {
             <a href="#about" className="underline underline-offset-4">Cookie policy</a>
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => setCookieVisible(false)} className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-black/5">
-              Customise
+            <button onClick={() => chooseCookiePreference("essential")} className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-black/5">
+              Essential only
             </button>
-            <button onClick={() => setCookieVisible(false)} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
-              Reject all
+            <button onClick={() => chooseCookiePreference("essential")} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
+              Reject optional
             </button>
-            <button onClick={() => setCookieVisible(false)} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
+            <button onClick={() => chooseCookiePreference("accepted")} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
               Accept all
             </button>
           </div>
