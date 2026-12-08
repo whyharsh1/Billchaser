@@ -2,8 +2,6 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 
-export const runtime = "nodejs";
-
 const COOKIE_NAME = "bc_reach";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
@@ -31,6 +29,28 @@ function readSignedVisitorId(value: string | undefined, secret: string) {
     timingSafeEqual(expected, supplied)
     ? visitorId
     : null;
+}
+
+// Return only an aggregate count; no individual visitor identifiers are exposed.
+export async function GET() {
+  try {
+    const { count, error } = await supabaseAdmin
+      .from("site_unique_visitors")
+      .select("visitor_id", { count: "exact", head: true });
+
+    if (error) throw error;
+
+    return NextResponse.json(
+      { uniqueBrowsers: count ?? 0, metric: "unique_browsers" },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    console.error("Reach count error:", error);
+    return NextResponse.json(
+      { error: "Unable to load reach right now." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
 }
 
 // Counts distinct first-party browser IDs. It does not collect names, emails, or IP addresses.
