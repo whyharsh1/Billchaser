@@ -387,6 +387,12 @@ function InvoiceDetailsContent() {
             >
               My Invoices
             </Link>
+            <Link
+              href="/sponsors"
+              className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
+            >
+              Sponsors
+            </Link>
           </nav>
         </header>
 
