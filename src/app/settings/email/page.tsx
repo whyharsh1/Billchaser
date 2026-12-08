@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../components/SponsorBar";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase";
@@ -276,6 +278,8 @@ export default function EmailManagementPage() {
             </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <div className="mb-8">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-violet-300">
