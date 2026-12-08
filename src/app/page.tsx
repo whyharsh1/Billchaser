@@ -3,6 +3,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import ReachCounter from "./components/ReachCounter";
+import SponsorSlots from "./components/SponsorSlots";
 
 const invoices = [
   { id: "INV-1042", client: "Acme Corp", email: "billing@acme.com", amount: "$4,250.00", due: "Nov 15, 2026", status: "Overdue", initials: "MP", assigned: "Maya Patel" },
@@ -74,6 +76,7 @@ export default function Home() {
             </nav>
 
             <div className="flex items-center gap-3">
+              <div className="hidden lg:block"><ReachCounter /></div>
               <Link href="/login" className="rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10">
                 Log in
               </Link>
@@ -355,37 +358,22 @@ export default function Home() {
             <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SUPPORTED BY SPONSORS</p>
             <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">BillChaser is free to use.</h2>
             <p className="mt-5 leading-7 text-white/55">
-              Our goal is to keep invoice tracking and payment reminders accessible to businesses.
-              A small number of relevant sponsors help support the platform.
+              Invoice management and payment follow-ups should be accessible to every business.
+              Relevant sponsors help us support the platform.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5].map((slot) => (
-              <div key={slot} className="rounded-2xl border border-violet-300/20 bg-[#181522] p-7">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">Sponsor slot {slot}</span>
-                  <span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1 text-[10px] font-semibold text-emerald-200">Available</span>
-                </div>
-                <div className="mt-7 flex h-16 items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.025]">
-                  <span className="text-sm text-white/35">Your brand could appear here</span>
-                </div>
-                <p className="mt-5 text-sm leading-6 text-white/45">
-                  A limited placement for tools and services relevant to business owners.
-                </p>
-              </div>
-            ))}
-          </div>
+          <SponsorSlots />
 
           <div className="mt-8 rounded-2xl border border-fuchsia-300/25 bg-gradient-to-r from-violet-500/15 to-fuchsia-500/10 p-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">BECOME A BILLCHASER SPONSOR</p>
             <p className="mt-3 text-4xl font-semibold">$9 <span className="text-base font-medium text-white/55">/ month</span></p>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/55">
-              Five monthly sponsor placements are planned. Sponsorship applications and payments will open after launch verification.
+              Five monthly sponsor placements are planned. Apply to be considered for a placement.
             </p>
-            <span className="mt-6 inline-flex cursor-not-allowed rounded-xl border border-white/15 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white/55">
-              Sponsorships opening soon
-            </span>
+            <Link href="/sponsors" className="mt-6 inline-flex rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-500">
+              Become a sponsor →
+            </Link>
           </div>
         </div>
       </section>
