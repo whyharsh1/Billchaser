@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../../components/SponsorBar";
 import { Suspense, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -273,6 +275,8 @@ function EditInvoiceContent() {
             </Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         {/* Back link */}
         <Link
