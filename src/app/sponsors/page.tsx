@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import SponsorSlots from "../components/SponsorSlots";
 
 type FormState = {
   companyName: string;
@@ -97,17 +96,7 @@ export default function SponsorsPage() {
           </div>
         </section>
 
-        <section>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-2xl font-semibold">Five sponsor placements</h2>
-            <p className="mt-3 text-sm text-violet-100/55">
-              Placements are reviewed manually for relevance and fit. Availability is confirmed after review.
-            </p>
-          </div>
-          <SponsorSlots />
-        </section>
-
-        <section className="mx-auto mt-16 max-w-3xl rounded-3xl border border-violet-300/20 bg-white/[0.045] p-7 shadow-2xl shadow-black/20 sm:p-10">
+        <section id="application" className="mx-auto mt-16 max-w-3xl rounded-3xl border border-violet-300/20 bg-white/[0.045] p-7 shadow-2xl shadow-black/20 sm:p-10">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">SPONSOR APPLICATION</p>
           <h2 className="mt-3 text-3xl font-semibold">Tell us about your brand.</h2>
           <p className="mt-3 text-sm leading-6 text-violet-100/55">
