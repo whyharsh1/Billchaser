@@ -1,5 +1,7 @@
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -104,6 +106,8 @@ export default function SponsorsPage() {
             <Link href="/signup" className={navClass}>Create account</Link>
           </nav>
         </header>
+
+        <SponsorBar />
 
         <section className="py-16 text-center sm:py-20">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">PARTNER WITH BILLCHASER</p>
