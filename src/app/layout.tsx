@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import SponsorBar from "./components/SponsorBar";
 
 export const metadata: Metadata = {
   title: "BillChaser - Automated Invoice Reminders",
@@ -21,6 +22,7 @@ export default function RootLayout({
       } as React.CSSProperties}
     >
       <body className="min-h-full flex flex-col">
+        <SponsorBar />
         {children}
       </body>
     </html>
