@@ -3,6 +3,7 @@
 
 
 import SponsorBar from "../../components/SponsorBar";
+import BrandMark from "../../components/BrandMark";
 import { Suspense, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -241,9 +242,7 @@ function EditInvoiceContent() {
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black text-white shadow-[0_0_30px_rgba(139,32,245,0.4)]">
-              B
-            </span>
+            <BrandMark size="md" />
             <span>
               <span className="block text-2xl font-black tracking-tight text-white">
                 BillChaser<span className="text-violet-300">.</span>
