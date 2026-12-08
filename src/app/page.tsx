@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ReachCounter from "./components/ReachCounter";
 import SponsorSlots from "./components/SponsorSlots";
+import ProductVisuals from "./components/ProductVisuals";
 
 const invoices = [
   { id: "INV-1042", client: "Acme Corp", email: "billing@acme.com", amount: "$4,250.00", due: "Nov 15, 2026", status: "Overdue", initials: "MP", assigned: "Maya Patel" },
@@ -364,19 +365,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {[
-              ["01", "Create invoices", "Add your customer details, invoice amount and payment due date."],
-              ["02", "Set reminders", "Choose when BillChaser should send professional reminder emails."],
-              ["03", "Track payments", "See paid, upcoming and overdue invoices in one workspace."],
-            ].map(([number, title, description]) => (
-              <div key={number} className="rounded-2xl border border-white/10 bg-[#151022] p-7 transition hover:-translate-y-1 hover:border-violet-500/40">
-                <p className="text-sm font-semibold text-violet-400">{number}</p>
-                <h3 className="mt-8 text-xl font-semibold">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/45">{description}</p>
-              </div>
-            ))}
-          </div>
+          <ProductVisuals />
         </div>
       </section>
 
