@@ -415,7 +415,7 @@ export default function Home() {
       {cookieVisible && (
         <div className="fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-24px)] max-w-4xl -translate-x-1/2 flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 bg-[#f7f6f4] px-5 py-4 text-[#17151b] shadow-2xl sm:px-7">
           <p className="max-w-xl text-sm leading-6">
-            We use essential cookies to keep you signed in and remember your theme. BillChaser also counts anonymous page views; this counter does not use an analytics cookie or store visitor IDs or IP addresses. Optional cookies are used only with your choice.{" "}
+            We use essential cookies to keep you signed in and remember your theme. We also count anonymous page views; our counter database stores only a timestamp per page load, not a visitor ID or IP address. Optional cookies are used only with your choice.{" "}
             <a href="#about" className="underline underline-offset-4">Cookie policy</a>
           </p>
           <div className="flex flex-wrap items-center gap-2">
