@@ -17,17 +17,26 @@ export default function ReachCounter() {
         // Optional analytics is only counted after the visitor opts in.
         if (consent !== "accepted") return;
 
+        // Prevent duplicate requests from repeated mounts in the same tab/session.
+        const sessionKey = "billchaser_reach_recorded";
+        if (window.sessionStorage.getItem(sessionKey) === "yes") return;
+        window.sessionStorage.setItem(sessionKey, "yes");
+
         const response = await fetch("/api/analytics/visit", {
           method: "POST",
           cache: "no-store",
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          window.sessionStorage.removeItem(sessionKey);
+          return;
+        }
 
         const result: { uniqueBrowsers?: number } = await response.json();
         if (!cancelled && typeof result.uniqueBrowsers === "number") {
           setCount(result.uniqueBrowsers);
         }
       } catch {
+        window.sessionStorage.removeItem("billchaser_reach_recorded");
         setConsentChecked(true);
         // Keep the homepage usable when analytics is temporarily unavailable.
       }
