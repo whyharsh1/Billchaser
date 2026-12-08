@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "BillChaser - Automated Invoice Reminders",
   description:
-    "Manage invoices, track payments, and automate payment reminder emails with BillChaser.",
+    "Free invoice management, payment tracking, and automated payment reminders for businesses.",
 };
 
 export default function RootLayout({
