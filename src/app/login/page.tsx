@@ -1,6 +1,8 @@
 
 "use client";
 
+
+import SponsorBar from "../components/SponsorBar";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,6 +60,7 @@ export default function LoginPage() {
             BillChaser<span className="text-violet-400">.</span>
           </span>
         </Link>
+        <SponsorBar />
 
         <section className="rounded-[28px] border border-violet-300/20 bg-[#160d2c]/75 p-7 shadow-[0_0_80px_rgba(124,58,237,0.20)] backdrop-blur-2xl sm:p-10">
           <div className="mb-8">
