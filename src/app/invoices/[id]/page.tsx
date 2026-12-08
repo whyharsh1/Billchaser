@@ -239,7 +239,7 @@ function EditInvoiceContent() {
 
       <div className="relative mx-auto max-w-6xl">
         {/* Header */}
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
+        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-violet-300/15 pb-7">
           <Link href="/" className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8b20f5] text-3xl font-black text-white shadow-[0_0_30px_rgba(139,32,245,0.4)]">
               B
