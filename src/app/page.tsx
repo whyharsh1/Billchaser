@@ -408,6 +408,23 @@ export default function Home() {
             <button type="button" onClick={openCookieSettings} className="hover:text-white">Cookie settings</button>
           </div>
         </div>
+        <div className="mt-6 flex justify-center">
+          <a
+            href="https://indieship.app/products/billchaser"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Featured on IndieShip"
+            className="inline-flex transition-opacity hover:opacity-85"
+          >
+            <img
+              src="https://indieship.app/badges/billchaser.svg?theme=light"
+              alt="Featured on IndieShip"
+              width={260}
+              height={54}
+              loading="lazy"
+            />
+          </a>
+        </div>
       </footer>
 
       {/* COOKIE NOTICE */}
