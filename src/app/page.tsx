@@ -408,6 +408,25 @@ export default function Home() {
             <button type="button" onClick={openCookieSettings} className="hover:text-white">Cookie settings</button>
           </div>
         </div>
+        <div className="mt-6 flex flex-col items-center gap-2 text-xs text-white/45 sm:flex-row sm:justify-center sm:gap-5">
+          <span className="font-semibold uppercase tracking-[0.16em] text-violet-200/65">
+            Founder
+          </span>
+          <a
+            href="https://x.com/whyharshh"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-white"
+          >
+            X: @whyharshh
+          </a>
+          <a
+            href="mailto:harshchaurasia076@gmail.com"
+            className="transition hover:text-white"
+          >
+            harshchaurasia076@gmail.com
+          </a>
+        </div>
         <div className="mt-6 flex justify-center">
           <a
             href="https://indieship.app/products/billchaser"
