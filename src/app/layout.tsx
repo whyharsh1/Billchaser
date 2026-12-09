@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   description:
     "BillChaser is free invoice tracking software for businesses. Create invoices, track paid and overdue balances, and manage scheduled payment reminders.",
   applicationName: "BillChaser",
+  verification: {
+    google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
+  },
   openGraph: {
     type: "website",
     url: siteUrl,
