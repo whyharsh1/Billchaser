@@ -6,8 +6,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
 
-// Keep confirmation links on the deployed site, even when signup is tested locally.
-const AUTH_CALLBACK_URL = "https://www.billchaser.net/auth/callback";
+// Return the user to the same hostname where they started signup.
+function getAuthCallbackUrl() {
+  return new URL("/auth/callback", window.location.origin).toString();
+}
 
 export default function SignupPage() {
   const supabase = createClient();
@@ -44,7 +46,7 @@ export default function SignupPage() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: AUTH_CALLBACK_URL,
+          emailRedirectTo: getAuthCallbackUrl(),
         },
       });
 
@@ -84,7 +86,7 @@ export default function SignupPage() {
         type: "signup",
         email: normalizedEmail,
         options: {
-          emailRedirectTo: AUTH_CALLBACK_URL,
+          emailRedirectTo: getAuthCallbackUrl(),
         },
       });
 
