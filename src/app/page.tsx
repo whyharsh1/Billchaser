@@ -89,7 +89,7 @@ export default function Home() {
             <nav className="hidden items-center gap-10 text-sm font-medium text-white/75 md:flex">
               <a href="#product" className="transition hover:text-white">Product</a>
               <a href="#how-it-works" className="transition hover:text-white">How it works</a>
-              <a href="#sponsors" className="transition hover:text-white">Sponsors</a>
+              <a href="#pricing" className="transition hover:text-white">Pricing</a>
               <a href="#about" className="transition hover:text-white">About</a>
             </nav>
 
@@ -99,7 +99,7 @@ export default function Home() {
                 Log in
               </Link>
               <Link href="/signup" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#180c35] shadow-lg transition hover:bg-violet-100">
-                Use BillChaser free <span className="ml-1">→</span>
+                View plans <span className="ml-1">→</span>
               </Link>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function Home() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#180c35] shadow-xl transition hover:-translate-y-0.5 hover:bg-violet-100">
-                Start for free <span className="ml-2">→</span>
+                See pricing <span className="ml-2">→</span>
               </Link>
               <a href="#how-it-works" className="rounded-lg border border-white/20 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-white/15">
                 How it works
@@ -134,7 +134,7 @@ export default function Home() {
               <span>✓ Easy invoice tracking</span>
               <span>✓ Automated reminders</span>
               <span>✓ Global businesses</span>
-              <span>✓ Free to use</span>
+              <span>✓ Plans from $5/month</span>
             </div>
           </div>
 
@@ -360,25 +360,56 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SPONSORSHIPS */}
-      <section id="sponsors" className="border-t border-white/10 bg-[#100a20] px-6 py-24 lg:px-12">
+      {/* PRICING */}
+      <section id="pricing" className="border-t border-white/10 bg-[#100a20] px-6 py-24 lg:px-12">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SUPPORTED BY SPONSORS</p>
-            <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">BillChaser is free to use.</h2>
+            <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SIMPLE, TRANSPARENT PRICING</p>
+            <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Choose the plan that works for your business.</h2>
             <p className="mt-5 leading-7 text-white/55">
-              Invoice management and payment follow-ups should be accessible to every business.
-              Relevant sponsors help us support the platform.
+              Get invoice tracking, payment follow-ups and customer management with one straightforward subscription.
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl border border-fuchsia-300/25 bg-gradient-to-r from-violet-500/15 to-fuchsia-500/10 p-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">BECOME A BILLCHASER SPONSOR</p>
-            <p className="mt-3 text-4xl font-semibold">$9 <span className="text-base font-medium text-white/55">/ month</span></p>
-            <Link href="/sponsors" className="mt-6 inline-flex rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-500">
-              Become a sponsor →
-            </Link>
+          <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-violet-300/20 bg-white/[0.035] p-8">
+              <p className="text-sm font-semibold text-violet-200">Monthly</p>
+              <p className="mt-5 text-5xl font-semibold tracking-tight">$5<span className="ml-1 text-base font-medium text-white/50">/ month</span></p>
+              <p className="mt-3 text-sm text-white/50">Billed monthly. Cancel anytime.</p>
+              <ul className="mt-7 space-y-3 text-sm text-violet-100/75">
+                <li>✓ Invoice and customer management</li>
+                <li>✓ Scheduled payment reminders</li>
+                <li>✓ Email templates and activity tracking</li>
+                <li>✓ Multi-currency support</li>
+              </ul>
+              <Link href="/pricing" className="mt-8 inline-flex w-full justify-center rounded-xl border border-violet-300/30 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500/15">
+                View monthly plan
+              </Link>
+            </div>
+
+            <div className="relative rounded-2xl border border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-8 shadow-[0_0_45px_rgba(139,92,246,0.12)]">
+              <span className="absolute right-6 top-6 rounded-full border border-violet-300/30 bg-violet-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-100">Best value</span>
+              <p className="text-sm font-semibold text-violet-200">Annual</p>
+              <p className="mt-5 text-5xl font-semibold tracking-tight">$50<span className="ml-1 text-base font-medium text-white/50">/ year</span></p>
+              <p className="mt-3 text-sm text-white/60">Equivalent to $4.17/month. Save $10 versus monthly billing.</p>
+              <ul className="mt-7 space-y-3 text-sm text-violet-100/80">
+                <li>✓ Everything in the monthly plan</li>
+                <li>✓ One payment for 12 months</li>
+                <li>✓ Save $10 over the monthly plan</li>
+                <li>✓ No monthly renewal reminders</li>
+              </ul>
+              <Link href="/pricing" className="mt-8 inline-flex w-full justify-center rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500">
+                View annual plan
+              </Link>
+            </div>
           </div>
+
+          <p className="mt-8 text-center text-xs text-white/40">
+            Subscription checkout is being connected. No payment is taken from this page yet.
+          </p>
+          <p className="mt-3 text-center text-xs text-white/40">
+            Interested in a brand partnership? <Link href="/sponsors" className="underline underline-offset-4 hover:text-white">Explore sponsorships</Link>.
+          </p>
         </div>
       </section>
 
@@ -389,10 +420,10 @@ export default function Home() {
             Your time is worth more than chasing invoices.
           </h2>
           <p className="mt-5 leading-7 text-white/45">
-            Let BillChaser make payment follow-ups a little easier. Free to use, supported by relevant sponsors.
+            Let BillChaser make payment follow-ups easier with clear monthly and annual plans.
           </p>
-          <Link href="/signup" className="mt-8 inline-block rounded-xl bg-violet-600 px-8 py-4 font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:-translate-y-1 hover:bg-violet-500">
-            Get started for free →
+          <Link href="/pricing" className="mt-8 inline-block rounded-xl bg-violet-600 px-8 py-4 font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:-translate-y-1 hover:bg-violet-500">
+            Explore pricing →
           </Link>
         </div>
       </section>
