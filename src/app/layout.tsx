@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import PageViewTracker from "./components/PageViewTracker";
 
-const siteUrl = "https://billchaser.netlify.app";
+const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
