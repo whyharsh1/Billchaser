@@ -231,7 +231,7 @@ export default function CustomersPage() {
             </Link>
             <Link href="/settings" className={navClass}>Settings</Link>
             <Link href="/account" className={navClass}>My Account</Link>
-            <Link href="/sponsors" className={navClass}>Sponsors</Link>
+            <Link href="/pricing" className={navClass}>Pricing</Link>
             <Link
               href="/invoices/new"
               className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"

@@ -114,12 +114,11 @@ export default function SponsorsPage() {
             Put your brand in front of business owners.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-violet-100/65">
-            BillChaser is free to use and supported by a limited number of relevant sponsors.
-            We plan to offer five placements at $9 per month each.
+            BillChaser subscriptions are the primary way we support the product. We also offer a small number of optional partner placements for relevant brands.
           </p>
           <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-violet-300/25 bg-violet-500/10 px-6 py-3">
             <span className="text-2xl font-bold">$9</span>
-            <span className="text-sm text-violet-100/75">per sponsor · per month</span>
+            <span className="text-sm text-violet-100/75">per sponsor placement · per month</span>
           </div>
         </section>
 

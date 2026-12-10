@@ -89,7 +89,7 @@ export default function AccountPage() {
             >
               My Account
             </Link>
-            <Link href="/sponsors" className={navClass}>Sponsors</Link>
+            <Link href="/pricing" className={navClass}>Pricing</Link>
           </nav>
         </header>
 
@@ -113,8 +113,9 @@ export default function AccountPage() {
             </>
           ) : null}
           <div className="mt-8 rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-4">
-            <p className="font-semibold text-emerald-200">BillChaser is free to use.</p>
-            <p className="mt-1 text-sm text-emerald-100/65">There is no paid user subscription. Sponsor placements support the platform.</p>
+            <p className="font-semibold text-violet-200">BillChaser subscription plans</p>
+            <p className="mt-1 text-sm text-violet-100/65">Choose $5 per month or $50 per year. Subscription checkout is being connected; your current account access is unchanged for now.</p>
+            <Link href="/pricing" className="mt-3 inline-flex text-sm font-semibold text-violet-200 underline underline-offset-4">View plans →</Link>
           </div>
         </section>
       </div>

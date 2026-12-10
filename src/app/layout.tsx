@@ -7,9 +7,9 @@ const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "BillChaser | Free Invoice Tracking & Payment Reminder Software",
+  title: "BillChaser | Invoice Tracking & Payment Reminders from $5/month",
   description:
-    "BillChaser is free invoice tracking software for businesses. Create invoices, track paid and overdue balances, and manage scheduled payment reminders.",
+    "Manage invoices, track overdue balances and schedule payment reminders with BillChaser. Plans start at $5 per month or $50 per year.",
   applicationName: "BillChaser",
   verification: {
     google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "BillChaser",
-    title: "BillChaser | Free Invoice Tracking & Payment Reminders",
+    title: "BillChaser | Invoice Tracking & Payment Reminders",
     description:
-      "Track invoices, monitor outstanding payments, and manage customer payment reminders with BillChaser.",
+      "Manage invoices, track payments and schedule customer reminders. Choose $5/month or $50/year.",
     images: [
       {
         url: "/billchaser-mascot.webp",
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "BillChaser | Free Invoice Tracking & Payment Reminders",
+    title: "BillChaser | Invoice Tracking & Payment Reminders",
     description:
-      "Track invoices, monitor outstanding payments, and manage customer payment reminders with BillChaser.",
+      "Manage invoices, track payments and schedule customer reminders. Plans from $5/month.",
     images: ["/billchaser-mascot.webp"],
   },
   icons: {
@@ -49,7 +49,7 @@ const organizationStructuredData = {
   url: siteUrl,
   logo: `${siteUrl}/billchaser-mascot.webp`,
   description:
-    "BillChaser provides free invoice tracking and payment reminder tools for businesses.",
+    "BillChaser provides invoice tracking and payment reminder tools for businesses, with plans from $5 per month.",
 };
 
 export default function RootLayout({
