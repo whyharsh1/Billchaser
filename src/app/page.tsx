@@ -2,7 +2,6 @@
 "use client";
 
 
-import SponsorBar from "./components/SponsorBar";
 import BrandMark from "./components/BrandMark";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -105,7 +104,6 @@ export default function Home() {
           </div>
         </header>
 
-        <SponsorBar />
 
         {/* HERO CONTENT */}
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-6 pb-28 pt-24 md:grid-cols-[1.2fr_0.8fr] lg:px-12 lg:pb-36 lg:pt-28">
