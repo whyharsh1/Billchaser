@@ -278,7 +278,7 @@ export default function Dashboard() {
               My Account
             </Link>
             <Link href="/pricing" className={navClass}>
-              Sponsors
+              Pricing
             </Link>
             <Link
               href="/invoices/new"
