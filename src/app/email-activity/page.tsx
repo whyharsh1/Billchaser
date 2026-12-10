@@ -262,7 +262,7 @@ export default function EmailActivityPage() {
               Email Activity
             </Link>
             <Link href="/account" className={navClass}>My Account</Link>
-            <Link href="/sponsors" className={navClass}>Sponsors</Link>
+            <Link href="/pricing" className={navClass}>Pricing</Link>
           </nav>
         </header>
 
