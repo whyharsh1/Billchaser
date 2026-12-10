@@ -98,7 +98,7 @@ export default function Home() {
               <Link href="/login" className="rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10">
                 Log in
               </Link>
-              <Link href="/signup" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#180c35] shadow-lg transition hover:bg-violet-100">
+              <Link href="/pricing" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#180c35] shadow-lg transition hover:bg-violet-100">
                 View plans <span className="ml-1">→</span>
               </Link>
             </div>
@@ -122,7 +122,7 @@ export default function Home() {
             </h1>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#180c35] shadow-xl transition hover:-translate-y-0.5 hover:bg-violet-100">
+              <Link href="/pricing" className="rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#180c35] shadow-xl transition hover:-translate-y-0.5 hover:bg-violet-100">
                 See pricing <span className="ml-2">→</span>
               </Link>
               <a href="#how-it-works" className="rounded-lg border border-white/20 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-white/15">
