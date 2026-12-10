@@ -410,7 +410,7 @@ export default function InvoicesPage() {
       ["Clients", "/customers"],
       ["Settings", "/settings"],
       ["My Account", "/account"],
-      ["Sponsors", "/sponsors"],
+      ["Pricing", "/pricing"],
     ].map(([label, href]) => (
       <Link
         key={href}
