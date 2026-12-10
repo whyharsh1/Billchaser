@@ -1,21 +1,17 @@
-
 export const BILLING_CONFIG = {
-  trialDays: 7,
   currency: "USD",
-
   plans: {
     monthly: {
       interval: "monthly",
-      introductoryPrice: 9,
-      renewalPrice: 15,
+      price: 5,
       intervalLabel: "month",
+      productIdEnv: "DODO_PRODUCT_ID_MONTHLY",
     },
-
     annual: {
       interval: "annual",
-      introductoryPrice: 89,
-      renewalPrice: 130,
+      price: 50,
       intervalLabel: "year",
+      productIdEnv: "DODO_PRODUCT_ID_ANNUAL",
     },
   },
 } as const;
