@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = "https://billchaser.netlify.app";
+const siteUrl = "https://www.billchaser.net";
 
 export default function robots(): MetadataRoute.Robots {
   return {

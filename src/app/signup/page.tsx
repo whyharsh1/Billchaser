@@ -7,7 +7,7 @@ import Link from "next/link";
 import { createClient } from "../lib/supabase";
 
 // Keep confirmation links on the deployed site, even when signup is tested locally.
-const AUTH_CALLBACK_URL = "https://billchaser.netlify.app/auth/callback";
+const AUTH_CALLBACK_URL = "https://www.billchaser.net/auth/callback";
 
 export default function SignupPage() {
   const supabase = createClient();
