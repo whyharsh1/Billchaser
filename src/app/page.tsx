@@ -132,6 +132,7 @@ export default function Home() {
               <span>✓ Easy invoice tracking</span>
               <span>✓ Automated reminders</span>
               <span>✓ Global businesses</span>
+              <span>✓ 7-day free trial</span>
               <span>✓ Plans from $5/month</span>
             </div>
           </div>
@@ -365,7 +366,7 @@ export default function Home() {
             <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SIMPLE, TRANSPARENT PRICING</p>
             <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Choose the plan that works for your business.</h2>
             <p className="mt-5 leading-7 text-white/55">
-              Get invoice tracking, payment follow-ups and customer management with one straightforward subscription.
+              Start with a 7-day free trial, then choose the monthly or annual plan. Get invoice tracking, payment follow-ups and customer management in one place.
             </p>
           </div>
 
@@ -403,10 +404,10 @@ export default function Home() {
           </div>
 
           <p className="mt-8 text-center text-xs text-white/40">
-            Subscription checkout is being connected. No payment is taken from this page yet.
+            New accounts can start with 7 days free. Paid checkout and automatic trial-to-paid billing are still being connected, so no payment is collected from this page yet.
           </p>
           <p className="mt-3 text-center text-xs text-white/40">
-            Interested in a brand partnership? <Link href="/sponsors" className="underline underline-offset-4 hover:text-white">Explore sponsorships</Link>.
+            Interested in a brand partnership? <a href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Sponsorship%20Opportunity" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">Explore sponsorships</a>.
           </p>
         </div>
       </section>
@@ -450,7 +451,7 @@ export default function Home() {
             X: @whyharshh
           </a>
           <a
-            href="mailto:harshchaurasia076@gmail.com"
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Inquiry" target="_blank" rel="noopener noreferrer"
             className="transition hover:text-white"
           >
             harshchaurasia076@gmail.com
