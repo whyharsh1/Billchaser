@@ -1,0 +1,3 @@
+# Keep the old public URL pointing to the custom-domain canonical site.
+https://billchaser.netlify.app/* https://www.billchaser.net/:splat 301!
+http://billchaser.netlify.app/* https://www.billchaser.net/:splat 301!
