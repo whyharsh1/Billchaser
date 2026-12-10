@@ -114,7 +114,7 @@ export default function AccountPage() {
           ) : null}
           <div className="mt-8 rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-4">
             <p className="font-semibold text-violet-200">BillChaser subscription plans</p>
-            <p className="mt-1 text-sm text-violet-100/65">Choose $5 per month or $50 per year. Subscription checkout is being connected; your current account access is unchanged for now.</p>
+            <p className="mt-1 text-sm text-violet-100/65">New accounts can start with a 7-day free trial, then choose $5 per month or $50 per year. Subscription checkout and automatic trial-to-paid billing are still being connected; your current account access is unchanged for now.</p>
             <Link href="/pricing" className="mt-3 inline-flex text-sm font-semibold text-violet-200 underline underline-offset-4">View plans →</Link>
           </div>
         </section>
