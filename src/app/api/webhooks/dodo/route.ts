@@ -162,25 +162,29 @@ export async function POST(request: Request) {
       if (!planInterval && isPlan(existingSubscription?.plan_interval)) planInterval = existingSubscription.plan_interval;
     }
 
-    if (!userId) {
-      const customerEmail = data.customer?.email;
-      if (customerEmail) {
-        let attemptQuery = supabaseAdmin
-          .from("billing_checkout_attempts")
-          .select("id, user_id, plan_interval, trial_days")
-          .eq("customer_email", customerEmail)
-          .eq("product_id", data.product_id)
-          .eq("status", "pending")
-          .order("created_at", { ascending: false })
-          .limit(1);
+    // Metadata may be omitted from later provider events. Recover the original
+    // user, plan and trial duration from our persisted checkout attempt.
+    if (!userId || !planInterval || metadataTrialDays <= 0) {
+      let attemptQuery = supabaseAdmin
+        .from("billing_checkout_attempts")
+        .select("id, user_id, plan_interval, trial_days")
+        .eq("product_id", data.product_id)
+        .in("status", ["pending", "completed"])
+        .order("created_at", { ascending: false })
+        .limit(1);
 
-        const { data: attempt, error: attemptError } = await attemptQuery.maybeSingle();
-        if (attemptError) throw attemptError;
-        if (attempt) {
-          userId = attempt.user_id;
-          checkoutAttemptTrialDays = Number(attempt.trial_days || 0);
-          if (!planInterval && isPlan(attempt.plan_interval)) planInterval = attempt.plan_interval;
-        }
+      if (userId) {
+        attemptQuery = attemptQuery.eq("user_id", userId);
+      } else if (data.customer?.email) {
+        attemptQuery = attemptQuery.eq("customer_email", data.customer.email);
+      }
+
+      const { data: attempt, error: attemptError } = await attemptQuery.maybeSingle();
+      if (attemptError) throw attemptError;
+      if (attempt) {
+        if (!userId) userId = attempt.user_id;
+        if (!planInterval && isPlan(attempt.plan_interval)) planInterval = attempt.plan_interval;
+        checkoutAttemptTrialDays = Number(attempt.trial_days || 0);
       }
     }
 
