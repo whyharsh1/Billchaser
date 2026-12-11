@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
-import { getDodoClient } from "../../../../lib/dodo";
+import { supabaseAdmin } from "../../../lib/supabaseAdmin";
+import { getDodoClient } from "../../../lib/dodo";
 
 export async function POST(request: Request) {
   const authorization = request.headers.get("authorization") || "";
