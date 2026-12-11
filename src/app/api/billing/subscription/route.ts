@@ -47,7 +47,7 @@ export async function GET(request: Request) {
       supabaseAdmin
         .from("billing_trial_claims")
         .select("trial_started_at, trial_ends_at")
-        .eq("customer_email", user.email || "")
+        .eq("customer_email", (user.email || "").trim().toLowerCase())
         .maybeSingle(),
     ]);
 
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
         supabaseAdmin
           .from("billing_trial_claims")
           .select("user_id")
-          .eq("customer_email", user.email)
+          .eq("customer_email", user.email.trim().toLowerCase())
           .maybeSingle(),
       ]);
     if (claimByUserError) throw claimByUserError;
@@ -203,7 +203,7 @@ export async function POST(request: Request) {
         user_id: user.id,
         plan_interval: plan,
         product_id: productId,
-        customer_email: user.email,
+        customer_email: user.email.trim().toLowerCase(),
         trial_days: trialDays,
         status: "pending",
       })
