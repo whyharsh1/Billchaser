@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
+import { getUserBillingAccess } from "../../lib/billing-access";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => {
@@ -66,6 +67,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Your session is invalid. Please log in again." },
         { status: 401 }
+      );
+    }
+
+    const hasAccess = await getUserBillingAccess(user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        { error: "Your free trial or subscription has ended. Choose a plan to send reminders." },
+        { status: 402 }
       );
     }
 
