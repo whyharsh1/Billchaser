@@ -68,25 +68,19 @@ function getTemplateType(reminderType: string) {
 }
 
 function renderBody(template: string, values: Record<string, string>) {
-  return template.replace(
-    /\{\{([a-z_]+)\}\}/gi,
-    (match, key: string) => {
+  return template
+    .replace(/\{\{([a-z_]+)\}\}/gi, (match, key: string) => {
       const value = values[key.toLowerCase()];
       return value === undefined ? match : escapeHtml(value);
-    }
-  ).replace(/\r?
-/g, "<br>");
+    })
+    .replace(/\r?\n/g, "<br>");
 }
 
 function renderSubject(template: string, values: Record<string, string>) {
-  return template.replace(
-    /\{\{([a-z_]+)\}\}/gi,
-    (match, key: string) => {
-      const value = values[key.toLowerCase()];
-      return value === undefined ? match : value.replace(/[\r
-]/g, " ");
-    }
-  );
+  return template.replace(/\{\{([a-z_]+)\}\}/gi, (match, key: string) => {
+    const value = values[key.toLowerCase()];
+    return value === undefined ? match : value.replace(/[\r\n]/g, " ");
+  });
 }
 
 export async function GET(request: Request) {
