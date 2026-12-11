@@ -29,6 +29,7 @@ export type SubscriptionStatus =
   | "expired";
 
 export function getPlanProductId(plan: BillingPlan): string | undefined {
-  const envName = BILLING_CONFIG.plans[plan].productIdEnv;
-  return process.env[envName];
+  return plan === "monthly"
+    ? process.env.DODO_PRODUCT_ID_MONTHLY
+    : process.env.DODO_PRODUCT_ID_ANNUAL;
 }
