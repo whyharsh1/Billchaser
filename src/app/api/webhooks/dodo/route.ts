@@ -194,7 +194,10 @@ export async function POST(request: Request) {
         subscriptionId,
         productId: data.product_id,
       });
-      return NextResponse.json({ received: true, matched: false });
+      return NextResponse.json(
+        { error: "Subscription webhook could not be matched to a BillChaser checkout." },
+        { status: 500 }
+      );
     }
 
     const { data: current, error: currentError } = await supabaseAdmin
