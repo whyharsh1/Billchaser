@@ -233,6 +233,7 @@ export async function POST(request: Request) {
       const checkout = await dodo.checkoutSessions.create({
         product_cart: [{ product_id: productId, quantity: 1 }],
         customer: { email: user.email, name },
+        feature_flags: { allow_customer_editing_email: false },
         subscription_data: { trial_period_days: trialDays },
         metadata: {
           billchaser_user_id: user.id,
