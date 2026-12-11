@@ -122,7 +122,8 @@ export async function POST(request: Request) {
     const metadataUserId = metadata.billchaser_user_id;
     const metadataPlan = metadata.billchaser_plan_interval;
     const metadataAttemptId = metadata.billchaser_checkout_attempt_id;
-    const metadataTrialDays = Number(metadata.billchaser_trial_days ?? data.trial_period_days ?? 0);
+    let metadataTrialDays = Number(metadata.billchaser_trial_days ?? data.trial_period_days ?? 0);
+    let checkoutAttemptTrialDays: number | null = null;
 
     let userId = typeof metadataUserId === "string" ? metadataUserId : null;
     let planInterval: BillingPlan | null = isPlan(metadataPlan) ? metadataPlan : null;
@@ -159,9 +160,14 @@ export async function POST(request: Request) {
         if (attemptError) throw attemptError;
         if (attempt) {
           userId = attempt.user_id;
+          checkoutAttemptTrialDays = Number(attempt.trial_days || 0);
           if (!planInterval && isPlan(attempt.plan_interval)) planInterval = attempt.plan_interval;
         }
       }
+    }
+
+    if (metadataTrialDays <= 0 && checkoutAttemptTrialDays !== null) {
+      metadataTrialDays = checkoutAttemptTrialDays;
     }
 
     if (!userId || !planInterval) {
@@ -266,11 +272,13 @@ export async function POST(request: Request) {
     if (unwrapped.type === "subscription.renewed") status = "active";
 
     const now = new Date().toISOString();
-    const firstPaidAt =
-      unwrapped.type === "subscription.renewed" ||
-      (unwrapped.type === "subscription.active" && !currentTrialStillRunning)
-        ? current?.first_paid_at || now
-        : current?.first_paid_at || null;
+    const firstChargeConfirmed =
+      status === "active" &&
+      (unwrapped.type === "subscription.renewed" ||
+        (unwrapped.type === "subscription.active" && !currentTrialStillRunning));
+    const firstPaidAt = firstChargeConfirmed
+      ? current?.first_paid_at || now
+      : current?.first_paid_at || null;
 
     const { error: upsertError } = await supabaseAdmin
       .from("billing_subscriptions")
