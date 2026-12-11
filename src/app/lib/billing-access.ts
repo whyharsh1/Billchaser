@@ -1,0 +1,40 @@
+import type { SubscriptionStatus } from "./billing";
+
+export type BillingSubscription = {
+  status: SubscriptionStatus | string;
+  trial_ends_at?: string | null;
+  current_period_end?: string | null;
+  past_due_ends_at?: string | null;
+  cancel_at_period_end?: boolean | null;
+};
+
+function isFuture(value?: string | null, now = Date.now()) {
+  if (!value) return false;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) && timestamp > now;
+}
+
+export function hasBillingAccess(
+  subscription: BillingSubscription | null | undefined,
+  now = Date.now()
+): boolean {
+  if (!subscription) return false;
+
+  if (subscription.status === "active") {
+    return !subscription.current_period_end || isFuture(subscription.current_period_end, now);
+  }
+
+  if (subscription.status === "trialing") {
+    return isFuture(subscription.trial_ends_at, now);
+  }
+
+  if (subscription.status === "past_due") {
+    return isFuture(subscription.past_due_ends_at || subscription.current_period_end, now);
+  }
+
+  if (subscription.status === "canceled" && subscription.cancel_at_period_end) {
+    return isFuture(subscription.current_period_end, now);
+  }
+
+  return false;
+}
