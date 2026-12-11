@@ -29,7 +29,12 @@ function isPlan(value: unknown): value is BillingPlan {
 
 function mapDodoStatus(eventType: string, providerStatus?: string) {
   if (eventType === "subscription.cancelled" || providerStatus === "cancelled") return "canceled";
-  if (eventType === "subscription.expired" || eventType === "subscription.failed" || providerStatus === "failed") return "expired";
+  if (
+    eventType === "subscription.expired" ||
+    eventType === "subscription.failed" ||
+    providerStatus === "failed" ||
+    providerStatus === "expired"
+  ) return "expired";
   if (
     eventType === "subscription.on_hold" ||
     eventType === "subscription.past_due" ||
@@ -37,11 +42,28 @@ function mapDodoStatus(eventType: string, providerStatus?: string) {
     providerStatus === "past_due"
   ) return "past_due";
   if (eventType === "subscription.paused" || providerStatus === "paused") return "expired";
-  return "active";
+  if (providerStatus === "pending") return "inactive";
+  if (
+    ["subscription.active", "subscription.renewed", "subscription.unpaused", "subscription.plan_changed"].includes(eventType) ||
+    providerStatus === "active"
+  ) return "active";
+  return "inactive";
 }
 
 function isSubscriptionEvent(type: string) {
-  return type.startsWith("subscription.");
+  return [
+    "subscription.active",
+    "subscription.updated",
+    "subscription.renewed",
+    "subscription.on_hold",
+    "subscription.past_due",
+    "subscription.paused",
+    "subscription.unpaused",
+    "subscription.cancelled",
+    "subscription.failed",
+    "subscription.expired",
+    "subscription.plan_changed",
+  ].includes(type);
 }
 
 export async function POST(request: Request) {
@@ -261,7 +283,6 @@ export async function POST(request: Request) {
           dodo_customer_id: data.customer?.customer_id || null,
           dodo_subscription_id: subscriptionId,
           dodo_product_id: data.product_id,
-          dodo_checkout_session_id: typeof metadataAttemptId === "string" ? null : null,
           past_due_ends_at: data.past_due_ends_at || null,
           last_webhook_event_at: now,
           updated_at: now,
