@@ -198,7 +198,7 @@ export async function POST(request: Request) {
       if (userId) {
         attemptQuery = attemptQuery.eq("user_id", userId);
       } else if (data.customer?.email) {
-        attemptQuery = attemptQuery.eq("customer_email", data.customer.email);
+        attemptQuery = attemptQuery.eq("customer_email", data.customer.email.trim().toLowerCase());
       }
 
       const { data: attempt, error: attemptError } = await attemptQuery.maybeSingle();
@@ -261,7 +261,7 @@ export async function POST(request: Request) {
       supabaseAdmin
         .from("billing_trial_claims")
         .select("user_id, dodo_subscription_id, trial_started_at, trial_ends_at")
-        .eq("customer_email", data.customer?.email || "")
+        .eq("customer_email", (data.customer?.email || "").trim().toLowerCase())
         .maybeSingle(),
     ]);
     if (claimByUserError) throw claimByUserError;
@@ -308,7 +308,7 @@ export async function POST(request: Request) {
           .from("billing_trial_claims")
           .insert({
             user_id: userId,
-            customer_email: data.customer?.email || null,
+            customer_email: data.customer?.email?.trim().toLowerCase() || null,
             dodo_customer_id: data.customer?.customer_id || null,
             dodo_subscription_id: subscriptionId,
             plan_interval: planInterval,
@@ -337,7 +337,7 @@ export async function POST(request: Request) {
             ? await supabaseAdmin
                 .from("billing_trial_claims")
                 .select("user_id, dodo_customer_id, dodo_subscription_id, trial_started_at, trial_ends_at")
-                .eq("customer_email", data.customer.email)
+                .eq("customer_email", data.customer.email.trim().toLowerCase())
                 .maybeSingle()
             : { data: null, error: null };
           if (claimByEmailError) throw claimByEmailError;
