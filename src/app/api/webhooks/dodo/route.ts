@@ -254,6 +254,15 @@ export async function POST(request: Request) {
     ) {
       status = "trialing";
     }
+    if (
+      unwrapped.type === "subscription.updated" &&
+      trialClaim &&
+      !currentTrialStillRunning &&
+      !current?.first_paid_at
+    ) {
+      // Do not grant access at trial end until the first renewal webhook confirms payment.
+      status = "expired";
+    }
     if (unwrapped.type === "subscription.renewed") status = "active";
 
     const now = new Date().toISOString();
