@@ -27,28 +27,40 @@ export async function GET(request: Request) {
     const { user, error: authError } = await authenticateUser(request);
     if (!user) return NextResponse.json({ error: authError }, { status: 401 });
 
-    const [{ data: subscription, error }, { data: trialClaim, error: claimError }] =
-      await Promise.all([
-        supabaseAdmin
-          .from("billing_subscriptions")
-          .select(
-            "plan_interval, status, trial_started_at, trial_ends_at, current_period_start, current_period_end, cancel_at_period_end, intro_offer_applied, intro_price, renewal_price, currency, first_paid_at, created_at, updated_at, dodo_customer_id, dodo_subscription_id, past_due_ends_at"
-          )
-          .eq("user_id", user.id)
-          .maybeSingle(),
-        supabaseAdmin
-          .from("billing_trial_claims")
-          .select("trial_started_at, trial_ends_at")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-      ]);
+    const [
+      { data: subscription, error },
+      { data: claimByUser, error: claimByUserError },
+      { data: claimByEmail, error: claimByEmailError },
+    ] = await Promise.all([
+      supabaseAdmin
+        .from("billing_subscriptions")
+        .select(
+          "plan_interval, status, trial_started_at, trial_ends_at, current_period_start, current_period_end, cancel_at_period_end, intro_offer_applied, intro_price, renewal_price, currency, first_paid_at, created_at, updated_at, dodo_customer_id, dodo_subscription_id, past_due_ends_at"
+        )
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("billing_trial_claims")
+        .select("trial_started_at, trial_ends_at")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("billing_trial_claims")
+        .select("trial_started_at, trial_ends_at")
+        .eq("customer_email", user.email || "")
+        .maybeSingle(),
+    ]);
 
     if (error) throw error;
-    if (claimError) throw claimError;
+    if (claimByUserError) throw claimByUserError;
+    if (claimByEmailError) throw claimByEmailError;
 
     const hasAccess = hasBillingAccess(subscription);
     const trialAlreadyUsed = Boolean(
-      trialClaim || subscription?.trial_started_at || subscription?.first_paid_at
+      claimByUser ||
+      claimByEmail ||
+      subscription?.trial_started_at ||
+      subscription?.first_paid_at
     );
 
     return NextResponse.json(
@@ -120,15 +132,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: claim, error: claimError } = await supabaseAdmin
-      .from("billing_trial_claims")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (claimError) throw claimError;
+    const [{ data: claimByUser, error: claimByUserError }, { data: claimByEmail, error: claimByEmailError }] =
+      await Promise.all([
+        supabaseAdmin
+          .from("billing_trial_claims")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+        supabaseAdmin
+          .from("billing_trial_claims")
+          .select("user_id")
+          .eq("customer_email", user.email)
+          .maybeSingle(),
+      ]);
+    if (claimByUserError) throw claimByUserError;
+    if (claimByEmailError) throw claimByEmailError;
 
     const trialAlreadyUsed = Boolean(
-      claim || subscription?.trial_started_at || subscription?.first_paid_at
+      claimByUser || claimByEmail || subscription?.trial_started_at || subscription?.first_paid_at
     );
     const trialDays = trialAlreadyUsed ? 0 : BILLING_CONFIG.trialDays;
 
