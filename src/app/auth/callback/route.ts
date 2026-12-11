@@ -55,7 +55,12 @@ export async function GET(request: Request) {
     }
 
     // The exchanged session is saved in secure auth cookies before the redirect.
-    return NextResponse.redirect(new URL("/dashboard", requestUrl.origin));
+    const requestedNext = requestUrl.searchParams.get("next");
+    const safeNext =
+      requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//")
+        ? requestedNext
+        : "/dashboard";
+    return NextResponse.redirect(new URL(safeNext, requestUrl.origin));
   } catch (error) {
     console.error("Unexpected Supabase auth callback error:", error);
     return NextResponse.redirect(loginUrl);
