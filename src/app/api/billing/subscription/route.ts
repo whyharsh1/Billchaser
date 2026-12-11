@@ -143,11 +143,7 @@ export async function POST(request: Request) {
 
     if (pending) {
       const ageMs = Date.now() - new Date(pending.created_at).getTime();
-      if (
-        pending.plan_interval === plan &&
-        pending.checkout_url &&
-        ageMs < 23 * 60 * 60 * 1000
-      ) {
+      if (pending.checkout_url && ageMs < 23 * 60 * 60 * 1000) {
         return NextResponse.json({
           success: true,
           checkoutUrl: pending.checkout_url,
@@ -155,6 +151,13 @@ export async function POST(request: Request) {
           trialDays,
           reused: true,
         });
+      }
+
+      if (!pending.checkout_url && ageMs < 5 * 60 * 1000) {
+        return NextResponse.json(
+          { error: "Your secure checkout is still being prepared. Please retry in a moment." },
+          { status: 409 }
+        );
       }
 
       const { error: expireError } = await supabaseAdmin
