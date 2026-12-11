@@ -225,14 +225,20 @@ export default function BillingPage() {
               <span className="inline-flex rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
                 {billing?.trialEligible ? "7 days free" : "Trial already used"}
               </span>
-              <h2 className="mt-4 text-2xl font-bold">Your first 7 days are free.</h2>
+              <h2 className="mt-4 text-2xl font-bold">
+                {billing?.trialEligible
+                  ? "Your first 7 days are free."
+                  : "Continue with a paid subscription."}
+              </h2>
               <p className="mt-3 text-sm leading-6 text-violet-100/70">
-                A payment method is collected securely by Dodo Payments at checkout so your subscription can renew automatically when the free trial ends. You can cancel through subscription management before the first charge.
+                {billing?.trialEligible
+                  ? "A payment method is collected securely by Dodo Payments at checkout. You will not be charged today; the selected plan renews automatically after the 7-day trial unless you cancel before it ends."
+                  : "This account has already used its one-time free trial. Dodo Payments will collect the selected recurring plan payment at checkout. You can manage or cancel the subscription through the customer portal."}
               </p>
               <p className="mt-5 text-xs leading-5 text-violet-100/45">
                 {billing?.trialEligible
                   ? "No subscription charge is taken today. The recurring charge starts after the 7-day trial."
-                  : "This account has already used its free trial. The selected recurring plan is charged when checkout is completed."}
+                  : "The one-time trial has already been used on this account. No additional free trial will be added."}
               </p>
             </div>
 
