@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
+import { getUserBillingAccess } from "../../lib/billing-access";
 
 export async function GET(request: Request) {
   try {
@@ -25,6 +26,14 @@ export async function GET(request: Request) {
       return NextResponse.json(
         { error: "Your session is invalid. Please log in again." },
         { status: 401 }
+      );
+    }
+
+    const hasAccess = await getUserBillingAccess(user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        { error: "Your free trial or subscription has ended. Choose a plan to view email activity." },
+        { status: 402 }
       );
     }
 
