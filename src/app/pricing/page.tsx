@@ -104,7 +104,7 @@ export default function PricingPage() {
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">BILLCHASER PRICING</p>
           <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Simple pricing. Less payment chasing.</h1>
           <p className="mt-4 text-violet-100/60">
-            Choose monthly flexibility or save with an annual plan. Every plan includes the core BillChaser toolkit.
+            Choose monthly flexibility or save with an annual plan. Eligible accounts get one 7-day trial; accounts that have already used it start their selected paid plan at checkout.
           </p>
         </section>
 
@@ -113,7 +113,7 @@ export default function PricingPage() {
             <span className="inline-flex rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
               7 days free
             </span>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">Try BillChaser free for 7 days.</h2>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">Eligible accounts can try BillChaser free for 7 days.</h2>
             <p className="mt-2 text-sm leading-6 text-violet-100/65">
               Start with access to invoice tracking, customer management and payment reminders. No payment is collected when you create an account.
             </p>
@@ -133,7 +133,7 @@ export default function PricingPage() {
               <span className="text-6xl font-semibold tracking-tight">$5</span>
               <span className="pb-2 text-sm text-violet-100/55">/ month</span>
             </div>
-            <p className="mt-3 text-sm text-violet-100/55">After the free-trial offer.</p>
+            <p className="mt-3 text-sm text-violet-100/55">After the 7-day trial for eligible accounts. Otherwise charged at checkout.</p>
             <ul className="mt-8 space-y-3 text-sm text-violet-50/80">
               {featureList.map((feature) => (
                 <li key={feature} className="flex gap-2"><span className="text-violet-300">✓</span>{feature}</li>
@@ -151,7 +151,7 @@ export default function PricingPage() {
               <span className="text-6xl font-semibold tracking-tight">$50</span>
               <span className="pb-2 text-sm text-violet-100/55">/ year</span>
             </div>
-            <p className="mt-3 text-sm text-violet-100/65">After the free-trial offer. About $4.17 per month. Save $10 compared with monthly billing.</p>
+            <p className="mt-3 text-sm text-violet-100/65">After the 7-day trial for eligible accounts. Otherwise charged at checkout. About $4.17 per month. Save $10 compared with monthly billing.</p>
             <ul className="mt-8 space-y-3 text-sm text-violet-50/85">
               {featureList.map((feature) => (
                 <li key={feature} className="flex gap-2"><span className="text-violet-200">✓</span>{feature}</li>
@@ -166,7 +166,7 @@ export default function PricingPage() {
 
         <section className="mx-auto mt-8 max-w-4xl rounded-2xl border border-amber-300/20 bg-amber-500/[0.07] p-5 text-sm leading-6 text-amber-100/80">
           <strong className="text-amber-100">7-day free trial, then automatic renewal.</strong>{" "}
-          A payment method is required at checkout. You will not be charged today; your selected plan renews at $5/month or $50/year after the 7-day trial unless you cancel before the trial ends. Manage or cancel your subscription from Billing.
+          A payment method is required at checkout. Eligible accounts are not charged today; the selected plan renews at $5/month or $50/year after the trial unless cancelled before it ends. Accounts that have already used the trial are charged when checkout is completed. Manage or cancel from Billing.
         </section>
 
         <section className="mx-auto mt-12 max-w-4xl text-center">
