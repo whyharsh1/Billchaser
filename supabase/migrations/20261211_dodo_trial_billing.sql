@@ -132,11 +132,11 @@ $;
 
 -- Restrictive policies preserve each table's existing user-ownership policies,
 -- while additionally requiring a valid trial or paid subscription.
-do $$
+do $
 declare
-  table_name text;
+  target_table text;
 begin
-  foreach table_name in array array[
+  foreach target_table in array array[
     'invoices',
     'customers',
     'payments',
@@ -145,14 +145,30 @@ begin
     'reminder_logs'
   ]
   loop
-    if to_regclass('public.' || table_name) is not null then
-      execute format('alter table public.%I enable row level security', table_name);
-      execute format('drop policy if exists billchaser_subscription_access on public.%I', table_name);
+    if to_regclass('public.' || target_table) is not null
+       and exists (
+         select 1
+         from information_schema.columns c
+         where c.table_schema = 'public'
+           and c.table_name = target_table
+           and c.column_name = 'user_id'
+       ) then
+      execute format('alter table public.%I enable row level security', target_table);
+
+      -- Ensure ownership filtering exists as a permissive baseline.
+      execute format('drop policy if exists billchaser_user_owns_row on public.%I', target_table);
+      execute format(
+        'create policy billchaser_user_owns_row on public.%I as permissive for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid())',
+        target_table
+      );
+
+      -- Then additionally require a valid trial or paid subscription.
+      execute format('drop policy if exists billchaser_subscription_access on public.%I', target_table);
       execute format(
         'create policy billchaser_subscription_access on public.%I as restrictive for all to authenticated using (public.billchaser_user_has_access(auth.uid())) with check (public.billchaser_user_has_access(auth.uid()))',
-        table_name
+        target_table
       );
     end if;
   end loop;
 end;
-$$;
+$;
