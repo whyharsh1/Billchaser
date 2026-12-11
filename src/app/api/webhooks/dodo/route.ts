@@ -222,7 +222,7 @@ export async function POST(request: Request) {
       const alreadyUsedTrial =
         (existingClaim && existingClaim.dodo_subscription_id !== subscriptionId) ||
         (current?.trial_started_at && current.dodo_subscription_id !== subscriptionId) ||
-        Boolean(current?.first_paid_at);
+        Boolean(current?.first_paid_at && current.dodo_subscription_id !== subscriptionId);
 
       if (alreadyUsedTrial) {
         // Do not let a second trial proceed to a future automatic charge.
@@ -246,7 +246,13 @@ export async function POST(request: Request) {
       const startedAt = data.created_at || unwrapped.timestamp || new Date().toISOString();
       const trialEndsAt = data.next_billing_date || new Date(Date.parse(startedAt) + BILLING_CONFIG.trialDays * 86400000).toISOString();
 
-      if (!existingClaim) {
+      if (existingClaim && existingClaim.dodo_subscription_id === subscriptionId) {
+        // Preserve the original trial dates on repeated active/update events.
+        trialClaim = {
+          trial_started_at: existingClaim.trial_started_at,
+          trial_ends_at: existingClaim.trial_ends_at,
+        };
+      } else if (!existingClaim) {
         const { error: claimInsertError } = await supabaseAdmin
           .from("billing_trial_claims")
           .insert({
@@ -298,9 +304,9 @@ export async function POST(request: Request) {
         } else if (claimInsertError) {
           throw claimInsertError;
         }
-      }
 
-      trialClaim = trialClaim || { trial_started_at: startedAt, trial_ends_at: trialEndsAt };
+        trialClaim = trialClaim || { trial_started_at: startedAt, trial_ends_at: trialEndsAt };
+      }
     } else if (existingClaim && existingClaim.dodo_subscription_id === subscriptionId) {
       trialClaim = {
         trial_started_at: existingClaim.trial_started_at,
