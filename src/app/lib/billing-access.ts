@@ -30,7 +30,7 @@ export function hasBillingAccess(
   }
 
   if (subscription.status === "past_due") {
-    return isFuture(subscription.past_due_ends_at || subscription.current_period_end, now);
+    return isFuture(subscription.past_due_ends_at, now);
   }
 
   if (subscription.status === "canceled" && subscription.cancel_at_period_end) {
