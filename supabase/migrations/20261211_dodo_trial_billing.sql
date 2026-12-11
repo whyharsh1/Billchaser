@@ -18,7 +18,7 @@ create unique index if not exists billing_subscriptions_dodo_subscription_id_uid
   where dodo_subscription_id is not null;
 
 create table if not exists public.billing_trial_claims (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid primary key, -- Intentionally retained after account deletion to prevent trial reuse.
   dodo_customer_id text,
   dodo_subscription_id text not null unique,
   plan_interval text not null check (plan_interval in ('monthly', 'annual')),
