@@ -186,7 +186,10 @@ export async function POST(request: Request) {
 
     // Metadata may be omitted from later provider events. Recover the original
     // user, plan and trial duration from our persisted checkout attempt.
-    if (!userId || !planInterval || metadataTrialDays <= 0) {
+    if (
+      (Boolean(userId) && (!planInterval || metadataTrialDays <= 0)) ||
+      (!userId && Boolean(data.customer?.email))
+    ) {
       let attemptQuery = supabaseAdmin
         .from("billing_checkout_attempts")
         .select("id, user_id, plan_interval, trial_days")
