@@ -22,7 +22,7 @@ export function hasBillingAccess(
   if (!subscription) return false;
 
   if (subscription.status === "active") {
-    return !subscription.current_period_end || isFuture(subscription.current_period_end, now);
+    return isFuture(subscription.current_period_end, now);
   }
 
   if (subscription.status === "trialing") {
