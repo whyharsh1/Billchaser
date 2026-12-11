@@ -19,6 +19,7 @@ create unique index if not exists billing_subscriptions_dodo_subscription_id_uid
 
 create table if not exists public.billing_trial_claims (
   user_id uuid primary key, -- Intentionally retained after account deletion to prevent trial reuse.
+  customer_email text,
   dodo_customer_id text,
   dodo_subscription_id text not null unique,
   plan_interval text not null check (plan_interval in ('monthly', 'annual')),
@@ -26,6 +27,13 @@ create table if not exists public.billing_trial_claims (
   trial_ends_at timestamptz not null,
   created_at timestamptz not null default now()
 );
+
+alter table public.billing_trial_claims
+  add column if not exists customer_email text;
+
+create unique index if not exists billing_trial_claims_customer_email_uidx
+  on public.billing_trial_claims (lower(customer_email))
+  where customer_email is not null;
 
 create unique index if not exists billing_trial_claims_dodo_customer_id_uidx
   on public.billing_trial_claims (dodo_customer_id)
