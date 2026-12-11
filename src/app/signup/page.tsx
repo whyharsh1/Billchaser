@@ -6,9 +6,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "../lib/supabase";
 
-// Return the user to the same hostname where they started signup.
+// Return the user to the same hostname and requested page after email confirmation.
 function getAuthCallbackUrl() {
-  return new URL("/auth/callback", window.location.origin).toString();
+  const requestedNext = new URLSearchParams(window.location.search).get("next");
+  const safeNext =
+    requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//")
+      ? requestedNext
+      : "/dashboard";
+  const callbackUrl = new URL("/auth/callback", window.location.origin);
+  callbackUrl.searchParams.set("next", safeNext);
+  return callbackUrl.toString();
 }
 
 export default function SignupPage() {
