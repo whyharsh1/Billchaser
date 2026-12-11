@@ -133,6 +133,24 @@ export async function POST(request: Request) {
       if (data.product_id === process.env.DODO_PRODUCT_ID_ANNUAL) planInterval = "annual";
     }
 
+    if (typeof metadataAttemptId === "string") {
+      const { data: checkoutAttempt, error: checkoutAttemptError } = await supabaseAdmin
+        .from("billing_checkout_attempts")
+        .select("user_id, plan_interval, trial_days")
+        .eq("id", metadataAttemptId)
+        .maybeSingle();
+      if (checkoutAttemptError) throw checkoutAttemptError;
+      if (checkoutAttempt) {
+        if (!userId) userId = checkoutAttempt.user_id;
+        if (!planInterval && isPlan(checkoutAttempt.plan_interval)) {
+          planInterval = checkoutAttempt.plan_interval;
+        }
+        if (metadataTrialDays <= 0) {
+          metadataTrialDays = Number(checkoutAttempt.trial_days || 0);
+        }
+      }
+    }
+
     if (!userId) {
       const { data: existingSubscription, error: existingSubscriptionError } = await supabaseAdmin
         .from("billing_subscriptions")
