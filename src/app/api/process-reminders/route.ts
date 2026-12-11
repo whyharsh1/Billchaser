@@ -74,7 +74,8 @@ function renderBody(template: string, values: Record<string, string>) {
       const value = values[key.toLowerCase()];
       return value === undefined ? match : escapeHtml(value);
     }
-  ).replace(/\r?\n/g, "<br>");
+  ).replace(/\r?
+/g, "<br>");
 }
 
 function renderSubject(template: string, values: Record<string, string>) {
@@ -82,7 +83,8 @@ function renderSubject(template: string, values: Record<string, string>) {
     /\{\{([a-z_]+)\}\}/gi,
     (match, key: string) => {
       const value = values[key.toLowerCase()];
-      return value === undefined ? match : value.replace(/[\r\n]/g, " ");
+      return value === undefined ? match : value.replace(/[\r
+]/g, " ");
     }
   );
 }
@@ -143,7 +145,11 @@ export async function GET(request: Request) {
     const settingsCache = new Map<string, any>();
     const templatesCache = new Map<string, any[]>();
 
-    for (const invoice of invoices ?? []) {\n      if (!entitledUserIds.has(invoice.user_id)) {\n        skipped++;\n        continue;\n      }
+    for (const invoice of invoices ?? []) {
+      if (!entitledUserIds.has(invoice.user_id)) {
+        skipped++;
+        continue;
+      }
       if (String(invoice.status).toLowerCase() === "paid") {
         skipped++;
         continue;
