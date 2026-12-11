@@ -119,7 +119,7 @@ export default function PricingPage() {
             </p>
           </div>
           <Link
-            href="/signup"
+            href="/signup?next=%2Fbilling%3Fplan%3Dmonthly"
             className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#180c35] transition hover:bg-violet-100"
           >
             Start free trial →
@@ -139,9 +139,9 @@ export default function PricingPage() {
                 <li key={feature} className="flex gap-2"><span className="text-violet-300">✓</span>{feature}</li>
               ))}
             </ul>
-            <div className="mt-9 rounded-xl border border-violet-300/15 bg-violet-500/10 px-4 py-3 text-center text-sm font-semibold text-violet-100/75">
-              Subscription checkout coming soon
-            </div>
+            <Link href="/billing?plan=monthly" className="mt-9 inline-flex w-full justify-center rounded-xl border border-violet-300/30 px-4 py-3 text-sm font-bold text-violet-100 transition hover:bg-violet-500/15">
+              Choose monthly plan →
+            </Link>
           </article>
 
           <article className="relative rounded-3xl border border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-7 shadow-[0_0_55px_rgba(139,92,246,0.14)] sm:p-9">
@@ -158,15 +158,15 @@ export default function PricingPage() {
               ))}
               <li className="flex gap-2"><span className="text-violet-200">✓</span>One payment for 12 months</li>
             </ul>
-            <div className="mt-9 rounded-xl border border-violet-300/20 bg-white/[0.07] px-4 py-3 text-center text-sm font-semibold text-violet-100/80">
-              Subscription checkout coming soon
-            </div>
+            <Link href="/billing?plan=annual" className="mt-9 inline-flex w-full justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500">
+              Choose annual plan →
+            </Link>
           </article>
         </section>
 
         <section className="mx-auto mt-8 max-w-4xl rounded-2xl border border-amber-300/20 bg-amber-500/[0.07] p-5 text-sm leading-6 text-amber-100/80">
-          <strong className="text-amber-100">Trial and payment setup in progress.</strong>{" "}
-          You can create an account and use BillChaser without paying today. Paid checkout, automatic 7-day trial expiry and trial-to-paid conversion are not active yet, so no automatic charge will be made.
+          <strong className="text-amber-100">7-day free trial, then automatic renewal.</strong>{" "}
+          A payment method is required at checkout. You will not be charged today; your selected plan renews at $5/month or $50/year after the 7-day trial unless you cancel before the trial ends. Manage or cancel your subscription from Billing.
         </section>
 
         <section className="mx-auto mt-12 max-w-4xl text-center">
