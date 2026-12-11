@@ -93,7 +93,8 @@ as $$
     where s.user_id = p_user_id
       and (
         (s.status = 'active'
-          and (s.current_period_end is null or s.current_period_end > now()))
+          and s.current_period_end is not null
+          and s.current_period_end > now())
         or (s.status = 'trialing'
           and s.trial_ends_at is not null
           and s.trial_ends_at > now())
