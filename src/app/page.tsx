@@ -381,7 +381,7 @@ export default function Home() {
                 <li>✓ Email templates and activity tracking</li>
                 <li>✓ Multi-currency support</li>
               </ul>
-              <Link href="/pricing" className="mt-8 inline-flex w-full justify-center rounded-xl border border-violet-300/30 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500/15">
+              <Link href="/billing?plan=monthly" className="mt-8 inline-flex w-full justify-center rounded-xl border border-violet-300/30 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500/15">
                 View monthly plan
               </Link>
             </div>
@@ -397,14 +397,14 @@ export default function Home() {
                 <li>✓ Save $10 over the monthly plan</li>
                 <li>✓ No monthly renewal reminders</li>
               </ul>
-              <Link href="/pricing" className="mt-8 inline-flex w-full justify-center rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500">
+              <Link href="/billing?plan=annual" className="mt-8 inline-flex w-full justify-center rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500">
                 View annual plan
               </Link>
             </div>
           </div>
 
           <p className="mt-8 text-center text-xs text-white/40">
-            New accounts can start with 7 days free. Paid checkout and automatic trial-to-paid billing are still being connected, so no payment is collected from this page yet.
+            A 7-day free trial is available once per account. A payment method is required at checkout; your selected plan renews after the trial unless cancelled before it ends.
           </p>
           <p className="mt-3 text-center text-xs text-white/40">
             Interested in a brand partnership? <a href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Sponsorship%20Opportunity" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">Explore sponsorships</a>.
