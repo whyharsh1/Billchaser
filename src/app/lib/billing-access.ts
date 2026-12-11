@@ -1,4 +1,5 @@
 import type { SubscriptionStatus } from "./billing";
+import { supabaseAdmin } from "./supabaseAdmin";
 
 export type BillingSubscription = {
   status: SubscriptionStatus | string;
@@ -37,4 +38,15 @@ export function hasBillingAccess(
   }
 
   return false;
+}
+
+export async function getUserBillingAccess(userId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from("billing_subscriptions")
+    .select("status, trial_ends_at, current_period_end, past_due_ends_at, cancel_at_period_end")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return hasBillingAccess(data);
 }
