@@ -122,17 +122,17 @@ grant execute on function public.billchaser_user_has_access(uuid) to authenticat
 
 -- Retire the previous database-only trial starter. All trials must now
 -- originate from an authenticated Dodo checkout and a verified provider webhook.
-do $
+do $$
 begin
   if to_regprocedure('public.start_billing_trial(uuid,text)') is not null then
     execute 'revoke all on function public.start_billing_trial(uuid,text) from public, anon, authenticated, service_role';
   end if;
 end;
-$;
+$$;
 
 -- Restrictive policies preserve each table's existing user-ownership policies,
 -- while additionally requiring a valid trial or paid subscription.
-do $
+do $$
 declare
   target_table text;
 begin
@@ -171,4 +171,4 @@ begin
     end if;
   end loop;
 end;
-$;
+$$;
