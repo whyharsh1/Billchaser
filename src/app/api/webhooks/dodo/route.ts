@@ -1,26 +1,307 @@
+import { NextResponse } from "next/server";
+import { supabaseAdmin } from "../../../lib/supabaseAdmin";
+import { getDodoClient } from "../../../lib/dodo";
+import { BILLING_CONFIG, type BillingPlan } from "../../../lib/billing";
 
-import { Webhooks } from "@dodopayments/nextjs";
-import { NextRequest } from "next/server";
+type DodoSubscriptionPayload = {
+  subscription_id?: string;
+  id?: string;
+  product_id?: string;
+  status?: string;
+  trial_period_days?: number;
+  next_billing_date?: string | null;
+  previous_billing_date?: string | null;
+  created_at?: string;
+  cancel_at_next_billing_date?: boolean;
+  currency?: string;
+  customer?: {
+    customer_id?: string;
+    email?: string;
+    name?: string;
+  };
+  metadata?: Record<string, string | number | boolean | null>;
+  past_due_ends_at?: string | null;
+};
 
-const webhookSecret = process.env.DODO_PAYMENTS_WEBHOOK_KEY;
+function isPlan(value: unknown): value is BillingPlan {
+  return value === "monthly" || value === "annual";
+}
 
-export async function POST(request: NextRequest) {
-  if (!webhookSecret) {
-    console.error("Dodo webhook secret is not configured.");
+function mapDodoStatus(eventType: string, providerStatus?: string) {
+  if (eventType === "subscription.cancelled" || providerStatus === "cancelled") return "canceled";
+  if (eventType === "subscription.expired" || eventType === "subscription.failed" || providerStatus === "failed") return "expired";
+  if (
+    eventType === "subscription.on_hold" ||
+    eventType === "subscription.past_due" ||
+    providerStatus === "on_hold" ||
+    providerStatus === "past_due"
+  ) return "past_due";
+  if (eventType === "subscription.paused" || providerStatus === "paused") return "expired";
+  return "active";
+}
 
-    return Response.json(
-      { error: "Webhook configuration is incomplete." },
-      { status: 503 }
-    );
+function isSubscriptionEvent(type: string) {
+  return type.startsWith("subscription.");
+}
+
+export async function POST(request: Request) {
+  const webhookId = request.headers.get("webhook-id");
+  const webhookSignature = request.headers.get("webhook-signature");
+  const webhookTimestamp = request.headers.get("webhook-timestamp");
+
+  if (!webhookId || !webhookSignature || !webhookTimestamp) {
+    return NextResponse.json({ error: "Missing webhook signature headers." }, { status: 400 });
   }
 
-  const handler = Webhooks({
-    webhookKey: webhookSecret,
+  const rawBody = await request.text();
 
-    onPayload: async (payload) => {
-      console.log("Dodo webhook received:", payload.type);
-    },
-  });
+  try {
+    if (!process.env.DODO_PAYMENTS_WEBHOOK_KEY) {
+      console.error("DODO_PAYMENTS_WEBHOOK_KEY is not configured.");
+      return NextResponse.json({ error: "Webhook verification is not configured." }, { status: 503 });
+    }
 
-  return handler(request);
+    const dodo = getDodoClient();
+    const unwrapped = dodo.webhooks.unwrap(rawBody, {
+      headers: {
+        "webhook-id": webhookId,
+        "webhook-signature": webhookSignature,
+        "webhook-timestamp": webhookTimestamp,
+      },
+    }) as unknown as {
+      type: string;
+      timestamp?: string;
+      data: DodoSubscriptionPayload;
+    };
+
+    const { data: previousEvent, error: duplicateCheckError } = await supabaseAdmin
+      .from("billing_webhook_events")
+      .select("event_id")
+      .eq("event_id", webhookId)
+      .maybeSingle();
+    if (duplicateCheckError) throw duplicateCheckError;
+    if (previousEvent) return NextResponse.json({ received: true, duplicate: true });
+
+    if (!isSubscriptionEvent(unwrapped.type)) {
+      const { error: eventInsertError } = await supabaseAdmin
+        .from("billing_webhook_events")
+        .insert({ event_id: webhookId, event_type: unwrapped.type });
+      if (eventInsertError && eventInsertError.code !== "23505") throw eventInsertError;
+      return NextResponse.json({ received: true, ignored: true });
+    }
+
+    const data = unwrapped.data;
+    const subscriptionId = data.subscription_id || data.id;
+    if (!subscriptionId || !data.product_id) {
+      throw new Error("Subscription webhook is missing its subscription or product ID.");
+    }
+
+    const metadata = data.metadata || {};
+    const metadataUserId = metadata.billchaser_user_id;
+    const metadataPlan = metadata.billchaser_plan_interval;
+    const metadataAttemptId = metadata.billchaser_checkout_attempt_id;
+    const metadataTrialDays = Number(metadata.billchaser_trial_days ?? data.trial_period_days ?? 0);
+
+    let userId = typeof metadataUserId === "string" ? metadataUserId : null;
+    let planInterval: BillingPlan | null = isPlan(metadataPlan) ? metadataPlan : null;
+
+    if (!planInterval) {
+      if (data.product_id === process.env.DODO_PRODUCT_ID_MONTHLY) planInterval = "monthly";
+      if (data.product_id === process.env.DODO_PRODUCT_ID_ANNUAL) planInterval = "annual";
+    }
+
+    if (!userId) {
+      const { data: existingSubscription, error: existingSubscriptionError } = await supabaseAdmin
+        .from("billing_subscriptions")
+        .select("user_id, plan_interval")
+        .eq("dodo_subscription_id", subscriptionId)
+        .maybeSingle();
+      if (existingSubscriptionError) throw existingSubscriptionError;
+      userId = existingSubscription?.user_id || null;
+      if (!planInterval && isPlan(existingSubscription?.plan_interval)) planInterval = existingSubscription.plan_interval;
+    }
+
+    if (!userId) {
+      const customerEmail = data.customer?.email;
+      if (customerEmail) {
+        let attemptQuery = supabaseAdmin
+          .from("billing_checkout_attempts")
+          .select("id, user_id, plan_interval, trial_days")
+          .eq("customer_email", customerEmail)
+          .eq("product_id", data.product_id)
+          .eq("status", "pending")
+          .order("created_at", { ascending: false })
+          .limit(1);
+
+        const { data: attempt, error: attemptError } = await attemptQuery.maybeSingle();
+        if (attemptError) throw attemptError;
+        if (attempt) {
+          userId = attempt.user_id;
+          if (!planInterval && isPlan(attempt.plan_interval)) planInterval = attempt.plan_interval;
+        }
+      }
+    }
+
+    if (!userId || !planInterval) {
+      console.error("Dodo subscription webhook could not be matched to a BillChaser user or plan.", {
+        eventType: unwrapped.type,
+        subscriptionId,
+        productId: data.product_id,
+      });
+      return NextResponse.json({ received: true, matched: false });
+    }
+
+    const { data: current, error: currentError } = await supabaseAdmin
+      .from("billing_subscriptions")
+      .select("trial_started_at, trial_ends_at, first_paid_at, dodo_subscription_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (currentError) throw currentError;
+
+    const isNewTrialActivation =
+      unwrapped.type === "subscription.active" &&
+      metadataTrialDays > 0 &&
+      Boolean(data.next_billing_date) &&
+      Date.parse(data.next_billing_date as string) > Date.now();
+
+    let trialClaim: { trial_started_at: string; trial_ends_at: string } | null = null;
+    const { data: existingClaim, error: claimReadError } = await supabaseAdmin
+      .from("billing_trial_claims")
+      .select("dodo_subscription_id, trial_started_at, trial_ends_at")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (claimReadError) throw claimReadError;
+
+    if (isNewTrialActivation) {
+      const alreadyUsedTrial =
+        (existingClaim && existingClaim.dodo_subscription_id !== subscriptionId) ||
+        (current?.trial_started_at && current.dodo_subscription_id !== subscriptionId) ||
+        Boolean(current?.first_paid_at);
+
+      if (alreadyUsedTrial) {
+        // Do not let a second trial proceed to a future automatic charge.
+        try {
+          await dodo.subscriptions.update(subscriptionId, {
+            status: "cancelled",
+            cancel_reason: "cancelled_by_merchant",
+            cancellation_comment: "A BillChaser account can only use one free trial.",
+          });
+        } catch (cancelError) {
+          console.error("Could not cancel a duplicate-trial subscription:", cancelError);
+          throw cancelError;
+        }
+        const { error: eventError } = await supabaseAdmin
+          .from("billing_webhook_events")
+          .insert({ event_id: webhookId, event_type: unwrapped.type });
+        if (eventError && eventError.code !== "23505") throw eventError;
+        return NextResponse.json({ received: true, duplicateTrialCancelled: true });
+      }
+
+      const startedAt = data.created_at || unwrapped.timestamp || new Date().toISOString();
+      const trialEndsAt = data.next_billing_date || new Date(Date.parse(startedAt) + BILLING_CONFIG.trialDays * 86400000).toISOString();
+
+      if (!existingClaim) {
+        const { error: claimInsertError } = await supabaseAdmin
+          .from("billing_trial_claims")
+          .insert({
+            user_id: userId,
+            dodo_customer_id: data.customer?.customer_id || null,
+            dodo_subscription_id: subscriptionId,
+            plan_interval: planInterval,
+            trial_started_at: startedAt,
+            trial_ends_at: trialEndsAt,
+          });
+        if (claimInsertError && claimInsertError.code !== "23505") throw claimInsertError;
+      }
+
+      trialClaim = { trial_started_at: startedAt, trial_ends_at: trialEndsAt };
+    } else if (existingClaim && existingClaim.dodo_subscription_id === subscriptionId) {
+      trialClaim = {
+        trial_started_at: existingClaim.trial_started_at,
+        trial_ends_at: existingClaim.trial_ends_at,
+      };
+    }
+
+    const currentTrialStillRunning =
+      Boolean(trialClaim) && Date.parse(trialClaim!.trial_ends_at) > Date.now();
+
+    let status = mapDodoStatus(unwrapped.type, data.status);
+    if (
+      currentTrialStillRunning &&
+      ["subscription.active", "subscription.updated"].includes(unwrapped.type)
+    ) {
+      status = "trialing";
+    }
+    if (unwrapped.type === "subscription.renewed") status = "active";
+
+    const now = new Date().toISOString();
+    const firstPaidAt =
+      unwrapped.type === "subscription.renewed" ||
+      (unwrapped.type === "subscription.active" && !currentTrialStillRunning)
+        ? current?.first_paid_at || now
+        : current?.first_paid_at || null;
+
+    const { error: upsertError } = await supabaseAdmin
+      .from("billing_subscriptions")
+      .upsert(
+        {
+          user_id: userId,
+          plan_interval: planInterval,
+          status,
+          trial_started_at: trialClaim?.trial_started_at || current?.trial_started_at || null,
+          trial_ends_at: trialClaim?.trial_ends_at || current?.trial_ends_at || null,
+          current_period_start: data.previous_billing_date || data.created_at || unwrapped.timestamp || now,
+          current_period_end: data.next_billing_date || null,
+          cancel_at_period_end: Boolean(data.cancel_at_next_billing_date),
+          intro_offer_applied: false,
+          intro_price: null,
+          renewal_price: planInterval === "monthly" ? 5 : 50,
+          currency: data.currency || "USD",
+          first_paid_at: firstPaidAt,
+          dodo_customer_id: data.customer?.customer_id || null,
+          dodo_subscription_id: subscriptionId,
+          dodo_product_id: data.product_id,
+          dodo_checkout_session_id: typeof metadataAttemptId === "string" ? null : null,
+          past_due_ends_at: data.past_due_ends_at || null,
+          last_webhook_event_at: now,
+          updated_at: now,
+        },
+        { onConflict: "user_id" }
+      );
+
+    if (upsertError) throw upsertError;
+
+    let attemptUpdate = supabaseAdmin
+      .from("billing_checkout_attempts")
+      .update({
+        status: "completed",
+        dodo_subscription_id: subscriptionId,
+        updated_at: now,
+      })
+      .eq("user_id", userId)
+      .eq("status", "pending");
+
+    if (typeof metadataAttemptId === "string") {
+      attemptUpdate = supabaseAdmin
+        .from("billing_checkout_attempts")
+        .update({
+          status: "completed",
+          dodo_subscription_id: subscriptionId,
+          updated_at: now,
+        })
+        .eq("id", metadataAttemptId);
+    }
+    const { error: attemptUpdateError } = await attemptUpdate;
+    if (attemptUpdateError) throw attemptUpdateError;
+
+    const { error: eventInsertError } = await supabaseAdmin
+      .from("billing_webhook_events")
+      .insert({ event_id: webhookId, event_type: unwrapped.type });
+    if (eventInsertError && eventInsertError.code !== "23505") throw eventInsertError;
+
+    return NextResponse.json({ received: true, processed: true });
+  } catch (error) {
+    console.error("Dodo webhook verification or processing failed:", error);
+    return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
+  }
 }
