@@ -3,7 +3,7 @@
 This branch implements a one-time 7-day free trial followed by recurring billing:
 - Monthly: USD $5 every month.
 - Annual: USD $50 every year.
-- Trial: 7 days, once per BillChaser account and Dodo customer.
+- Trial: 7 days, once per BillChaser account, normalized payer email and Dodo customer.
 - A payment method is collected at hosted checkout. Dodo starts the first recurring charge at the end of the trial unless the customer cancels before then.
 - No grandfathering: existing and new accounts follow the same subscription policy.
 - Existing users without a current entitlement are redirected to Billing and must complete checkout. They can claim the one-time trial if their BillChaser account has no prior trial/paid history and their Dodo customer has not claimed a trial.
@@ -103,6 +103,6 @@ For the eventual LIVE cutover, use LIVE API key, LIVE product IDs, and LIVE webh
 ## Implementation notes
 
 - The checkout return URL is informational only. Access is granted by a verified Dodo subscription webhook, not by a browser redirect.
-- The one-time trial claim is recorded server-side in `billing_trial_claims`.
+- The one-time trial claim is recorded server-side in `billing_trial_claims`, keyed to the BillChaser user, normalized payer email and Dodo customer ID.
 - Server-side subscription checks and restrictive Supabase RLS policies enforce trial/paid access.
 - Manual and scheduled reminder emails are skipped for accounts without current entitlement.
