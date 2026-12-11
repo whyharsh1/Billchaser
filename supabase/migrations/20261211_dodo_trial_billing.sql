@@ -71,6 +71,12 @@ create policy billing_trial_claims_select_own
   for select to authenticated
   using (user_id = auth.uid());
 
+-- Explicit grants for API access. RLS still limits trial claims to the owning user.
+grant select on public.billing_trial_claims to authenticated;
+grant all privileges on public.billing_trial_claims to service_role;
+grant all privileges on public.billing_checkout_attempts to service_role;
+grant all privileges on public.billing_webhook_events to service_role;
+
 -- The service role alone may create checkout attempts and process webhook events.
 -- No end-user policies are intentionally created for those two tables.
 
