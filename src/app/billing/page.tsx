@@ -14,7 +14,7 @@ type SubscriptionData = {
   trial_ends_at?: string | null;
   current_period_end?: string | null;
   cancel_at_period_end?: boolean | null;
-  dodo_customer_id?: string | null;
+  provider_customer_id?: string | null;
 };
 
 type BillingResponse = {
@@ -202,7 +202,7 @@ export default function BillingPage() {
               <button
                 type="button"
                 onClick={openCustomerPortal}
-                disabled={working || !subscription.dodo_customer_id}
+                disabled={working || !subscription.provider_customer_id}
                 className="rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#180c35] transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {working ? "Opening..." : "Manage or cancel subscription"}
@@ -215,7 +215,7 @@ export default function BillingPage() {
                 Refresh status
               </button>
             </div>
-            {!subscription.dodo_customer_id ? (
+            {!subscription.provider_customer_id ? (
               <p className="mt-3 text-xs text-violet-100/45">Subscription management becomes available after the provider webhook links your customer profile.</p>
             ) : null}
           </section>
