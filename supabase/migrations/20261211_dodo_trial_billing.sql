@@ -1,0 +1,128 @@
+-- BillChaser: Dodo Payments recurring subscriptions with a one-time 7-day trial.
+-- Apply this migration in Supabase SQL Editor before enabling checkout in production.
+
+alter table public.billing_subscriptions
+  add column if not exists dodo_customer_id text,
+  add column if not exists dodo_subscription_id text,
+  add column if not exists dodo_product_id text,
+  add column if not exists dodo_checkout_session_id text,
+  add column if not exists past_due_ends_at timestamptz,
+  add column if not exists last_webhook_event_at timestamptz;
+
+-- The API upserts one current subscription row per authenticated user.
+create unique index if not exists billing_subscriptions_user_id_uidx
+  on public.billing_subscriptions (user_id);
+
+create unique index if not exists billing_subscriptions_dodo_subscription_id_uidx
+  on public.billing_subscriptions (dodo_subscription_id)
+  where dodo_subscription_id is not null;
+
+create table if not exists public.billing_trial_claims (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  dodo_customer_id text,
+  dodo_subscription_id text not null unique,
+  plan_interval text not null check (plan_interval in ('monthly', 'annual')),
+  trial_started_at timestamptz not null,
+  trial_ends_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.billing_checkout_attempts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  plan_interval text not null check (plan_interval in ('monthly', 'annual')),
+  product_id text not null,
+  customer_email text not null,
+  trial_days integer not null check (trial_days in (0, 7)),
+  dodo_session_id text unique,
+  checkout_url text,
+  dodo_subscription_id text,
+  status text not null default 'pending'
+    check (status in ('pending', 'completed', 'failed', 'expired')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Prevent a user from opening multiple concurrent checkouts.
+create unique index if not exists billing_checkout_attempts_one_pending_per_user_uidx
+  on public.billing_checkout_attempts (user_id)
+  where status = 'pending';
+
+create index if not exists billing_checkout_attempts_user_created_idx
+  on public.billing_checkout_attempts (user_id, created_at desc);
+
+create table if not exists public.billing_webhook_events (
+  event_id text primary key,
+  event_type text not null,
+  processed_at timestamptz not null default now()
+);
+
+alter table public.billing_trial_claims enable row level security;
+alter table public.billing_checkout_attempts enable row level security;
+alter table public.billing_webhook_events enable row level security;
+
+drop policy if exists billing_trial_claims_select_own on public.billing_trial_claims;
+create policy billing_trial_claims_select_own
+  on public.billing_trial_claims
+  for select to authenticated
+  using (user_id = auth.uid());
+
+-- The service role alone may create checkout attempts and process webhook events.
+-- No end-user policies are intentionally created for those two tables.
+
+create or replace function public.billchaser_user_has_access(p_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.billing_subscriptions s
+    where s.user_id = p_user_id
+      and (
+        (s.status = 'active'
+          and (s.current_period_end is null or s.current_period_end > now()))
+        or (s.status = 'trialing'
+          and s.trial_ends_at is not null
+          and s.trial_ends_at > now())
+        or (s.status = 'past_due'
+          and coalesce(s.past_due_ends_at, s.current_period_end) is not null
+          and coalesce(s.past_due_ends_at, s.current_period_end) > now())
+        or (s.status = 'canceled'
+          and coalesce(s.cancel_at_period_end, false) = true
+          and s.current_period_end is not null
+          and s.current_period_end > now())
+      )
+  );
+$$;
+
+grant execute on function public.billchaser_user_has_access(uuid) to authenticated, service_role;
+
+-- Restrictive policies preserve each table's existing user-ownership policies,
+-- while additionally requiring a valid trial or paid subscription.
+do $$
+declare
+  table_name text;
+begin
+  foreach table_name in array array[
+    'invoices',
+    'customers',
+    'payments',
+    'reminder_settings',
+    'email_templates',
+    'reminder_logs'
+  ]
+  loop
+    if to_regclass('public.' || table_name) is not null then
+      execute format('alter table public.%I enable row level security', table_name);
+      execute format('drop policy if exists billchaser_subscription_access on public.%I', table_name);
+      execute format(
+        'create policy billchaser_subscription_access on public.%I as restrictive for all to authenticated using (public.billchaser_user_has_access(auth.uid())) with check (public.billchaser_user_has_access(auth.uid()))',
+        table_name
+      );
+    end if;
+  end loop;
+end;
+$$;
