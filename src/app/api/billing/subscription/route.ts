@@ -70,7 +70,7 @@ export async function GET(request: Request) {
         hasAccess,
         trialEligible: !trialAlreadyUsed,
         subscription: subscription || null,
-        trial: trialClaim || null,
+        trial: claimByUser || claimByEmail || null,
       },
       { headers: { "Cache-Control": "no-store" } }
     );
