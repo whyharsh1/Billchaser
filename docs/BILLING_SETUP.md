@@ -9,7 +9,11 @@ This branch implements a one-time 7-day free trial followed by recurring billing
 - Existing users without a current entitlement are redirected to Billing and must complete checkout. They can claim the one-time trial if their BillChaser account has no prior trial/paid history and their Dodo customer has not claimed a trial.
 - An account or payer that has already used the trial can subscribe again, but the selected recurring plan is charged at checkout with no second trial.
 
-## 1. Apply the Supabase migration first
+## 1. Apply the Supabase migration as part of the rollout
+
+**Production-impact warning:** this is Option C / no grandfathering. As soon as the migration is applied to your live Supabase project, existing users without a valid trial or paid subscription will lose access to protected workspace data until they complete checkout. It does not charge anyone or create subscriptions automatically.
+
+Prepare Dodo TEST products, webhook credentials, and the Cloudflare deployment before the production cutover. Prefer a separate Supabase staging project for the first full test. Do not run this migration in the live project until you are ready to enforce the policy for every user.
 
 In Supabase Dashboard, open **SQL Editor** and run the complete migration:
 
