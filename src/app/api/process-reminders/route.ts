@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
+import { hasBillingAccess } from "../../lib/billing-access";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => {
@@ -121,6 +122,19 @@ export async function GET(request: Request) {
     const { data: invoices, error: invoiceError } = await invoiceQuery;
     if (invoiceError) throw invoiceError;
 
+    // Service-role queries bypass RLS, so automatic email runs must independently
+    // exclude workspaces whose trial or paid period has ended.
+    const { data: subscriptions, error: subscriptionsError } = await supabaseAdmin
+      .from("billing_subscriptions")
+      .select("user_id, status, trial_ends_at, current_period_end, past_due_ends_at, cancel_at_period_end");
+    if (subscriptionsError) throw subscriptionsError;
+
+    const entitledUserIds = new Set(
+      (subscriptions || [])
+        .filter((subscription) => hasBillingAccess(subscription))
+        .map((subscription) => subscription.user_id)
+    );
+
     let checked = 0;
     let sent = 0;
     let skipped = 0;
@@ -129,7 +143,7 @@ export async function GET(request: Request) {
     const settingsCache = new Map<string, any>();
     const templatesCache = new Map<string, any[]>();
 
-    for (const invoice of invoices ?? []) {
+    for (const invoice of invoices ?? []) {\n      if (!entitledUserIds.has(invoice.user_id)) {\n        skipped++;\n        continue;\n      }
       if (String(invoice.status).toLowerCase() === "paid") {
         skipped++;
         continue;
