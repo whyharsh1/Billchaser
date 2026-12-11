@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import PageViewTracker from "./components/PageViewTracker";
+import SubscriptionGate from "./components/SubscriptionGate";
 
 const siteUrl = "https://www.billchaser.net";
 
@@ -74,7 +75,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PageViewTracker />
         </Suspense>
-        {children}
+        <SubscriptionGate>{children}</SubscriptionGate>
       </body>
     </html>
   );
