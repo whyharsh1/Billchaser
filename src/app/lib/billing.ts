@@ -1,5 +1,6 @@
 export const BILLING_CONFIG = {
   currency: "USD",
+  trialDays: 7,
   plans: {
     monthly: {
       interval: "monthly",
@@ -17,6 +18,7 @@ export const BILLING_CONFIG = {
 } as const;
 
 export type BillingPlan = keyof typeof BILLING_CONFIG.plans;
+export type BillingInterval = BillingPlan;
 
 export type SubscriptionStatus =
   | "inactive"
@@ -25,3 +27,8 @@ export type SubscriptionStatus =
   | "past_due"
   | "canceled"
   | "expired";
+
+export function getPlanProductId(plan: BillingPlan): string | undefined {
+  const envName = BILLING_CONFIG.plans[plan].productIdEnv;
+  return process.env[envName];
+}
