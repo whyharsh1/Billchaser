@@ -119,7 +119,7 @@ export default function PricingPage() {
             </p>
           </div>
           <Link
-            href="/signup?next=%2Fbilling%3Fplan%3Dmonthly"
+            href="/billing?plan=monthly"
             className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#180c35] transition hover:bg-violet-100"
           >
             Start free trial →
