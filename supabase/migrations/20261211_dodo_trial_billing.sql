@@ -61,7 +61,7 @@ from public.billing_subscriptions s
 left join auth.users u on u.id = s.user_id
 where s.trial_started_at is not null
   and s.trial_ends_at is not null
-on conflict (user_id) do nothing;
+on conflict do nothing;
 
 create table if not exists public.billing_checkout_attempts (
   id uuid primary key default gen_random_uuid(),
