@@ -177,7 +177,7 @@ export async function POST(request: Request) {
       const { data: existingSubscription, error: existingSubscriptionError } = await supabaseAdmin
         .from("billing_subscriptions")
         .select("user_id, plan_interval")
-        .eq("dodo_subscription_id", subscriptionId)
+        .eq("provider_subscription_id", subscriptionId)
         .maybeSingle();
       if (existingSubscriptionError) throw existingSubscriptionError;
       userId = existingSubscription?.user_id || null;
@@ -231,7 +231,7 @@ export async function POST(request: Request) {
 
     const { data: current, error: currentError } = await supabaseAdmin
       .from("billing_subscriptions")
-      .select("trial_started_at, trial_ends_at, first_paid_at, dodo_subscription_id")
+      .select("trial_started_at, trial_ends_at, first_paid_at, provider_subscription_id")
       .eq("user_id", userId)
       .maybeSingle();
     if (currentError) throw currentError;
@@ -274,8 +274,8 @@ export async function POST(request: Request) {
     if (isNewTrialActivation) {
       const alreadyUsedTrial =
         (existingClaim && existingClaim.dodo_subscription_id !== subscriptionId) ||
-        (current?.trial_started_at && current.dodo_subscription_id !== subscriptionId) ||
-        Boolean(current?.first_paid_at && current.dodo_subscription_id !== subscriptionId);
+        (current?.trial_started_at && current.provider_subscription_id !== subscriptionId) ||
+        Boolean(current?.first_paid_at && current.provider_subscription_id !== subscriptionId);
 
       if (alreadyUsedTrial) {
         // Do not let a second trial proceed to a future automatic charge.
@@ -426,8 +426,9 @@ export async function POST(request: Request) {
           renewal_price: planInterval === "monthly" ? 5 : 50,
           currency: data.currency || "USD",
           first_paid_at: firstPaidAt,
-          dodo_customer_id: data.customer?.customer_id || null,
-          dodo_subscription_id: subscriptionId,
+          provider: "dodo",
+          provider_customer_id: data.customer?.customer_id || null,
+          provider_subscription_id: subscriptionId,
           dodo_product_id: data.product_id,
           past_due_ends_at: data.past_due_ends_at || null,
           last_webhook_event_at: now,
