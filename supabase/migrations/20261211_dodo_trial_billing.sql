@@ -81,7 +81,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (
+  select p_user_id = auth.uid() and exists (
     select 1
     from public.billing_subscriptions s
     where s.user_id = p_user_id
@@ -102,6 +102,7 @@ as $$
   );
 $$;
 
+revoke all on function public.billchaser_user_has_access(uuid) from public, anon;
 grant execute on function public.billchaser_user_has_access(uuid) to authenticated, service_role;
 
 -- Restrictive policies preserve each table's existing user-ownership policies,
