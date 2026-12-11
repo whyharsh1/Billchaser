@@ -143,7 +143,11 @@ export async function POST(request: Request) {
 
     if (pending) {
       const ageMs = Date.now() - new Date(pending.created_at).getTime();
-      if (pending.checkout_url && ageMs < 23 * 60 * 60 * 1000) {
+      if (
+        pending.plan_interval === plan &&
+        pending.checkout_url &&
+        ageMs < 23 * 60 * 60 * 1000
+      ) {
         return NextResponse.json({
           success: true,
           checkoutUrl: pending.checkout_url,
