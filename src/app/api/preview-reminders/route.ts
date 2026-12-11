@@ -1,6 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
+import { hasBillingAccess } from "../../lib/billing-access";
 
 function getLocalDateTime(timeZone: string) {
   const now = new Date();
@@ -45,15 +46,27 @@ export async function GET(request: Request) {
   }
 
   try {
-    const { data: invoices, error } = await supabaseAdmin
-      .from("invoices")
-      .select("*");
+    const [{ data: invoices, error }, { data: subscriptions, error: subscriptionsError }] =
+      await Promise.all([
+        supabaseAdmin.from("invoices").select("*"),
+        supabaseAdmin
+          .from("billing_subscriptions")
+          .select("user_id, status, trial_ends_at, current_period_end, past_due_ends_at, cancel_at_period_end"),
+      ]);
 
     if (error) throw error;
+    if (subscriptionsError) throw subscriptionsError;
+
+    const entitledUserIds = new Set(
+      (subscriptions || [])
+        .filter((subscription) => hasBillingAccess(subscription))
+        .map((subscription) => subscription.user_id)
+    );
 
     const preview = [];
 
     for (const invoice of invoices ?? []) {
+      if (!entitledUserIds.has(invoice.user_id)) continue;
       if (String(invoice.status).toLowerCase() === "paid") continue;
       if (!invoice.customer_email || !invoice.due_date) continue;
 
