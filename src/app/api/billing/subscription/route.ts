@@ -35,7 +35,7 @@ export async function GET(request: Request) {
       supabaseAdmin
         .from("billing_subscriptions")
         .select(
-          "plan_interval, status, trial_started_at, trial_ends_at, current_period_start, current_period_end, cancel_at_period_end, intro_offer_applied, intro_price, renewal_price, currency, first_paid_at, created_at, updated_at, dodo_customer_id, dodo_subscription_id, past_due_ends_at"
+          "plan_interval, status, trial_started_at, trial_ends_at, current_period_start, current_period_end, cancel_at_period_end, intro_offer_applied, intro_price, renewal_price, currency, first_paid_at, created_at, updated_at, provider_customer_id, provider_subscription_id, past_due_ends_at"
         )
         .eq("user_id", user.id)
         .maybeSingle(),
@@ -116,16 +116,12 @@ export async function POST(request: Request) {
   try {
     const { data: subscription, error: subscriptionError } = await supabaseAdmin
       .from("billing_subscriptions")
-      .select("status, trial_started_at, trial_ends_at, first_paid_at, dodo_subscription_id")
+      .select("status, trial_started_at, trial_ends_at, first_paid_at, provider_subscription_id")
       .eq("user_id", user.id)
       .maybeSingle();
     if (subscriptionError) throw subscriptionError;
 
-    if (
-      subscription &&
-      (hasBillingAccess(subscription) ||
-        ["active", "trialing", "past_due"].includes(String(subscription.status)))
-    ) {
+    if (subscription && hasBillingAccess(subscription)) {
       return NextResponse.json(
         { error: "You already have a subscription. Open Billing to manage it." },
         { status: 409 }
