@@ -207,11 +207,20 @@ export async function POST(request: Request) {
       .maybeSingle();
     if (currentError) throw currentError;
 
+    const trialStartedAtCandidate =
+      data.created_at || unwrapped.timestamp || new Date().toISOString();
+    const trialEndsAtCandidate =
+      data.next_billing_date ||
+      new Date(
+        Date.parse(trialStartedAtCandidate) +
+          Math.max(0, metadataTrialDays) * 86400000
+      ).toISOString();
+
     const isNewTrialActivation =
       unwrapped.type === "subscription.active" &&
       metadataTrialDays > 0 &&
-      Boolean(data.next_billing_date) &&
-      Date.parse(data.next_billing_date as string) > Date.now();
+      Number.isFinite(Date.parse(trialEndsAtCandidate)) &&
+      Date.parse(trialEndsAtCandidate) > Date.now();
 
     let trialClaim: { trial_started_at: string; trial_ends_at: string } | null = null;
     const { data: existingClaim, error: claimReadError } = await supabaseAdmin
@@ -246,8 +255,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ received: true, duplicateTrialCancelled: true });
       }
 
-      const startedAt = data.created_at || unwrapped.timestamp || new Date().toISOString();
-      const trialEndsAt = data.next_billing_date || new Date(Date.parse(startedAt) + BILLING_CONFIG.trialDays * 86400000).toISOString();
+      const startedAt = trialStartedAtCandidate;
+      const trialEndsAt = trialEndsAtCandidate;
 
       if (existingClaim && existingClaim.dodo_subscription_id === subscriptionId) {
         // Preserve the original trial dates on repeated active/update events.
