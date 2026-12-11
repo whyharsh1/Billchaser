@@ -1,11 +1,10 @@
 -- BillChaser: Dodo Payments recurring subscriptions with a one-time 7-day trial.
 -- Apply this migration in Supabase SQL Editor before enabling checkout in production.
 
+-- Reuse the provider-neutral customer/subscription ID columns already
+-- present in billing_subscriptions. Add only Dodo-specific metadata/state.
 alter table public.billing_subscriptions
-  add column if not exists dodo_customer_id text,
-  add column if not exists dodo_subscription_id text,
   add column if not exists dodo_product_id text,
-  add column if not exists dodo_checkout_session_id text,
   add column if not exists past_due_ends_at timestamptz,
   add column if not exists last_webhook_event_at timestamptz;
 
@@ -13,9 +12,9 @@ alter table public.billing_subscriptions
 create unique index if not exists billing_subscriptions_user_id_uidx
   on public.billing_subscriptions (user_id);
 
-create unique index if not exists billing_subscriptions_dodo_subscription_id_uidx
-  on public.billing_subscriptions (dodo_subscription_id)
-  where dodo_subscription_id is not null;
+create unique index if not exists billing_subscriptions_provider_subscription_id_uidx
+  on public.billing_subscriptions (provider_subscription_id)
+  where provider_subscription_id is not null;
 
 create table if not exists public.billing_trial_claims (
   user_id uuid primary key, -- Intentionally retained after account deletion to prevent trial reuse.
@@ -38,6 +37,31 @@ create unique index if not exists billing_trial_claims_customer_email_uidx
 create unique index if not exists billing_trial_claims_dodo_customer_id_uidx
   on public.billing_trial_claims (dodo_customer_id)
   where dodo_customer_id is not null;
+
+-- Preserve any trial that predates Dodo so Option C does not issue a second trial.
+-- The legacy marker is deliberately not a real provider subscription ID.
+insert into public.billing_trial_claims (
+  user_id,
+  customer_email,
+  dodo_customer_id,
+  dodo_subscription_id,
+  plan_interval,
+  trial_started_at,
+  trial_ends_at
+)
+select
+  s.user_id,
+  lower(u.email),
+  null,
+  'legacy:' || s.user_id::text,
+  case when s.plan_interval in ('monthly', 'annual') then s.plan_interval else 'monthly' end,
+  s.trial_started_at,
+  s.trial_ends_at
+from public.billing_subscriptions s
+left join auth.users u on u.id = s.user_id
+where s.trial_started_at is not null
+  and s.trial_ends_at is not null
+on conflict (user_id) do nothing;
 
 create table if not exists public.billing_checkout_attempts (
   id uuid primary key default gen_random_uuid(),
@@ -155,14 +179,8 @@ begin
        ) then
       execute format('alter table public.%I enable row level security', target_table);
 
-      -- Ensure ownership filtering exists as a permissive baseline.
-      execute format('drop policy if exists billchaser_user_owns_row on public.%I', target_table);
-      execute format(
-        'create policy billchaser_user_owns_row on public.%I as permissive for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid())',
-        target_table
-      );
-
-      -- Then additionally require a valid trial or paid subscription.
+      -- Preserve the table's existing permissive ownership/operation policies.
+      -- Add only a restrictive entitlement check; this must not grant new CRUD rights.
       execute format('drop policy if exists billchaser_subscription_access on public.%I', target_table);
       execute format(
         'create policy billchaser_subscription_access on public.%I as restrictive for all to authenticated using (public.billchaser_user_has_access(auth.uid())) with check (public.billchaser_user_has_access(auth.uid()))',
