@@ -21,12 +21,12 @@ export async function POST(request: Request) {
 
     const { data: subscription, error } = await supabaseAdmin
       .from("billing_subscriptions")
-      .select("dodo_customer_id")
+      .select("provider_customer_id")
       .eq("user_id", user.id)
       .maybeSingle();
 
     if (error) throw error;
-    if (!subscription?.dodo_customer_id) {
+    if (!subscription?.provider_customer_id) {
       return NextResponse.json(
         { error: "No Dodo Payments customer profile is linked to this account yet." },
         { status: 404 }
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://www.billchaser.net").replace(/\/$/, "");
     const dodo = getDodoClient();
     const portal = await dodo.customers.customerPortal.create(
-      subscription.dodo_customer_id,
+      subscription.provider_customer_id,
       { return_url: `${appUrl}/billing`, send_email: false }
     );
 
