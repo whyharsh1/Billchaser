@@ -88,8 +88,8 @@ as $$
           and s.trial_ends_at is not null
           and s.trial_ends_at > now())
         or (s.status = 'past_due'
-          and coalesce(s.past_due_ends_at, s.current_period_end) is not null
-          and coalesce(s.past_due_ends_at, s.current_period_end) > now())
+          and s.past_due_ends_at is not null
+          and s.past_due_ends_at > now())
         or (s.status = 'canceled'
           and coalesce(s.cancel_at_period_end, false) = true
           and s.current_period_end is not null
