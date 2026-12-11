@@ -3,9 +3,11 @@
 This branch implements a one-time 7-day free trial followed by recurring billing:
 - Monthly: USD $5 every month.
 - Annual: USD $50 every year.
-- Trial: 7 days, once per BillChaser account.
+- Trial: 7 days, once per BillChaser account and Dodo customer.
 - A payment method is collected at hosted checkout. Dodo starts the first recurring charge at the end of the trial unless the customer cancels before then.
-- Accounts that have already used the trial can subscribe without a second trial.
+- No grandfathering: existing and new accounts follow the same subscription policy.
+- Existing users without a current entitlement are redirected to Billing and must complete checkout. They can claim the one-time trial if their BillChaser account has no prior trial/paid history and their Dodo customer has not claimed a trial.
+- An account or payer that has already used the trial can subscribe again, but the selected recurring plan is charged at checkout with no second trial.
 
 ## 1. Apply the Supabase migration first
 
@@ -14,6 +16,8 @@ In Supabase Dashboard, open **SQL Editor** and run the complete migration:
 `supabase/migrations/20261211_dodo_trial_billing.sql`
 
 It adds trial claims, checkout attempts, webhook idempotency, Dodo subscription fields, a server-side entitlement function, and restrictive subscription-access policies for invoice/customer/reminder data.
+
+**Option C / no grandfathering:** applying this migration enforces paid/trial entitlement for all authenticated users. Existing users who do not already have a valid trial or paid subscription will be sent to Billing and their protected workspace data will remain inaccessible until they complete Dodo checkout. No existing user is automatically charged or enrolled. A prior trial/paid record makes that account ineligible for another free trial.
 
 The unique index on `billing_subscriptions(user_id)` assumes there is one subscription row per user. If the migration reports duplicate user rows, stop and inspect those rows before adding the unique index; do not delete records blindly.
 
