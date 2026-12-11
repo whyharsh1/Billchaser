@@ -27,6 +27,10 @@ create table if not exists public.billing_trial_claims (
   created_at timestamptz not null default now()
 );
 
+create unique index if not exists billing_trial_claims_dodo_customer_id_uidx
+  on public.billing_trial_claims (dodo_customer_id)
+  where dodo_customer_id is not null;
+
 create table if not exists public.billing_checkout_attempts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
