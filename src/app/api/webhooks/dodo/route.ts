@@ -239,10 +239,50 @@ export async function POST(request: Request) {
             trial_started_at: startedAt,
             trial_ends_at: trialEndsAt,
           });
-        if (claimInsertError && claimInsertError.code !== "23505") throw claimInsertError;
+
+        if (claimInsertError?.code === "23505") {
+          const { data: claimByUser, error: claimByUserError } = await supabaseAdmin
+            .from("billing_trial_claims")
+            .select("user_id, dodo_customer_id, dodo_subscription_id, trial_started_at, trial_ends_at")
+            .eq("user_id", userId)
+            .maybeSingle();
+          if (claimByUserError) throw claimByUserError;
+
+          const { data: claimByCustomer, error: claimByCustomerError } = data.customer?.customer_id
+            ? await supabaseAdmin
+                .from("billing_trial_claims")
+                .select("user_id, dodo_customer_id, dodo_subscription_id, trial_started_at, trial_ends_at")
+                .eq("dodo_customer_id", data.customer.customer_id)
+                .maybeSingle()
+            : { data: null, error: null };
+          if (claimByCustomerError) throw claimByCustomerError;
+
+          const winningClaim = claimByUser || claimByCustomer;
+          if (winningClaim && winningClaim.dodo_subscription_id !== subscriptionId) {
+            await dodo.subscriptions.update(subscriptionId, {
+              status: "cancelled",
+              cancel_reason: "cancelled_by_merchant",
+              cancellation_comment: "A Dodo customer can only use one BillChaser free trial.",
+            });
+            const { error: eventError } = await supabaseAdmin
+              .from("billing_webhook_events")
+              .insert({ event_id: webhookId, event_type: unwrapped.type });
+            if (eventError && eventError.code !== "23505") throw eventError;
+            return NextResponse.json({ received: true, duplicateTrialCancelled: true });
+          }
+
+          if (winningClaim) {
+            trialClaim = {
+              trial_started_at: winningClaim.trial_started_at,
+              trial_ends_at: winningClaim.trial_ends_at,
+            };
+          }
+        } else if (claimInsertError) {
+          throw claimInsertError;
+        }
       }
 
-      trialClaim = { trial_started_at: startedAt, trial_ends_at: trialEndsAt };
+      trialClaim = trialClaim || { trial_started_at: startedAt, trial_ends_at: trialEndsAt };
     } else if (existingClaim && existingClaim.dodo_subscription_id === subscriptionId) {
       trialClaim = {
         trial_started_at: existingClaim.trial_started_at,
