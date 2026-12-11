@@ -66,6 +66,28 @@ function isSubscriptionEvent(type: string) {
   ].includes(type);
 }
 
+async function markCheckoutAttemptFailed(
+  userId: string,
+  productId: string,
+  attemptId?: string
+) {
+  let query = supabaseAdmin
+    .from("billing_checkout_attempts")
+    .update({ status: "failed", updated_at: new Date().toISOString() });
+
+  if (attemptId) {
+    query = query.eq("id", attemptId);
+  } else {
+    query = query
+      .eq("user_id", userId)
+      .eq("product_id", productId)
+      .eq("status", "pending");
+  }
+
+  const { error } = await query;
+  if (error) throw error;
+}
+
 export async function POST(request: Request) {
   const webhookId = request.headers.get("webhook-id");
   const webhookSignature = request.headers.get("webhook-signature");
@@ -227,12 +249,24 @@ export async function POST(request: Request) {
       Date.parse(trialEndsAtCandidate) > Date.now();
 
     let trialClaim: { trial_started_at: string; trial_ends_at: string } | null = null;
-    const { data: existingClaim, error: claimReadError } = await supabaseAdmin
-      .from("billing_trial_claims")
-      .select("dodo_subscription_id, trial_started_at, trial_ends_at")
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (claimReadError) throw claimReadError;
+    const [
+      { data: claimByUser, error: claimByUserError },
+      { data: claimByEmail, error: claimByEmailError },
+    ] = await Promise.all([
+      supabaseAdmin
+        .from("billing_trial_claims")
+        .select("user_id, dodo_subscription_id, trial_started_at, trial_ends_at")
+        .eq("user_id", userId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("billing_trial_claims")
+        .select("user_id, dodo_subscription_id, trial_started_at, trial_ends_at")
+        .eq("customer_email", data.customer?.email || "")
+        .maybeSingle(),
+    ]);
+    if (claimByUserError) throw claimByUserError;
+    if (claimByEmailError) throw claimByEmailError;
+    const existingClaim = claimByUser || claimByEmail;
 
     if (isNewTrialActivation) {
       const alreadyUsedTrial =
@@ -252,6 +286,7 @@ export async function POST(request: Request) {
           console.error("Could not cancel a duplicate-trial subscription:", cancelError);
           throw cancelError;
         }
+        await markCheckoutAttemptFailed(userId, data.product_id, typeof metadataAttemptId === "string" ? metadataAttemptId : undefined);
         const { error: eventError } = await supabaseAdmin
           .from("billing_webhook_events")
           .insert({ event_id: webhookId, event_type: unwrapped.type });
@@ -273,6 +308,7 @@ export async function POST(request: Request) {
           .from("billing_trial_claims")
           .insert({
             user_id: userId,
+            customer_email: data.customer?.email || null,
             dodo_customer_id: data.customer?.customer_id || null,
             dodo_subscription_id: subscriptionId,
             plan_interval: planInterval,
@@ -297,13 +333,23 @@ export async function POST(request: Request) {
             : { data: null, error: null };
           if (claimByCustomerError) throw claimByCustomerError;
 
-          const winningClaim = claimByUser || claimByCustomer;
+          const { data: claimByEmail, error: claimByEmailError } = data.customer?.email
+            ? await supabaseAdmin
+                .from("billing_trial_claims")
+                .select("user_id, dodo_customer_id, dodo_subscription_id, trial_started_at, trial_ends_at")
+                .eq("customer_email", data.customer.email)
+                .maybeSingle()
+            : { data: null, error: null };
+          if (claimByEmailError) throw claimByEmailError;
+
+          const winningClaim = claimByUser || claimByCustomer || claimByEmail;
           if (winningClaim && winningClaim.dodo_subscription_id !== subscriptionId) {
             await dodo.subscriptions.update(subscriptionId, {
               status: "cancelled",
               cancel_reason: "cancelled_by_merchant",
               cancellation_comment: "A Dodo customer can only use one BillChaser free trial.",
             });
+            await markCheckoutAttemptFailed(userId, data.product_id, typeof metadataAttemptId === "string" ? metadataAttemptId : undefined);
             const { error: eventError } = await supabaseAdmin
               .from("billing_webhook_events")
               .insert({ event_id: webhookId, event_type: unwrapped.type });
