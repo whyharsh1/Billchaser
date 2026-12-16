@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";\nimport type { FormEvent } from "react";
 import { createClient } from "../lib/supabase";
 
 type Invoice = {
@@ -108,7 +108,7 @@ export default function Dashboard() {
   const paidTotal = totalsByCurrency(paid);
   const dueSoonTotal = totalsByCurrency(dueSoon);
 
-  function askLedger(event: React.FormEvent<HTMLFormElement>) {
+  function askLedger(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = query.trim().toLowerCase();
     if (!text) {
