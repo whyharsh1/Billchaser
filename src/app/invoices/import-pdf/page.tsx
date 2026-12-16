@@ -61,7 +61,7 @@ function extractDraft(text: string): InvoiceDraft {
 
   const emailInCustomerSection = customerSection.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0];
   const amountMatch =
-    /(?:amount\s+due|balance\s+due|total\s+due|grand\s+total|invoice\s+total|total\s+amount|total)\s*[:\-]?\s*(USD|EUR|GBP|INR|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])?\s*([\d,]+(?:\.\d{1,3})?)/i.exec(flattened);
+    /(?:^|\n)\s*(?:amount\s+due|balance\s+due|total\s+due|grand\s+total|invoice\s+total|total\s+amount|total)\s*[:\-]?\s*(USD|EUR|GBP|INR|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])?\s*([\d,]+(?:\.\d{1,3})?)/im.exec(flattened);
   const amount = amountMatch ? amountMatch[2].replace(/,/g, "") : "";
 
   const dueRaw = labelValue(flattened, "due\\s+date|payment\\s+due|pay\\s+by");
@@ -158,7 +158,7 @@ export default function ImportPdfInvoicePage() {
         const pageLines = [...rows.entries()]
           .sort((a, b) => b[0] - a[0])
           .map(([, row]) => row.sort((a, b) => a.x - b.x).map((item) => item.text).join(" "));
-        pages.push(pageLines.join("\\n"));
+        pages.push(pageLines.join("\n"));
       }
       const extractedText = pages.join("\n");
       if (extractedText.trim().length < 20) {
