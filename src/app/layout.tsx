@@ -8,9 +8,9 @@ const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "BillChaser | Invoice Tracking & Payment Reminders from $5/month",
+  title: "BillChaser | AI Accounts Receivable Assistant",
   description:
-    "Manage invoices, track overdue balances and schedule payment reminders with BillChaser. Plans start at $5 per month or $50 per year.",
+    "BillChaser helps businesses organise invoices, understand receivables and manage customer payment follow-ups in one workspace.",
   applicationName: "BillChaser",
   verification: {
     google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "BillChaser",
-    title: "BillChaser | Invoice Tracking & Payment Reminders",
+    title: "BillChaser | AI Accounts Receivable Assistant",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Choose $5/month or $50/year.",
+      "A clearer way to organise invoices, track overdue payments and manage accounts receivable.",
     images: [
       {
         url: "/billchaser-mascot.webp",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "BillChaser | Invoice Tracking & Payment Reminders",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Plans from $5/month.",
+      "Organise invoices, track overdue balances and manage customer collections with BillChaser.",
     images: ["/billchaser-mascot.webp"],
   },
   icons: {
@@ -50,7 +50,7 @@ const organizationStructuredData = {
   url: siteUrl,
   logo: `${siteUrl}/billchaser-mascot.webp`,
   description:
-    "BillChaser provides invoice tracking and payment reminder tools for businesses, with plans from $5 per month.",
+    "BillChaser helps businesses manage invoices, receivables and customer payment follow-ups.",
 };
 
 export default function RootLayout({
