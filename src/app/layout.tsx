@@ -31,9 +31,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "BillChaser | Invoice Tracking & Payment Reminders",
+    title: "BillChaser | AI Accounts Receivable Assistant",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Plans from $5/month.",
+      "Track receivables, understand customer replies and make smarter invoice follow-ups with BillChaser.",
     images: ["/billchaser-mascot.webp"],
   },
   icons: {
@@ -50,7 +50,7 @@ const organizationStructuredData = {
   url: siteUrl,
   logo: `${siteUrl}/billchaser-mascot.webp`,
   description:
-    "BillChaser provides invoice tracking and payment reminder tools for businesses, with plans from $5 per month.",
+    "BillChaser helps service businesses manage accounts receivable, customer conversations and smarter invoice follow-ups.",
 };
 
 export default function RootLayout({
