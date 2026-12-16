@@ -19,7 +19,7 @@ function Mark({ inverse = false }: { inverse?: boolean }) {
   );
 }
 
-function GrassField({ onPointer }: { onPointer: (value: number) => void }) {
+function GrassField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const targetTime = useRef(0.52);
@@ -312,7 +312,7 @@ function UseCaseCard({ title, description, type }: { title: string; description:
 }
 
 export default function MeadowLandingPage() {
-  const heroRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLSectionElement>(null);
   const [cookieVisible, setCookieVisible] = useState(false);
 
   useEffect(() => {
@@ -357,7 +357,7 @@ export default function MeadowLandingPage() {
           <span>BUILT FOR TEAMS THAT VALUE THEIR CLIENT RELATIONSHIPS</span>
           <div className="bc-logo-marquee"><div className="bc-logo-track">{["northstar","cloverly","orbitlane","formwise","goodkind","studiomint","northstar","cloverly","orbitlane","formwise","goodkind","studiomint"].map((name, index) => <strong key={name + index}><i>✳</i>{name}</strong>)}</div></div>
         </div>
-        <GrassField onPointer={(value) => { if (heroRef.current) heroRef.current.style.setProperty("--grass-x", `${value * 100}%`); }} />
+        <GrassField />
       </section>
 
       <section id="use-cases" className="bc-usecases">
