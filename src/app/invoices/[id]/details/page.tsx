@@ -238,10 +238,11 @@ function InvoiceDetailsContent() {
 
   const totalAmount = Number(invoice?.amount || 0);
 
-  const totalPaid = payments.reduce(
+  const paymentLedgerTotal = payments.reduce(
     (sum, payment) => sum + Number(payment.amount || 0),
     0
   );
+  const totalPaid = Math.max(paymentLedgerTotal, Number(invoice?.amount_paid || 0));
 
   const remaining = Math.max(0, totalAmount - totalPaid);
   const isPaid = totalAmount > 0 && remaining <= 0.000001;
