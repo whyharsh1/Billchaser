@@ -1,49 +1,35 @@
-# BillChaser billing setup (Dodo Payments)
+# BillChaser subscription billing and launch setup
 
-This branch implements a one-time 7-day free trial followed by recurring billing:
-- Monthly: USD $9 every month.\n- Annual: USD $89 every year.
-- Annual: USD $90 every year.
-- Trial: 7 days, once per BillChaser account, normalized payer email and Dodo customer.
-- A payment method is collected at hosted checkout. Dodo starts the first recurring charge at the end of the trial unless the customer cancels before then.
-- No grandfathering: existing and new accounts follow the same subscription policy.
-- Existing users without a current entitlement are redirected to Billing and must complete checkout. They can claim the one-time trial if their BillChaser account has no prior trial/paid history and their Dodo customer has not claimed a trial.
-- An account or payer that has already used the trial can subscribe again, but the selected recurring plan is charged at checkout with no second trial.
+## Subscription pricing
 
-## 1. Apply the Supabase migration as part of the rollout
+- 7-day free trial, once per BillChaser account/customer.
+- Monthly: USD $9, recurring every month.
+- Annual: USD $89, recurring every year.
+- Payment method is collected at hosted checkout. The first recurring charge is scheduled after the trial unless the customer cancels before it ends.
+- A customer who has already used the trial can subscribe immediately without another trial.
+- Existing subscribers are not silently charged or migrated to a new price. Existing Dodo subscriptions keep their provider price unless deliberately changed in Dodo.
 
-**Production-impact warning:** this is Option C / no grandfathering. As soon as the migration is applied to your live Supabase project, existing users without a valid trial or paid subscription will lose access to protected workspace data until they complete checkout. It does not charge anyone or create subscriptions automatically.
+## Dodo TEST products
 
-Prepare Dodo TEST products, webhook credentials, and the Cloudflare deployment before the production cutover. Prefer a separate Supabase staging project for the first full test. Do not run this migration in the live project until you are ready to enforce the policy for every user.
+In Dodo TEST mode, create two subscription products:
+1. USD $9, recurring every 1 month.
+2. USD $89, recurring every 1 year.
 
-In Supabase Dashboard, open **SQL Editor** and run the complete migration:
+Use subscription products, not one-time products. The checkout API applies the 7-day trial using `subscription_data.trial_period_days = 7`; do not add a second product-native trial. Require a payment method at checkout.
 
-`supabase/migrations/20261211_dodo_trial_billing.sql`
+Copy the TEST product IDs into:
+- `DODO_PRODUCT_ID_MONTHLY`
+- `DODO_PRODUCT_ID_ANNUAL`
 
-It adds trial claims, checkout attempts, webhook idempotency, Dodo subscription fields, a server-side entitlement function, and restrictive subscription-access policies for invoice/customer/reminder data.
+The code changes price labels and local metadata, but the actual Dodo product prices must also be changed/created in Dodo TEST mode. Create separate LIVE products only after tests and Dodo account verification are complete.
 
-**Option C / no grandfathering:** applying this migration enforces paid/trial entitlement for all authenticated users. Existing users who do not already have a valid trial or paid subscription will be sent to Billing and their protected workspace data will remain inaccessible until they complete Dodo checkout. No existing user is automatically charged or enrolled. A prior trial/paid record makes that account ineligible for another free trial.
+## Dodo webhook
 
-The unique index on `billing_subscriptions(user_id)` assumes there is one subscription row per user. If the migration reports duplicate user rows, stop and inspect those rows before adding the unique index; do not delete records blindly.
-
-## 2. Create recurring TEST products in Dodo
-
-In the Dodo Payments **Test Mode** dashboard, create two products:
-1. Monthly subscription product: USD $9, recurring every 1 month.
-2. Annual subscription product: USD $90, recurring every 1 year.
-
-Make each product a **Subscription** product, not a one-time product. Use a long subscription period / no near-term fixed end so the subscription continues renewing. Dodo's guidance recommends a long subscription period for ongoing SaaS plans.
-
-The checkout API applies the 7-day trial with `subscription_data.trial_period_days = 7`. Do not configure a separate paid trial fee. Make sure the product/business setting for a **card-optional $0 trial is OFF**: BillChaser requires a payment method so Dodo can automatically charge the chosen recurring price after the trial.
-
-Copy the two TEST product IDs. They are different from LIVE product IDs.
-
-## 3. Configure a TEST webhook in Dodo
-
-Create a TEST-mode webhook endpoint:
+Create a TEST webhook pointing to:
 
 `https://www.billchaser.net/api/webhooks/dodo`
 
-Subscribe to these events:
+Subscribe to:
 - `subscription.active`
 - `subscription.updated`
 - `subscription.renewed`
@@ -56,13 +42,23 @@ Subscribe to these events:
 - `subscription.expired`
 - `subscription.plan_changed`
 
-Copy the webhook signing secret. The application verifies Standard Webhooks signatures and ignores duplicate event IDs.
+Save its signing secret as `DODO_PAYMENTS_WEBHOOK_KEY`. The checkout return redirect is not proof of payment; BillChaser grants access from the verified Dodo webhook.
 
-Enable the Dodo Customer Portal and allow customers to manage/cancel subscriptions. BillChaser's Billing page creates a customer-portal session so a trial user can cancel before the first recurring charge.
+## Supabase rollout warning
 
-## 4. Configure local and Cloudflare environment variables
+The existing `20261211_dodo_trial_billing.sql` migration applies the selected no-grandfathering rule. It restricts workspace data access for accounts without a valid trial or paid subscription. It does not automatically charge existing customers. Test on a separate Supabase staging project and take a backup before running it in production.
 
-Add these variables to `.env.local`, `.dev.vars`, and `.env.cloudflare` (each file stays local and must never be committed):
+After the Dodo migration has been reviewed and safely applied in staging, apply:
+
+`supabase/migrations/20261216_pdf_and_payment_integrations.sql`
+
+This second migration creates the private PDF bucket, invoice PDF metadata fields, payment provider integration records and idempotent payment reconciliation function. It depends on the entitlement function from the Dodo migration.
+
+Do not apply either migration to production until you have reviewed the SQL and tested the no-grandfathering impact.
+
+## Required server environment variables
+
+Keep secrets out of source control and never paste them into chat or screenshots.
 
 ```dotenv
 DODO_PAYMENTS_API_KEY=YOUR_DODO_TEST_API_KEY
@@ -70,43 +66,35 @@ DODO_PAYMENTS_ENVIRONMENT=test_mode
 DODO_PAYMENTS_WEBHOOK_KEY=YOUR_DODO_TEST_WEBHOOK_SECRET
 DODO_PRODUCT_ID_MONTHLY=YOUR_DODO_TEST_MONTHLY_SUBSCRIPTION_PRODUCT_ID
 DODO_PRODUCT_ID_ANNUAL=YOUR_DODO_TEST_ANNUAL_SUBSCRIPTION_PRODUCT_ID
+PAYMENT_WEBHOOK_ENCRYPTION_KEY=BASE64_ENCODED_32_BYTE_SECRET
 NEXT_PUBLIC_APP_URL=https://www.billchaser.net
 ```
 
-Do not paste secret values into GitHub, chat, screenshots, or source files. The repository's `.gitignore` excludes `.env*` files except `.env.example`.
-
-## 5. Test before enabling LIVE mode
-
-Test in Dodo TEST mode only:
-1. A new test account chooses monthly or annual, completes hosted checkout with a Dodo test payment method, and receives a `subscription.active` webhook.
-2. Billing shows `trialing` and an accurate trial end date; dashboard/invoices become accessible.
-3. The same account cannot claim another 7-day trial.
-4. Customer Portal opens and trial cancellation works; protected app data stops being available after the entitlement end.
-5. A trial that reaches renewal becomes `active` only after the `subscription.renewed` webhook is received.
-6. A previously trialed account can subscribe again, but gets no second trial.
-
-Do not test with a real card while the environment is set to LIVE. Do not switch `DODO_PAYMENTS_ENVIRONMENT` to `live_mode` until test webhooks, trial cancellation, recurring renewal, and customer portal actions have all been verified.
-
-## 6. Deploy the test configuration to Cloudflare
-
-After updating the local files and applying the Supabase migration:
+Generate a 32-byte encryption key in PowerShell using Node:
 
 ```powershell
-git pull --ff-only
-npm.cmd run preview
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Test the billing flow locally with the Dodo TEST credentials. Then publish the same TEST configuration to Cloudflare:
+Use the same value wherever the same deployed environment must decrypt its stored provider secrets. Do not rotate it without a plan to re-encrypt stored webhook secrets. Keep TEST and LIVE credentials separate.
+
+## Local dependency setup
+
+After checking out this branch, run:
 
 ```powershell
-npm.cmd run deploy -- --secrets-file .env.cloudflare
+npm.cmd install
+npm.cmd run build
 ```
 
-For the eventual LIVE cutover, use LIVE API key, LIVE product IDs, and LIVE webhook signing secret in `.env.cloudflare`, set `DODO_PAYMENTS_ENVIRONMENT=live_mode`, and deploy. Keep TEST and LIVE credentials/products/webhook secrets separate.
+This refreshes `package-lock.json` for the PDF.js dependency and copies the PDF.js worker into `public` through the postinstall script. Do not use `npm ci` before the lockfile has been updated.
 
-## Implementation notes
+## Before production
 
-- The checkout return URL is informational only. Access is granted by a verified Dodo subscription webhook, not by a browser redirect.
-- The one-time trial claim is recorded server-side in `billing_trial_claims`, keyed to the BillChaser user, normalized payer email and Dodo customer ID.
-- Server-side subscription checks and restrictive Supabase RLS policies enforce trial/paid access.
-- Manual and scheduled reminder emails are skipped for accounts without current entitlement.
+- Confirm Dodo TEST checkout, trial, renewal, cancellation and portal flows.
+- Confirm TEST product prices and recurring intervals in Dodo.
+- Confirm the two migrations on staging with existing and new test accounts.
+- Confirm Resend has a verified sending domain and the production sender is not `onboarding@resend.dev`.
+- Configure and test the scheduled reminder trigger.
+- Run the full application build and payment webhook test suite.
+- Create LIVE Dodo products and webhook only after Dodo has approved the account for live processing.
