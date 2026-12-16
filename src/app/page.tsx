@@ -1,51 +1,240 @@
-
 "use client";
-
 
 import BrandMark from "./components/BrandMark";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import ReachCounter from "./components/ReachCounter";
-import ProductVisuals from "./components/ProductVisuals";
+import { useEffect, useMemo, useState } from "react";
 
-const invoices = [
-  { id: "INV-1042", client: "Acme Corp", email: "billing@acme.com", amount: "$4,250.00", due: "Nov 15, 2026", status: "Overdue", initials: "MP", assigned: "Maya Patel" },
-  { id: "INV-1043", client: "Bright Media", email: "finance@bright.com", amount: "$2,800.00", due: "Nov 28, 2026", status: "Follow-up", initials: "SC", assigned: "Sam Carter" },
-  { id: "INV-1044", client: "Nova Consulting", email: "accounts@nova.com", amount: "$1,250.00", due: "Nov 10, 2026", status: "Paid", initials: "LF", assigned: "Leo Fischer" },
-  { id: "INV-1045", client: "Pioneer Labs", email: "hello@pioneer.com", amount: "$5,600.00", due: "Dec 02, 2026", status: "Scheduled", initials: "AS", assigned: "Ana Souza" },
-  { id: "INV-1046", client: "Vertex Solutions", email: "accounts@vertex.com", amount: "$3,900.00", due: "Dec 05, 2026", status: "Follow-up", initials: "KM", assigned: "Kenji Mori" },
+const sampleInvoices = [
+  { id: "INV-2048", client: "ABC Technologies", amount: "$2,400", due: "9 days overdue", status: "Needs follow-up", tone: "rose", initials: "AT" },
+  { id: "INV-2051", client: "Bright Media", amount: "$1,800", due: "Promise: Friday", status: "Promise to pay", tone: "amber", initials: "BM" },
+  { id: "INV-2056", client: "Nova Digital", amount: "$950", due: "Due tomorrow", status: "Scheduled", tone: "blue", initials: "ND" },
 ];
 
-const navigation = [
-  ["⌂", "Home"],
-  ["▤", "Invoices"],
-  ["♧", "Clients"],
-  ["✉", "Reminders"],
-  ["◷", "Schedules"],
-  ["▥", "Reports"],
-  ["◉", "Activity"],
-  ["✓", "Setup guide"],
+const useCases = [
+  {
+    number: "01",
+    eyebrow: "INVOICE CAPTURE",
+    title: "From sent invoice to tracked receivable.",
+    description: "Forward an invoice, upload a PDF or import your records. BillChaser extracts the details and prepares the next step.",
+    kind: "capture",
+  },
+  {
+    number: "02",
+    eyebrow: "INTELLIGENT COLLECTIONS",
+    title: "Every follow-up knows the context.",
+    description: "Understand the customer's history, adapt the tone and pause reminders when a real conversation starts.",
+    kind: "collections",
+  },
+  {
+    number: "03",
+    eyebrow: "PAYMENT INTELLIGENCE",
+    title: "See when your money is really likely to arrive.",
+    description: "Track payment behaviour, record promises and build a more realistic view of expected cash collections.",
+    kind: "forecast",
+  },
 ];
 
-function Brand({ large = false }: { large?: boolean }) {
+function Brand({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-3">
-      <BrandMark size={large ? "md" : "sm"} />
-      <span className={`font-bold tracking-tight text-white ${large ? "text-2xl" : "text-lg"}`}>
-        BillChaser<span className="text-violet-400">.</span>
+    <Link href="/" className="inline-flex items-center gap-2.5" aria-label="BillChaser home">
+      <span className="bc-brand-mark"><BrandMark size="sm" /></span>
+      <span className={`text-[21px] font-semibold tracking-[-0.045em] ${dark ? "text-[#0b0b0f]" : "text-white"}`}>
+        BillChaser<span className={dark ? "text-[#1b48e8]" : "text-[#c7d3ff]"}>.</span>
       </span>
     </Link>
   );
 }
 
+function GrassHills({ shift }: { shift: number }) {
+  return (
+    <svg
+      className="bc-grass-art"
+      viewBox="0 0 1440 360"
+      preserveAspectRatio="xMidYMax slice"
+      role="img"
+      aria-label="Illustrated rolling green hills with small pink flowers"
+      style={{ transform: `translate3d(${shift}px, 0, 0)` }}
+    >
+      <defs>
+        <linearGradient id="bc-hill-a" x1="0" y1="0" x2="0.15" y2="1">
+          <stop offset="0" stopColor="#a6d968" />
+          <stop offset="1" stopColor="#4e9a43" />
+        </linearGradient>
+        <linearGradient id="bc-hill-b" x1="0" y1="0" x2="0.1" y2="1">
+          <stop offset="0" stopColor="#83c95a" />
+          <stop offset="1" stopColor="#286f42" />
+        </linearGradient>
+        <linearGradient id="bc-hill-c" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#b6e676" />
+          <stop offset="1" stopColor="#397b3e" />
+        </linearGradient>
+      </defs>
+      <path d="M0 151 C165 65 270 88 408 152 C570 227 690 73 833 91 C1010 113 1112 225 1260 168 C1338 137 1398 119 1440 126 L1440 360 L0 360Z" fill="url(#bc-hill-a)" />
+      <path d="M0 215 C140 176 255 190 370 221 C526 263 671 153 812 184 C971 217 1056 286 1210 231 C1316 193 1387 190 1440 206 L1440 360 L0 360Z" fill="url(#bc-hill-b)" />
+      <path d="M0 275 C155 232 271 251 399 274 C586 309 690 239 833 248 C1014 260 1103 328 1260 282 C1332 261 1390 260 1440 272 L1440 360 L0 360Z" fill="url(#bc-hill-c)" />
+      {Array.from({ length: 32 }, (_, i) => {
+        const x = (i * 137 + 36) % 1440;
+        const y = 105 + ((i * 47) % 150);
+        const size = 2.5 + (i % 4);
+        return (
+          <g key={i} className="bc-flower">
+            <path d={`M${x} ${y + 25} q ${(i % 2 ? 1 : -1) * 5} -15 0 -29`} stroke="#c2e883" strokeWidth="2" fill="none" />
+            <circle cx={x} cy={y} r={size} fill="#ffd5e4" />
+            <circle cx={x - size * 1.2} cy={y + 2} r={size * .72} fill="#f6a8cb" />
+            <circle cx={x + size * 1.2} cy={y + 2} r={size * .72} fill="#f6a8cb" />
+            <circle cx={x} cy={y} r={size * .45} fill="#ffe9a6" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function DashboardPreview() {
+  return (
+    <div className="bc-dashboard">
+      <aside className="bc-dashboard-sidebar">
+        <div className="mb-8 flex items-center gap-2">
+          <span className="bc-sidebar-logo"><BrandMark size="sm" /></span>
+          <span className="text-[15px] font-semibold tracking-tight text-[#101322]">BillChaser</span>
+        </div>
+        <div className="bc-search"><span>⌕</span> Search anything… <kbd>⌘ K</kbd></div>
+        <p className="bc-side-label">WORKSPACE</p>
+        {[
+          ["◫", "Overview", true],
+          ["▤", "Invoices", false],
+          ["◎", "Customers", false],
+          ["↗", "Collections", false],
+          ["✧", "Ask Your Ledger", false],
+          ["⌁", "Forecast", false],
+        ].map(([icon, label, active]) => (
+          <div key={String(label)} className={`bc-side-link ${active ? "is-active" : ""}`}>
+            <span>{icon}</span>{label}
+          </div>
+        ))}
+        <div className="mt-auto rounded-xl bg-[#f0f3ff] p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#6b78a7]">AI assistant</p>
+          <p className="mt-1 text-xs font-semibold text-[#18265d]">Your collections are on track.</p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#d9e0ff]"><div className="h-full w-[72%] rounded-full bg-[#5272ed]" /></div>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <div className="bc-dashboard-top">
+          <div className="text-[11px] text-[#858a9b]">Workspace <span className="px-2">/</span><strong className="font-semibold text-[#282d3c]">Overview</strong></div>
+          <div className="flex items-center gap-2">
+            <span className="bc-top-pill">✧ AI insights</span>
+            <span className="bc-avatar">HC</span>
+          </div>
+        </div>
+        <div className="p-5 sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[.16em] text-[#8990a2]">Tuesday, December 16</p>
+              <h3 className="mt-1 text-[25px] font-semibold tracking-[-.045em] text-[#171c2c]">Good morning, Alex.</h3>
+              <p className="mt-1 text-xs text-[#858b9b]">Here is what needs your attention today.</p>
+            </div>
+            <span className="rounded-full border border-[#e7eaf2] bg-white px-3 py-2 text-[10px] font-medium text-[#636b7e]">Last updated just now ↻</span>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
+            {[
+              ["Outstanding", "$48,250", "+8.4%", "neutral"],
+              ["Overdue", "$12,800", "6 invoices", "rose"],
+              ["Collected", "$32,600", "This month", "green"],
+              ["Expected · 7 days", "$8,450", "Based on history", "blue"],
+            ].map(([label, value, note, tone]) => (
+              <div key={label} className="bc-metric">
+                <p className="text-[10px] text-[#8990a0]">{label}</p>
+                <p className={`mt-2 text-[21px] font-semibold tracking-[-.045em] ${tone === "rose" ? "text-[#d45a62]" : tone === "green" ? "text-[#26835a]" : tone === "blue" ? "text-[#4265cf]" : "text-[#181d2b]"}`}>{value}</p>
+                <p className="mt-1 text-[9px] text-[#9a9faf]">{note}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_.9fr]">
+            <div className="bc-table-card">
+              <div className="flex items-center justify-between border-b border-[#edf0f5] px-4 py-3">
+                <div><p className="text-xs font-semibold text-[#23283a]">Collection priorities</p><p className="mt-0.5 text-[9px] text-[#9197a6]">Recommended next actions</p></div>
+                <span className="rounded-full bg-[#fff4e9] px-2.5 py-1 text-[9px] font-semibold text-[#b36d2c]">3 to review</span>
+              </div>
+              <div className="divide-y divide-[#eff1f5]">
+                {sampleInvoices.map((invoice) => (
+                  <div key={invoice.id} className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="bc-initials">{invoice.initials}</span>
+                      <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-[#303548]">{invoice.client}</p><p className="mt-0.5 text-[9px] text-[#9298a7]">{invoice.id} · {invoice.due}</p></div>
+                    </div>
+                    <div className="text-right"><p className="text-[10px] font-semibold text-[#282e40]">{invoice.amount}</p><span className={`bc-status tone-${invoice.tone}`}>{invoice.status}</span></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bc-insight-card">
+              <div className="flex items-center gap-2"><span className="bc-sparkle">✧</span><p className="text-[11px] font-semibold text-[#20294c]">Your AI collection brief</p></div>
+              <p className="mt-3 text-[17px] font-semibold leading-[1.25] tracking-[-.035em] text-[#1d2850]">A good day to follow up on $4,200.</p>
+              <p className="mt-2 text-[10px] leading-5 text-[#647094]">Two invoices are overdue and one customer has not confirmed their payment date.</p>
+              <div className="mt-4 rounded-lg border border-[#dce4ff] bg-white/70 p-3">
+                <p className="text-[9px] font-semibold uppercase tracking-[.12em] text-[#7887ba]">Suggested next step</p>
+                <p className="mt-1 text-[10px] font-medium text-[#293864]">Review the draft for ABC Technologies.</p>
+              </div>
+              <span className="mt-4 inline-flex text-[10px] font-semibold text-[#3e5ec4]">Open collections inbox →</span>
+            </div>
+          </div>
+          <p className="mt-4 text-center text-[9px] text-[#a4a9b5]">Illustrative product preview · Sample figures, not live account data</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UseCaseScene({ kind }: { kind: string }) {
+  if (kind === "capture") {
+    return (
+      <div className="bc-scene bc-scene-capture">
+        <div className="bc-file-card"><span className="bc-file-icon">PDF</span><div><b>Invoice_2048.pdf</b><small>Forwarded from Gmail</small></div><span className="bc-check">✓</span></div>
+        <div className="bc-scan-line" />
+        <div className="bc-extract-card"><span className="bc-extract-kicker">AI EXTRACTED</span><div className="bc-extract-grid"><span>Customer</span><b>ABC Technologies</b><span>Amount</span><b>$2,400.00</b><span>Due date</span><b>Dec 7, 2026</b></div></div>
+      </div>
+    );
+  }
+  if (kind === "collections") {
+    return (
+      <div className="bc-scene bc-scene-collections">
+        <div className="bc-flow-step"><span className="bc-flow-dot dot-purple">✧</span><div><b>Read customer reply</b><small>"We'll pay this Friday."</small></div></div>
+        <div className="bc-flow-connector" />
+        <div className="bc-flow-step"><span className="bc-flow-dot dot-orange">Ⅱ</span><div><b>Pause invoice reminders</b><small>Promise to pay · Follow-up Friday</small></div><span className="bc-mini-tag">Paused</span></div>
+        <div className="bc-flow-connector" />
+        <div className="bc-flow-step"><span className="bc-flow-dot dot-green">✓</span><div><b>Draft a thoughtful reply</b><small>Ready for your approval</small></div></div>
+      </div>
+    );
+  }
+  return (
+    <div className="bc-scene bc-scene-forecast">
+      <div className="flex items-center justify-between"><div><small>EXPECTED COLLECTIONS</small><strong>$18,420</strong></div><span className="bc-forecast-badge">Next 30 days</span></div>
+      <svg viewBox="0 0 440 150" preserveAspectRatio="none" aria-label="Illustrative expected collections trend">
+        <defs><linearGradient id="bc-forecast-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fdcba" stopOpacity=".32"/><stop offset="1" stopColor="#9fdcba" stopOpacity="0"/></linearGradient></defs>
+        <path d="M0 123 C46 115 56 89 100 97 S155 113 190 72 S255 80 290 50 S350 67 440 15 L440 150 L0 150Z" fill="url(#bc-forecast-fill)"/>
+        <path d="M0 123 C46 115 56 89 100 97 S155 113 190 72 S255 80 290 50 S350 67 440 15" fill="none" stroke="#a7e8c5" strokeWidth="3" strokeLinecap="round"/>
+        <circle cx="290" cy="50" r="6" fill="#fff5d3" stroke="#fff" strokeWidth="3"/>
+        <path d="M290 58 V150" stroke="#d4e8ff" strokeDasharray="4 6" opacity=".55"/>
+      </svg>
+      <div className="bc-forecast-days"><span>Dec 16</span><span>Dec 23</span><span>Dec 30</span><span>Jan 6</span></div>
+    </div>
+  );
+}
+
 export default function Home() {
-  const [activeTab, setActiveTab] = useState("All invoices");
   const [cookieVisible, setCookieVisible] = useState(true);
+  const [grassShift, setGrassShift] = useState(0);
+  const [activePrompt, setActivePrompt] = useState("Who owes me money over 15 days?");
 
   useEffect(() => {
-    const savedChoice = window.localStorage.getItem("billchaser_cookie_choice");
-    if (savedChoice) setCookieVisible(false);
+    if (window.localStorage.getItem("billchaser_cookie_choice")) setCookieVisible(false);
   }, []);
+
+  const prompts = useMemo(() => [
+    "Who owes me money over 15 days?",
+    "Which clients consistently pay late?",
+    "Draft a gentle nudge for Bright Media.",
+  ], []);
 
   function chooseCookiePreference(choice: "accepted" | "essential") {
     window.localStorage.setItem("billchaser_cookie_choice", choice);
@@ -59,443 +248,145 @@ export default function Home() {
     setCookieVisible(true);
   }
 
-  const tabs = ["All invoices", "Overdue", "Scheduled"];
-
-  const visibleInvoices = invoices.filter((invoice) => {
-    if (activeTab === "Overdue") return invoice.status === "Overdue";
-    if (activeTab === "Scheduled") return invoice.status === "Scheduled";
-    return true;
-  });
-
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0b061b] text-white">
-
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-[#100827]">
-
-        {/* DEEP PURPLE BACKGROUND */}
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_5%,#351078_0%,#1c0b4d_42%,#100827_100%)]" />
-          <div className="absolute -left-40 top-20 h-[500px] w-[650px] rounded-full bg-[#5221a5]/30 blur-[150px]" />
-          <div className="absolute -right-40 top-0 h-[550px] w-[600px] rounded-full bg-[#5422a4]/25 blur-[150px]" />
-        </div>
-
-        {/* NAVIGATION */}
-        <header className="relative z-30 border-b border-white/10">
-          <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-5 lg:px-12">
-            <Brand large />
-
-            <nav className="hidden items-center gap-10 text-sm font-medium text-white/75 md:flex">
-              <a href="#product" className="transition hover:text-white">Product</a>
-              <a href="#how-it-works" className="transition hover:text-white">How it works</a>
-              <a href="#pricing" className="transition hover:text-white">Pricing</a>
-              <a href="#about" className="transition hover:text-white">About</a>
-            </nav>
-
-            <div className="flex items-center gap-3">
-              <div className="hidden lg:block"><ReachCounter /></div>
-              <Link href="/login" className="rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10">
-                Log in
-              </Link>
-              <Link href="/pricing" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#180c35] shadow-lg transition hover:bg-violet-100">
-                View plans <span className="ml-1">→</span>
-              </Link>
-            </div>
+    <main className="min-h-screen overflow-hidden bg-white text-[#0b0b0f]">
+      <section
+        className="bc-hero relative isolate overflow-hidden"
+        onPointerMove={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          setGrassShift(Math.max(-14, Math.min(14, ((event.clientX - rect.left) / rect.width - .5) * 28)));
+        }}
+      >
+        <div className="bc-hero-glow" />
+        <header className="bc-nav relative z-30 mx-auto flex max-w-[1500px] items-center justify-between px-5 sm:px-8">
+          <Brand />
+          <nav className="hidden items-center gap-8 text-[11px] font-medium uppercase tracking-[.1em] text-white/75 lg:flex">
+            <a href="#product" className="transition hover:text-white">Product</a>
+            <a href="#use-cases" className="transition hover:text-white">Use cases</a>
+            <a href="#solutions" className="transition hover:text-white">Solutions</a>
+            <a href="#pricing" className="transition hover:text-white">Pricing</a>
+            <a href="#resources" className="transition hover:text-white">Resources</a>
+          </nav>
+          <div className="flex items-center gap-2.5">
+            <Link href="/login" className="bc-nav-login">Login</Link>
+            <Link href="/signup" className="bc-nav-cta">Get started <span>↗</span></Link>
           </div>
         </header>
 
+        <div className="bc-hero-copy relative z-10 mx-auto max-w-5xl px-5 text-center">
+          <div className="bc-hero-badge"><span>✧</span> AI-POWERED ACCOUNTS RECEIVABLE</div>
+          <h1 className="bc-display mt-7 text-[clamp(3.5rem,6.3vw,6.4rem)] leading-[.96] text-white">
+            Get paid faster.<br/><em>Without chasing</em> every invoice.
+          </h1>
+          <p className="mx-auto mt-6 max-w-[660px] text-[15px] leading-7 text-white/85 sm:text-[17px]">
+            BillChaser tracks every receivable, understands customer replies and prepares smarter follow-ups — so you can focus on running your business.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/signup" className="bc-hero-primary">Start your 7-day free trial <span>↗</span></Link>
+            <a href="#product" className="bc-hero-secondary"><span>▷</span> Explore the product</a>
+          </div>
+          <p className="mt-5 text-[11px] text-white/70">No WhatsApp chasing · Human approval for AI-suggested messages · Global-ready</p>
+        </div>
 
-        {/* HERO CONTENT */}
-        <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-6 pb-28 pt-24 md:grid-cols-[1.2fr_0.8fr] lg:px-12 lg:pb-36 lg:pt-28">
+        <div id="product" className="bc-dashboard-stage relative z-10 mx-auto max-w-[1180px] px-4 sm:px-7">
+          <div className="bc-dashboard-float"><DashboardPreview /></div>
+        </div>
+        <div className="bc-grass-wrap" aria-hidden="true"><GrassHills shift={grassShift}/></div>
+        <div className="bc-trust-row relative z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-12 gap-y-3 px-5 text-white/90">
+          <span>Built for service businesses</span><b>Northstar</b><b>orbitly</b><b>Clovr</b><b>Brightlane</b><b>Forma</b>
+        </div>
+      </section>
 
+      <section id="use-cases" className="bc-section mx-auto max-w-[1440px] px-5 sm:px-9 lg:px-[4.5rem]">
+        <div className="bc-section-tag"><span>✧</span> USE CASES</div>
+        <div className="mt-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <h2 className="bc-display max-w-[680px] text-[clamp(3rem,5.2vw,5.5rem)] leading-[.96]">One intelligent flow.<br/>Every receivable in view.</h2>
+          <p className="max-w-[420px] pb-2 text-[15px] leading-7 text-[#6b6d78]">From invoice capture to payment confirmation, BillChaser brings the entire collection journey into one clear workspace.</p>
+        </div>
+        <div className="mt-12 grid gap-5 lg:grid-cols-[.88fr_1.12fr]">
+          {useCases.slice(0, 2).map((item) => (
+            <article key={item.number} className="bc-use-card group">
+              <div className="bc-card-decoration" />
+              <div className="bc-card-scene"><UseCaseScene kind={item.kind}/></div>
+              <div className="bc-card-copy"><p>{item.number} / {item.eyebrow}</p><h3>{item.title}</h3><span>{item.description}</span></div>
+            </article>
+          ))}
+        </div>
+        <div className="mt-5">
+          {useCases.slice(2).map((item) => (
+            <article key={item.number} className="bc-use-card bc-use-card-wide group">
+              <div className="bc-card-decoration" />
+              <div className="bc-card-copy"><p>{item.number} / {item.eyebrow}</p><h3>{item.title}</h3><span>{item.description}</span></div>
+              <div className="bc-card-scene"><UseCaseScene kind={item.kind}/></div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="solutions" className="bc-ledger-section px-5 py-20 sm:px-9">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[.9fr_1.1fr]">
           <div>
-            <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-xs font-medium text-violet-100 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_12px_#c4b5fd]" />
-              Intelligent invoice follow-ups
-            </div>
-
-            <h1 className="max-w-[850px] text-5xl font-semibold leading-[1.04] tracking-[-0.06em] sm:text-6xl lg:text-[76px]">
-              The operating layer for invoice follow-ups and payment tracking.
-            </h1>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/pricing" className="rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#180c35] shadow-xl transition hover:-translate-y-0.5 hover:bg-violet-100">
-                See pricing <span className="ml-2">→</span>
-              </Link>
-              <a href="#how-it-works" className="rounded-lg border border-white/20 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-white/15">
-                How it works
-              </a>
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-xs text-violet-100/75">
-              <span>✓ Easy invoice tracking</span>
-              <span>✓ Automated reminders</span>
-              <span>✓ Global businesses</span>
-              <span>✓ 7-day free trial</span>
-              <span>✓ Plans from $5/month</span>
+            <div className="bc-section-tag bc-section-tag-dark"><span>✧</span> ASK YOUR LEDGER</div>
+            <h2 className="bc-display mt-7 text-[clamp(3.2rem,5vw,5.3rem)] leading-[.96] text-white">Your receivables,<br/><em>in plain English.</em></h2>
+            <p className="mt-6 max-w-lg text-[15px] leading-7 text-white/65">Ask a question. Get a clear answer from your invoice records, payment history and collection activity. Review the suggested next step before anything is sent.</p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <span className="bc-ledger-feature">Customer-aware drafts</span><span className="bc-ledger-feature">Collection priorities</span><span className="bc-ledger-feature">Payment history</span>
             </div>
           </div>
-
-          <div className="max-w-xl md:justify-self-end md:pl-8">
-            <p className="text-base leading-7 text-violet-100/85 sm:text-lg">
-              Send timely payment reminders, track overdue invoices, and follow up with clients automatically without manual spreadsheets.
-            </p>
-
-            <div className="mt-9 h-px w-full bg-white/15" />
-
-            <div className="mt-6 grid grid-cols-2 gap-8">
-              <div>
-                <p className="text-3xl font-semibold tracking-tight">01</p>
-                <p className="mt-2 text-sm text-violet-100/65">Create invoices</p>
-              </div>
-              <div>
-                <p className="text-3xl font-semibold tracking-tight">02</p>
-                <p className="mt-2 text-sm text-violet-100/65">Automate follow-ups</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* DASHBOARD PREVIEW AND SURROUNDING GLOW */}
-        <div id="product" className="relative z-10 isolate mx-auto -mt-4 max-w-[1450px] px-4 pb-16 sm:px-8 lg:-mt-4 lg:px-12">
-
-          {/* LARGE LAVENDER-WHITE GLOW ABOVE DASHBOARD */}
-          <div className="pointer-events-none absolute -left-[180px] -right-[180px] -top-[260px] z-0 h-[650px] rounded-[50%] bg-[radial-gradient(ellipse_at_50%_50%,rgba(245,230,255,0.95)_0%,rgba(216,180,254,0.72)_25%,rgba(168,85,247,0.38)_48%,transparent_73%)] blur-[100px]" />
-
-          {/* LEFT SIDE GLOW */}
-          <div className="pointer-events-none absolute -left-[220px] top-[-100px] z-0 h-[650px] w-[500px] rounded-full bg-[#b66cff]/45 blur-[145px]" />
-
-          {/* RIGHT SIDE GLOW */}
-          <div className="pointer-events-none absolute -right-[220px] top-[-100px] z-0 h-[650px] w-[500px] rounded-full bg-[#b66cff]/45 blur-[145px]" />
-
-          {/* LOWER PURPLE LIGHT */}
-          <div className="pointer-events-none absolute bottom-[-180px] left-1/2 z-0 h-[450px] w-[1000px] -translate-x-1/2 rounded-full bg-[#9333ea]/35 blur-[150px]" />
-
-          {/* DASHBOARD CARD */}
-          <div className="relative z-10 overflow-hidden rounded-2xl border border-violet-200/20 bg-[#0d0b18] shadow-[0_0_100px_rgba(196,160,255,0.22)]">
-
-            <div className="flex min-h-[560px]">
-
-              {/* SIDEBAR */}
-              <aside className="hidden w-[230px] shrink-0 border-r border-white/[0.08] bg-[#11101d] p-5 md:block">
-                <div className="border-b border-white/[0.08] pb-7">
-                  <Brand />
-                </div>
-
-                <p className="mb-3 mt-8 px-3 text-[10px] font-bold tracking-[0.18em] text-white/35">MENU</p>
-
-                <div className="space-y-1">
-                  {navigation.map(([icon, label]) => (
-                    <div
-                      key={label}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${
-                        label === "Clients"
-                          ? "bg-violet-500/20 font-semibold text-violet-200"
-                          : "text-white/55"
-                      }`}
-                    >
-                      <span className="w-5 text-center text-base">{icon}</span>
-                      {label}
-                    </div>
-                  ))}
-                </div>
-
-                <p className="mb-3 mt-10 px-3 text-[10px] font-bold tracking-[0.18em] text-white/35">OTHER</p>
-                <div className="space-y-1 text-sm text-white/55">
-                  <div className="rounded-lg px-3 py-3">?　Help</div>
-                  <div className="rounded-lg px-3 py-3">⚙　Settings</div>
-                </div>
-              </aside>
-
-              {/* DASHBOARD MAIN AREA */}
-              <div className="min-w-0 flex-1">
-
-                {/* TOP BAR */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-7">
-                  <div className="flex items-center gap-2 text-sm">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/20 text-xs font-bold text-violet-200">A</span>
-                    <span className="text-white/50">Acme Finance</span>
-                    <span className="text-white/25">›</span>
-                    <span className="font-medium">Invoices</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <button className="hidden rounded-lg border border-white/10 px-3 py-2 text-xs text-white/70 sm:block">
-                      ⇄ Connect accounting
-                    </button>
-                    <Link href="/invoices/new" className="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-violet-950/40 transition hover:bg-violet-500">
-                      + New invoice
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="p-5 sm:p-7">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs text-white/40">Workspace / Invoices</p>
-                      <h2 className="mt-2 text-2xl font-semibold tracking-tight">Your invoices</h2>
-                    </div>
-                    <span className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/55">
-                      November 2026⌄
-                    </span>
-                  </div>
-
-                  {/* METRIC CARDS */}
-                  <div className="mt-7 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                    {[
-                      ["Total invoiced", "$12,480", "↗ 12.5%", "text-white"],
-                      ["Collected", "$8,320", "↗ 8.2%", "text-emerald-300"],
-                      ["Outstanding", "$3,890", "Needs follow-up", "text-violet-300"],
-                      ["Overdue", "$1,270", "3 invoices", "text-rose-300"],
-                    ].map(([label, amount, note, color]) => (
-                      <div key={label} className="rounded-xl border border-white/[0.09] bg-[#191725] p-4">
-                        <p className="text-xs text-white/45">{label}</p>
-                        <p className={`mt-3 text-xl font-semibold ${color}`}>{amount}</p>
-                        <p className="mt-2 text-[11px] text-white/35">{note}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* INVOICE TABLE */}
-                  <div className="mt-8 overflow-hidden rounded-xl border border-white/[0.09]">
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] p-4">
-                      <div className="flex flex-wrap gap-2">
-                        {tabs.map((tab) => (
-                          <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
-                              activeTab === tab
-                                ? "bg-violet-500/20 text-violet-200"
-                                : "text-white/45 hover:bg-white/5 hover:text-white"
-                            }`}
-                          >
-                            {tab}
-                          </button>
-                        ))}
-                      </div>
-                      <span className="text-xs text-white/35">{visibleInvoices.length} invoices</span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] p-4">
-                      <div className="min-w-[180px] flex-1 rounded-lg border border-white/10 bg-[#111018] px-3 py-2.5 text-xs text-white/35">
-                        ⌕　Search by client, invoice ID...
-                      </div>
-                      <button className="rounded-lg border border-white/10 px-3 py-2.5 text-xs text-white/65">☷ Filter</button>
-                      <button className="rounded-lg border border-white/10 px-3 py-2.5 text-xs text-white/65">↕ Sort</button>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[760px] text-left text-xs">
-                        <thead className="bg-white/[0.025] text-white/40">
-                          <tr>
-                            {["Invoice", "Client", "Amount", "Due date", "Status", "Assigned to"].map((heading) => (
-                              <th key={heading} className="px-4 py-4 font-medium">{heading}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {visibleInvoices.map((invoice) => (
-                            <tr key={invoice.id} className="border-t border-white/[0.07] transition hover:bg-white/[0.025]">
-                              <td className="px-4 py-5 font-semibold text-white/85">{invoice.id}</td>
-                              <td className="px-4 py-5">
-                                <p className="font-medium text-white/85">{invoice.client}</p>
-                                <p className="mt-1 text-[10px] text-white/35">{invoice.email}</p>
-                              </td>
-                              <td className="px-4 py-5 font-semibold text-white/85">{invoice.amount}</td>
-                              <td className="px-4 py-5 text-white/50">{invoice.due}</td>
-                              <td className="px-4 py-5">
-                                <span className={`rounded-full px-3 py-1.5 text-[10px] font-semibold ${
-                                  invoice.status === "Overdue"
-                                    ? "bg-rose-500/15 text-rose-300"
-                                    : invoice.status === "Paid"
-                                    ? "bg-emerald-500/15 text-emerald-300"
-                                    : invoice.status === "Follow-up"
-                                    ? "bg-violet-500/20 text-violet-200"
-                                    : "bg-blue-500/15 text-blue-300"
-                                }`}>
-                                  {invoice.status}
-                                </span>
-                              </td>
-                              <td className="px-4 py-5">
-                                <div className="flex items-center gap-2 text-white/65">
-                                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-500/20 text-[10px] font-bold text-violet-200">
-                                    {invoice.initials}
-                                  </span>
-                                  {invoice.assigned}
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-center text-[10px] text-white/25">
-                    Illustrative dashboard preview · Sample data only
-                  </p>
-                </div>
+          <div className="bc-ledger-panel">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><b className="text-sm text-white">Ask Your Ledger</b></div><span className="text-[10px] text-white/35">ILLUSTRATIVE PREVIEW</span></div>
+            <div className="p-5 sm:p-7">
+              <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#aab9ff]">Try asking</p>
+              <div className="mt-3 flex flex-wrap gap-2">{prompts.map((prompt) => <button key={prompt} type="button" onClick={() => setActivePrompt(prompt)} className={`bc-prompt-chip ${activePrompt === prompt ? "is-selected" : ""}`}>{prompt}</button>)}</div>
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-3.5"><span className="text-[#9eafff]">⌕</span><span className="flex-1 text-sm text-white/75">{activePrompt}</span><span className="text-xs text-white/35">↵</span></div>
+              <div className="mt-5 rounded-xl border border-[#8ca2ff]/20 bg-[#243a87]/35 p-4">
+                <div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><span className="text-xs font-semibold text-white">Suggested analysis</span></div>
+                <p className="mt-3 text-sm leading-6 text-white/80">Review overdue balances, recent customer responses and recorded payment promises in one place. BillChaser will show the supporting invoices before you act.</p>
+                <div className="mt-4 flex items-center gap-2 text-[10px] text-[#b8c7ff]"><span>◇</span> Answers should be grounded in workspace records.</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="relative bg-[#0b061b] px-6 py-28 lg:px-12">
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.2em] text-violet-400">HOW IT WORKS</p>
-            <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
-              Less chasing. More doing.
-            </h2>
-            <p className="mt-5 leading-7 text-white/50">
-              Keep your invoices organised and let BillChaser handle scheduled payment follow-ups.
-            </p>
-          </div>
+      <section className="bc-capabilities mx-auto max-w-[1440px] px-5 py-20 sm:px-9 lg:px-[4.5rem]">
+        <div className="max-w-2xl"><p className="bc-overline">THE COLLECTION WORKSPACE</p><h2 className="bc-display mt-5 text-[clamp(3rem,4.8vw,5rem)] leading-[.98]">Less admin. More control.</h2></div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["↗", "Adaptive email follow-ups", "Draft reminders around invoice age, relationship history and the conversation so far."],
+            ["Ⅱ", "Reply & dispute intelligence", "Recognise payment promises, missing information and disputes, then pause the relevant chase."],
+            ["◷", "Promise-to-pay tracking", "Record customer commitments and flag missed dates so nothing slips through."],
+            ["⌁", "Payment behaviour insights", "Compare agreed terms with the customer's actual payment patterns."],
+            ["▣", "Payment links & reconciliation", "Connect supported payment providers and update invoices from verified payment events."],
+            ["↗", "Collection forecasting", "Estimate likely collection timing using history, open invoices and recorded promises."],
+          ].map(([icon, title, description]) => (
+            <article key={title} className="bc-capability-card"><span>{icon}</span><h3>{title}</h3><p>{description}</p></article>
+          ))}
+        </div>
+        <p className="mt-5 text-xs text-[#8a8d99]">Capabilities shown describe the product roadmap. Integrations and AI workflows will be enabled as they are implemented and tested.</p>
+      </section>
 
-          <ProductVisuals />
+      <section id="pricing" className="bc-pricing-section px-5 py-20 sm:px-9">
+        <div className="mx-auto max-w-5xl">
+          <div className="text-center"><p className="bc-overline">SIMPLE PRICING</p><h2 className="bc-display mt-4 text-[clamp(3rem,4.8vw,5rem)] leading-none">Clear plans. Clearer cash flow.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-[#777d8d]">Start with a 7-day free trial, then choose the plan that suits your business.</p></div>
+          <div className="mt-11 grid gap-5 md:grid-cols-2">
+            <article className="bc-price-card"><p className="text-sm font-semibold text-[#606a83]">Monthly</p><div className="mt-4"><strong>$5</strong><span>/ month</span></div><p className="mt-3 text-sm text-[#7b8190]">For teams getting started with smarter collections.</p><ul><li>Invoice and customer management</li><li>Scheduled email follow-ups</li><li>Receivables overview</li><li>Multi-currency invoices</li></ul><Link href="/billing?plan=monthly" className="bc-price-button">Choose monthly</Link></article>
+            <article className="bc-price-card is-featured"><span className="bc-best-value">BEST VALUE</span><p className="text-sm font-semibold text-[#4961b7]">Annual</p><div className="mt-4"><strong>$50</strong><span>/ year</span></div><p className="mt-3 text-sm text-[#6c7694]">One simple payment for a full year.</p><ul><li>Everything in the monthly plan</li><li>12 months of access</li><li>Save $10 versus monthly billing</li><li>One annual renewal</li></ul><Link href="/billing?plan=annual" className="bc-price-button is-primary">Choose annual <span>↗</span></Link></article>
+          </div>
+          <p className="mt-6 text-center text-xs leading-5 text-[#8a8f9d]">The 7-day free trial is available once per account. A payment method is required at checkout; your selected subscription renews after the trial unless cancelled before it ends. Prices and AI usage limits should be reviewed before enabling paid AI features.</p>
         </div>
       </section>
 
-      {/* PRICING */}
-      <section id="pricing" className="border-t border-white/10 bg-[#100a20] px-6 py-24 lg:px-12">
-        <div className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SIMPLE, TRANSPARENT PRICING</p>
-            <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Choose the plan that works for your business.</h2>
-            <p className="mt-5 leading-7 text-white/55">
-              Start with a 7-day free trial, then choose the monthly or annual plan. Get invoice tracking, payment follow-ups and customer management in one place.
-            </p>
-          </div>
-
-          <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-violet-300/20 bg-white/[0.035] p-8">
-              <p className="text-sm font-semibold text-violet-200">Monthly</p>
-              <p className="mt-5 text-5xl font-semibold tracking-tight">$5<span className="ml-1 text-base font-medium text-white/50">/ month</span></p>
-              <p className="mt-3 text-sm text-white/50">Billed monthly. Cancel anytime.</p>
-              <ul className="mt-7 space-y-3 text-sm text-violet-100/75">
-                <li>✓ Invoice and customer management</li>
-                <li>✓ Scheduled payment reminders</li>
-                <li>✓ Email templates and activity tracking</li>
-                <li>✓ Multi-currency support</li>
-              </ul>
-              <Link href="/billing?plan=monthly" className="mt-8 inline-flex w-full justify-center rounded-xl border border-violet-300/30 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500/15">
-                View monthly plan
-              </Link>
-            </div>
-
-            <div className="relative rounded-2xl border border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-8 shadow-[0_0_45px_rgba(139,92,246,0.12)]">
-              <span className="absolute right-6 top-6 rounded-full border border-violet-300/30 bg-violet-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-100">Best value</span>
-              <p className="text-sm font-semibold text-violet-200">Annual</p>
-              <p className="mt-5 text-5xl font-semibold tracking-tight">$50<span className="ml-1 text-base font-medium text-white/50">/ year</span></p>
-              <p className="mt-3 text-sm text-white/60">Equivalent to $4.17/month. Save $10 versus monthly billing.</p>
-              <ul className="mt-7 space-y-3 text-sm text-violet-100/80">
-                <li>✓ Everything in the monthly plan</li>
-                <li>✓ One payment for 12 months</li>
-                <li>✓ Save $10 over the monthly plan</li>
-                <li>✓ No monthly renewal reminders</li>
-              </ul>
-              <Link href="/billing?plan=annual" className="mt-8 inline-flex w-full justify-center rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500">
-                View annual plan
-              </Link>
-            </div>
-          </div>
-
-          <p className="mt-8 text-center text-xs text-white/40">
-            A 7-day free trial is available once per account. A payment method is required at checkout; your selected plan renews after the trial unless cancelled before it ends.
-          </p>
-          <p className="mt-3 text-center text-xs text-white/40">
-            Interested in a brand partnership? <a href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Sponsorship%20Opportunity" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">Explore sponsorships</a>.
-          </p>
-        </div>
+      <section id="resources" className="bc-final-cta px-5 py-20 text-center">
+        <div className="mx-auto max-w-3xl"><p className="bc-overline text-white/65">TAKE CONTROL OF YOUR RECEIVABLES</p><h2 className="bc-display mt-5 text-[clamp(3.2rem,5.5vw,5.8rem)] leading-[.96] text-white">Give every invoice<br/>a smarter next step.</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75">Bring your invoices, follow-ups and payment conversations into one calmer workflow.</p><Link href="/signup" className="bc-hero-primary mt-8">Start your free trial <span>↗</span></Link></div>
       </section>
 
-      {/* FINAL CTA */}
-      <section id="about" className="bg-[#0b061b] px-6 py-24 text-center">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            Your time is worth more than chasing invoices.
-          </h2>
-          <p className="mt-5 leading-7 text-white/45">
-            Let BillChaser make payment follow-ups easier with clear monthly and annual plans.
-          </p>
-          <Link href="/pricing" className="mt-8 inline-block rounded-xl bg-violet-600 px-8 py-4 font-semibold text-white shadow-lg shadow-violet-950/40 transition hover:-translate-y-1 hover:bg-violet-500">
-            Explore pricing →
-          </Link>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="border-t border-white/10 bg-[#080510] px-6 py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
-          <Brand />
-          <p className="text-xs text-white/30">© 2026 BillChaser. All rights reserved.</p>
-          <div className="flex gap-5 text-xs text-white/45">
-            <Link href="/login" className="hover:text-white">Login</Link>
-            <Link href="/signup" className="hover:text-white">Sign up</Link>
-            <button type="button" onClick={openCookieSettings} className="hover:text-white">Cookie settings</button>
-          </div>
-        </div>
-        <div className="mt-6 flex flex-col items-center gap-2 text-xs text-white/45 sm:flex-row sm:justify-center sm:gap-5">
-          <span className="font-semibold uppercase tracking-[0.16em] text-violet-200/65">
-            Founder
-          </span>
-          <a
-            href="https://x.com/whyharshh"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition hover:text-white"
-          >
-            X: @whyharshh
-          </a>
-          <a
-            href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Inquiry" target="_blank" rel="noopener noreferrer"
-            className="transition hover:text-white"
-          >
-            harshchaurasia076@gmail.com
-          </a>
-        </div>
-        <div className="mt-6 flex justify-center">
-          <a
-            href="https://indieship.app/products/billchaser"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Featured on IndieShip"
-            className="inline-flex transition-opacity hover:opacity-85"
-          >
-            <img
-              src="https://indieship.app/badges/billchaser.svg?theme=light"
-              alt="Featured on IndieShip"
-              width={260}
-              height={54}
-              loading="lazy"
-            />
-          </a>
-        </div>
+      <footer className="bc-footer px-5 py-8 sm:px-9">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row"><Brand dark/><p className="text-xs text-[#858b99]">© 2026 BillChaser. All rights reserved.</p><div className="flex gap-5 text-xs text-[#626a7a]"><Link href="/login" className="hover:text-[#1b48e8]">Login</Link><Link href="/signup" className="hover:text-[#1b48e8]">Sign up</Link><button type="button" onClick={openCookieSettings} className="hover:text-[#1b48e8]">Cookie settings</button></div></div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs text-[#9297a2]"><a href="https://x.com/whyharshh" target="_blank" rel="noopener noreferrer" className="hover:text-[#1b48e8]">X: @whyharshh</a><a href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Inquiry" target="_blank" rel="noopener noreferrer" className="hover:text-[#1b48e8]">Contact founder</a><a href="https://indieship.app/products/billchaser" target="_blank" rel="noopener noreferrer" className="hover:text-[#1b48e8]">Featured on IndieShip ↗</a></div>
       </footer>
 
-      {/* COOKIE NOTICE */}
-      {cookieVisible && (
-        <div className="fixed bottom-5 left-1/2 z-50 flex w-[calc(100%-24px)] max-w-4xl -translate-x-1/2 flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 bg-[#f7f6f4] px-5 py-4 text-[#17151b] shadow-2xl sm:px-7">
-          <p className="max-w-xl text-sm leading-6">
-            We use essential cookies to keep you signed in and remember your theme. Community Reach counts one anonymous visit per browser tab session; refreshing or moving between pages does not increase it. We store only a visit timestamp, not a visitor ID or IP address.{" "}
-            <a href="#about" className="underline underline-offset-4">Cookie policy</a>
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => chooseCookiePreference("essential")} className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-black/5">
-              Essential only
-            </button>
-            <button onClick={() => chooseCookiePreference("essential")} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
-              Reject optional
-            </button>
-            <button onClick={() => chooseCookiePreference("accepted")} className="rounded-lg bg-[#17151b] px-4 py-3 text-sm font-semibold text-white hover:bg-black/80">
-              Accept all
-            </button>
-          </div>
-        </div>
-      )}
+      {cookieVisible && <div className="bc-cookie-banner"><p>We use essential cookies to keep you signed in and remember your preferences. <a href="#resources">Cookie policy</a>.</p><div><button onClick={() => chooseCookiePreference("essential")}>Essential only</button><button onClick={() => chooseCookiePreference("essential")}>Reject optional</button><button onClick={() => chooseCookiePreference("accepted")}>Accept all</button></div></div>}
     </main>
   );
 }
