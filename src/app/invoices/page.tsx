@@ -337,6 +337,8 @@ export default function InvoicesPage() {
         return "border-emerald-400/20 bg-emerald-400/10 text-emerald-300";
       case "Partially Paid":
         return "border-amber-400/20 bg-amber-400/10 text-amber-300";
+      case "Partially Paid":
+        return "border-amber-400/20 bg-amber-400/10 text-amber-300";
       case "Due Soon":
         return "border-amber-400/20 bg-amber-400/10 text-amber-300";
       case "Overdue":
