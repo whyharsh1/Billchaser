@@ -60,6 +60,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Webhook signing secret is too long." }, { status: 400 });
     }
 
+    const { data: existingIntegration, error: existingError } = await supabaseAdmin
+      .from("payment_integrations")
+      .select("id, is_active, encrypted_webhook_secret")
+      .eq("user_id", user.id)
+      .eq("provider", provider)
+      .maybeSingle();
+    if (existingError) throw existingError;
+    if (existingIntegration?.is_active && !webhookSecret) {
+      return NextResponse.json(
+        { error: "This provider is already connected. Disconnect it before creating a new webhook, or enter a new signing secret to rotate the connection." },
+        { status: 409 }
+      );
+    }
+
     // First create the integration to obtain a stable webhook URL. The user
     // then registers it at the provider, retrieves the signing secret, and
     // submits the secret in a second step to activate signature verification.
