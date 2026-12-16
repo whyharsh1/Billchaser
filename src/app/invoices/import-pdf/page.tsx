@@ -22,8 +22,8 @@ const emptyDraft: InvoiceDraft = {
 
 function normaliseDate(value: string): string {
   const candidate = value.trim();
-  if (!value) return "";
-  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value.trim());
+  if (!candidate) return "";
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(candidate);
   if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
   const us = /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{2,4})$/.exec(value.trim());
   if (us) {
