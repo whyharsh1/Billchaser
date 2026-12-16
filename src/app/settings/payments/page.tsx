@@ -32,7 +32,20 @@ export default function PaymentIntegrationsPage() {
       const response = await fetch("/api/payment-integrations", { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to load integrations.");
-      setIntegrations(result.integrations || []);
+      const items = (result.integrations || []) as Integration[];
+      setIntegrations(items);
+      const pendingSetup = items.find((item) => !item.is_active && !item.has_webhook_secret);
+      if (pendingSetup) {
+        setProvider(pendingSetup.provider);
+        setDisplayName(pendingSetup.display_name);
+        setWebhookUrl(`${window.location.origin}/api/webhooks/payments/${pendingSetup.id}`);
+      } else {
+        setWebhookUrl("");
+        const availableProvider = (["razorpay", "stripe"] as const).find(
+          (candidate) => !items.some((item) => item.provider === candidate && item.is_active)
+        );
+        if (availableProvider) setProvider(availableProvider);
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to load integrations.");
     } finally { setLoading(false); }
@@ -91,11 +104,11 @@ export default function PaymentIntegrationsPage() {
 
         <section className="rounded-2xl border border-[#e5e8ef] bg-white p-6 shadow-sm sm:p-8">
           <h2 className="text-lg font-semibold">Add a payment provider</h2>
-          <p className="mt-1 text-sm text-[#778092]">Supported in this first version: Stripe and Razorpay. You connect using the provider's webhook signing secret — never paste your API secret key here.</p>
+          <p className="mt-1 text-sm text-[#778092]">Supported in this first version: Stripe and Razorpay. BillChaser connects by webhook, not by taking your payment API secret key. You stay in control of your provider account and money.</p>
           <form onSubmit={connect} className="mt-6 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium">Provider
-                <select value={provider} onChange={(e) => setProvider(e.target.value as "stripe" | "razorpay")} className="mt-2 w-full rounded-xl border border-[#dfe3ec] bg-white px-3 py-3 text-sm">
+                <select value={provider} disabled={Boolean(webhookUrl)} onChange={(e) => { setProvider(e.target.value as "stripe" | "razorpay"); setDisplayName(""); }} className="mt-2 w-full rounded-xl border border-[#dfe3ec] bg-white px-3 py-3 text-sm disabled:bg-[#f2f4f8]">
                   <option value="razorpay">Razorpay</option><option value="stripe">Stripe</option>
                 </select>
               </label>
@@ -116,7 +129,7 @@ export default function PaymentIntegrationsPage() {
 
         <section className="mt-6 rounded-2xl border border-[#e5e8ef] bg-white p-6 shadow-sm">
           <h2 className="text-lg font-semibold">Connected accounts</h2>
-          {loading ? <p className="mt-4 text-sm text-[#788193]">Loading connections…</p> : integrations.length === 0 ? <p className="mt-4 text-sm text-[#788193]">No payment accounts connected yet.</p> : <div className="mt-4 divide-y divide-[#edf0f5]">{integrations.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{item.display_name}</p><p className="mt-1 text-xs capitalize text-[#788193]">{item.provider} · {item.is_active ? "Connected" : "Disconnected"}</p></div>{item.is_active ? <button type="button" onClick={() => void disconnect(item.id)} className="rounded-lg border border-[#e5caca] px-3 py-2 text-xs font-semibold text-[#a44747]">Disconnect</button> : <span className="text-xs text-[#9a7280]">Inactive</span>}</div>)}</div>}
+          {loading ? <p className="mt-4 text-sm text-[#788193]">Loading connections…</p> : integrations.length === 0 ? <p className="mt-4 text-sm text-[#788193]">No payment accounts connected yet.</p> : <div className="mt-4 divide-y divide-[#edf0f5]">{integrations.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{item.display_name}</p><p className="mt-1 text-xs capitalize text-[#788193]">{item.provider} · {item.is_active ? "Connected" : item.has_webhook_secret ? "Disconnected" : "Webhook setup pending"}</p></div>{item.is_active ? <button type="button" onClick={() => void disconnect(item.id)} className="rounded-lg border border-[#e5caca] px-3 py-2 text-xs font-semibold text-[#a44747]">Disconnect</button> : <span className="text-xs text-[#9a7280]">Inactive</span>}</div>)}</div>}
         </section>
 
         <section className="mt-6 rounded-2xl border border-[#e5e8ef] bg-white p-6 text-sm leading-6 text-[#6b7484]">
