@@ -473,3 +473,9 @@ body {
   .bc-pricing-route-cards { grid-template-columns: 1fr; }
   .bc-pricing-route-footer { align-items: flex-start; flex-direction: column; }
 }
+
+/* Six-crop avatar sheet from the supplied visual asset set */
+.bc-top-avatar { background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_130651_c9bdb65d-3c1a-46b7-8fca-9306bb4f480f.png&w=600&q=88"); background-size: 300% 200%; background-position: 0 0; color: transparent; }
+.bc-top-avatar-alt { background-position: 50% 100%; color: transparent; }
+.bc-mini-avatar { background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_130651_c9bdb65d-3c1a-46b7-8fca-9306bb4f480f.png&w=600&q=88"); background-size: 300% 200%; background-position: 100% 0; color: transparent; }
+.bc-mini-avatar-2 { background-position: 0 100%; color: transparent; }
