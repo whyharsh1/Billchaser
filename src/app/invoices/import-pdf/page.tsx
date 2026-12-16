@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase";
 
@@ -21,15 +21,23 @@ const emptyDraft: InvoiceDraft = {
 };
 
 function normaliseDate(value: string): string {
+  const candidate = value.trim();
   if (!value) return "";
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value.trim());
   if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
   const us = /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{2,4})$/.exec(value.trim());
   if (us) {
+    // Dates with both day and month <= 12 are ambiguous internationally.
+    // Do not guess; leave them for the user to review.
+    const first = Number(us[1]);
+    const second = Number(us[2]);
+    if (first <= 12 && second <= 12) return "";
+    const day = first > 12 ? first : second;
+    const month = first > 12 ? second : first;
     const year = us[3].length === 2 ? `20${us[3]}` : us[3];
-    return `${year}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   }
-  const parsed = new Date(value);
+  const parsed = new Date(candidate);
   if (Number.isNaN(parsed.getTime())) return "";
   return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
 }
@@ -136,8 +144,21 @@ export default function ImportPdfInvoicePage() {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         const page = await pdf.getPage(pageNumber);
         const content = await page.getTextContent();
-        const line = content.items.map((item) => "str" in item ? item.str : "").filter(Boolean).join(" ");
-        pages.push(line);
+        const rows = new Map<number, Array<{ x: number; text: string }>>();
+        for (const item of content.items) {
+          if (!("str" in item) || !item.str.trim() || !("transform" in item)) continue;
+          const transform = item.transform as number[];
+          const x = Number(transform[4] || 0);
+          const y = Number(transform[5] || 0);
+          const rowKey = Math.round(y / 2) * 2;
+          const row = rows.get(rowKey) || [];
+          row.push({ x, text: item.str.trim() });
+          rows.set(rowKey, row);
+        }
+        const pageLines = [...rows.entries()]
+          .sort((a, b) => b[0] - a[0])
+          .map(([, row]) => row.sort((a, b) => a.x - b.x).map((item) => item.text).join(" "));
+        pages.push(pageLines.join("\\n"));
       }
       const extractedText = pages.join("\n");
       if (extractedText.trim().length < 20) {
@@ -159,7 +180,7 @@ export default function ImportPdfInvoicePage() {
     }
   }
 
-  async function saveInvoice(event: React.FormEvent<HTMLFormElement>) {
+  async function saveInvoice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setMessage("");
     let uploadedPath = "";
@@ -178,6 +199,16 @@ export default function ImportPdfInvoicePage() {
       if (userError || !user) throw new Error("Please log in again.");
 
       const fileId = crypto.randomUUID();
+      const { data: duplicateInvoice, error: duplicateError } = await supabase
+        .from("invoices")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("invoice_number", draft.invoiceNumber.trim())
+        .limit(1)
+        .maybeSingle();
+      if (duplicateError) throw duplicateError;
+      if (duplicateInvoice) throw new Error("This invoice number already exists in your workspace. Check the existing invoice before importing it again.");
+
       uploadedPath = `${user.id}/${fileId}.pdf`;
       const { error: uploadError } = await supabase.storage.from("invoice-pdfs").upload(uploadedPath, file, {
         contentType: "application/pdf", upsert: false
