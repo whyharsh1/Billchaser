@@ -285,7 +285,7 @@ export default function Home() {
             <Link href="/signup" className="bc-hero-primary">Start your 7-day free trial <span>↗</span></Link>
             <a href="#product" className="bc-hero-secondary"><span>▷</span> Explore the product</a>
           </div>
-          <p className="mt-5 text-[11px] text-white/70">No WhatsApp chasing · Human approval for AI-suggested messages · Global-ready</p>
+          <p className="mt-5 text-[11px] text-white/70">Email-first follow-ups · Human approval for AI-suggested messages · Multi-currency support</p>
         </div>
 
         <div id="product" className="bc-dashboard-stage relative z-10 mx-auto max-w-[1180px] px-4 sm:px-7">
