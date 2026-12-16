@@ -8,9 +8,9 @@ const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "BillChaser | Invoice Tracking & Payment Reminders from $5/month",
+  title: "BillChaser | AI Accounts Receivable Assistant",
   description:
-    "Manage invoices, track overdue balances and schedule payment reminders with BillChaser. Plans start at $5 per month or $50 per year.",
+    "BillChaser helps service businesses track receivables, understand customer replies and manage smarter invoice follow-ups. Start with a 7-day free trial.",
   applicationName: "BillChaser",
   verification: {
     google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "BillChaser",
-    title: "BillChaser | Invoice Tracking & Payment Reminders",
+    title: "BillChaser | AI Accounts Receivable Assistant",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Choose $5/month or $50/year.",
+      "Track receivables, manage customer conversations and make smarter payment follow-ups with BillChaser.",
     images: [
       {
         url: "/billchaser-mascot.webp",
@@ -61,7 +61,7 @@ export default function RootLayout({
       lang="en"
       className="h-full antialiased"
       style={{
-        "--font-geist-sans": "Arial, Helvetica, sans-serif",
+        "--font-geist-sans": "'Geist', Arial, Helvetica, sans-serif",
         "--font-geist-mono": "Consolas, monospace",
       } as React.CSSProperties}
     >
