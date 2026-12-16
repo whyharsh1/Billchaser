@@ -244,7 +244,7 @@ export default function ReminderSettingsPage() {
             >
               Settings
             </Link>
-            <Link href="/account" className={navClass}>My Account</Link>
+            <Link href="/settings/payments" className={navClass}>Payment Accounts</Link>\n            <Link href="/account" className={navClass}>My Account</Link>
             <Link href="/pricing" className={navClass}>Pricing</Link>
           </nav>
         </header>
