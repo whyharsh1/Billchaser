@@ -15,6 +15,7 @@ type Invoice = {
   customer_email: string | null;
   invoice_number: string;
   amount: number;
+  amount_paid?: number | null;
   currency: string;
   issue_date: string;
   due_date: string;
@@ -334,6 +335,8 @@ export default function InvoicesPage() {
     switch (status) {
       case "Paid":
         return "border-emerald-400/20 bg-emerald-400/10 text-emerald-300";
+      case "Partially Paid":
+        return "border-amber-400/20 bg-amber-400/10 text-amber-300";
       case "Due Soon":
         return "border-amber-400/20 bg-amber-400/10 text-amber-300";
       case "Overdue":
@@ -425,6 +428,9 @@ export default function InvoicesPage() {
         {label}
       </Link>
     ))}
+    <Link href="/invoices/import-pdf" className="rounded-xl border border-violet-300/25 bg-white/[0.05] px-5 py-3 text-sm font-semibold text-violet-100 hover:bg-white/[0.1]">
+      Upload PDF
+    </Link>
     <Link
       href="/invoices/new"
       className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-950/30 transition hover:brightness-110"
@@ -556,6 +562,7 @@ export default function InvoicesPage() {
               >
                 <option value="All">All statuses</option>
                 <option value="Paid">Paid</option>
+                <option value="Partially Paid">Partially Paid</option>
                 <option value="Unpaid">Unpaid</option>
                 <option value="Due Soon">Due Soon</option>
                 <option value="Overdue">Overdue</option>
