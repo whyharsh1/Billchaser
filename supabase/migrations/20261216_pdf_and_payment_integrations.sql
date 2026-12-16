@@ -128,11 +128,15 @@ begin
 
   insert into public.payments (
     user_id, invoice_id, amount, currency, provider,
-    provider_payment_id, external_reference, paid_at
+    provider_payment_id, external_reference, paid_at,
+    payment_date, payment_method, reference
   )
   values (
     p_user_id, p_invoice_id, p_amount, upper(coalesce(p_currency, v_invoice.currency, 'USD')),
-    p_provider, p_provider_payment_id, p_external_reference, coalesce(p_paid_at, now())
+    p_provider, p_provider_payment_id, p_external_reference, coalesce(p_paid_at, now()),
+    coalesce(p_paid_at, now())::date,
+    case when p_provider = 'stripe' then 'Stripe' else 'Razorpay' end,
+    p_external_reference
   )
   on conflict (provider, provider_payment_id)
     where provider_payment_id is not null
