@@ -79,7 +79,8 @@ export default function InvoicesPage() {
   }, [loadInvoices]);
 
   function getStatus(invoice: Invoice) {
-    if (invoice.status?.toLowerCase() === "paid") return "Paid";
+    if (invoice.status?.toLowerCase() === "paid" || Number(invoice.amount_paid || 0) >= Number(invoice.amount || 0)) return "Paid";
+    if (invoice.status?.toLowerCase() === "partially paid" || Number(invoice.amount_paid || 0) > 0) return "Partially Paid";
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -259,7 +260,7 @@ export default function InvoicesPage() {
 
       const { error } = await supabase
         .from("invoices")
-        .update({ status: "Paid" })
+        .update({ status: "Paid", amount_paid: Number(invoice.amount || 0) })
         .eq("id", invoice.id)
         .eq("user_id", user.id);
 
@@ -682,7 +683,12 @@ export default function InvoicesPage() {
                         </td>
 
                         <td className="px-6 py-5 font-bold text-white">
-                          {formatAmount(invoice.amount, invoice.currency)}
+                          <p>{formatAmount(invoice.amount, invoice.currency)}</p>
+                          {Number(invoice.amount_paid || 0) > 0 && getStatus(invoice) !== "Paid" ? (
+                            <p className="mt-1 text-xs font-medium text-amber-300">
+                              {formatAmount(Number(invoice.amount) - Number(invoice.amount_paid || 0), invoice.currency)} remaining
+                            </p>
+                          ) : null}
                         </td>
 
                         <td className="px-6 py-5">
