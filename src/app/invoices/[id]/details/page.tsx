@@ -26,6 +26,9 @@ type Invoice = {
   customer_tax_id: string | null;
   invoice_number: string;
   amount: number;
+  amount_paid?: number | null;
+  pdf_storage_path?: string | null;
+  pdf_file_name?: string | null;
   currency: string;
   issue_date: string;
   due_date: string;
@@ -143,6 +146,7 @@ function InvoiceDetailsContent() {
 
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [originalPdfUrl, setOriginalPdfUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -186,6 +190,17 @@ function InvoiceDetailsContent() {
       }
 
       setInvoice(invoiceData as Invoice);
+      setOriginalPdfUrl(null);
+      if (invoiceData.pdf_storage_path) {
+        const { data: signedPdf, error: signedPdfError } = await supabase.storage
+          .from("invoice-pdfs")
+          .createSignedUrl(invoiceData.pdf_storage_path, 10 * 60);
+        if (signedPdfError) {
+          console.error("Original invoice PDF link could not be created:", signedPdfError);
+        } else {
+          setOriginalPdfUrl(signedPdf.signedUrl);
+        }
+      }
 
       const { data: paymentData, error: paymentError } = await supabase
         .from("payments")
@@ -414,6 +429,17 @@ function InvoiceDetailsContent() {
             >
               Edit Invoice
             </Link>
+            {originalPdfUrl ? (
+              <a
+                href={originalPdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download={invoice.pdf_file_name || "invoice.pdf"}
+                className="rounded-xl border border-violet-300/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold"
+              >
+                View original invoice
+              </a>
+            ) : null}
             <button
               onClick={() => window.print()}
               className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-6 py-3 text-sm font-bold"
