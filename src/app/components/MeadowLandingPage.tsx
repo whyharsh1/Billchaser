@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";\nimport type { PointerEvent as ReactPointerEvent } from "react";
 
 const HILLS_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261204_012027_448324b2-f1f7-48a8-8981-0699adc017d7.mp4";
 const HILLS_STILL = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011841_525d6bab-30c3-4351-8bc6-64494d1c6e19.png&w=1600&q=88";
@@ -180,7 +180,7 @@ function WorkflowPreview() {
   const dragOffset = useRef({ x: 0, y: 0 });
   const original = [{ x: 42, y: 78 }, { x: 332, y: 216 }, { x: 588, y: 78 }];
 
-  function beginDrag(event: React.PointerEvent<HTMLDivElement>, index: number) {
+  function beginDrag(event: ReactPointerEvent<HTMLDivElement>, index: number) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const bounds = canvas.getBoundingClientRect();
@@ -195,7 +195,7 @@ function WorkflowPreview() {
     setHint(false);
   }
 
-  function moveCanvas(event: React.PointerEvent<HTMLDivElement>) {
+  function moveCanvas(event: ReactPointerEvent<HTMLDivElement>) {
     const canvas = canvasRef.current;
     if (dragging !== null && canvas) {
       const bounds = canvas.getBoundingClientRect();
@@ -208,7 +208,7 @@ function WorkflowPreview() {
     }
   }
 
-  function updateTilt(event: React.PointerEvent<HTMLDivElement>) {
+  function updateTilt(event: ReactPointerEvent<HTMLDivElement>) {
     if (dragging !== null) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
@@ -325,7 +325,7 @@ export default function MeadowLandingPage() {
     setCookieVisible(false);
   }
 
-  function trackGrass(event: React.PointerEvent<HTMLElement>) {
+  function trackGrass(event: ReactPointerEvent<HTMLElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const value = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
     event.currentTarget.style.setProperty("--grass-x", `${value * 100}%`);
