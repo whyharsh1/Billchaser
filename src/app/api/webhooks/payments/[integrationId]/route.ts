@@ -74,25 +74,47 @@ function parseRazorpayEvent(body: Record<string, any>, eventId: string | null): 
 }
 
 async function findInvoice(userId: string, event: PaymentEvent) {
+  const selection = "id, invoice_number, amount, amount_paid, currency, status";
+
+  // An explicit invoice reference must resolve exactly. Never fall back to a
+  // different invoice based only on payer email when a supplied reference is bad.
   if (event.reference.invoiceId) {
-    const { data, error } = await supabaseAdmin.from("invoices").select("id, invoice_number, amount, amount_paid, currency, status")
-      .eq("user_id", userId).eq("id", event.reference.invoiceId).maybeSingle();
+    const { data, error } = await supabaseAdmin
+      .from("invoices")
+      .select(selection)
+      .eq("user_id", userId)
+      .eq("id", event.reference.invoiceId)
+      .maybeSingle();
     if (error) throw error;
-    if (data) return data;
+    return data || null;
   }
+
   if (event.reference.invoiceNumber) {
-    const { data, error } = await supabaseAdmin.from("invoices").select("id, invoice_number, amount, amount_paid, currency, status")
-      .eq("user_id", userId).eq("invoice_number", event.reference.invoiceNumber).limit(2);
+    const { data, error } = await supabaseAdmin
+      .from("invoices")
+      .select(selection)
+      .eq("user_id", userId)
+      .eq("invoice_number", event.reference.invoiceNumber)
+      .limit(2);
     if (error) throw error;
-    if (data?.length === 1) return data[0];
-    if (data?.length > 1) return null;
+    return data?.length === 1 ? data[0] : null;
   }
+
+  // Email fallback is permitted only when there is exactly one open invoice
+  // for this payer and currency. Ambiguous payments remain unmatched for review.
   if (event.email) {
-    const { data, error } = await supabaseAdmin.from("invoices").select("id, invoice_number, amount, amount_paid, currency, status")
-      .eq("user_id", userId).ilike("customer_email", event.email).eq("currency", event.currency).neq("status", "Paid").limit(2);
+    const { data, error } = await supabaseAdmin
+      .from("invoices")
+      .select(selection)
+      .eq("user_id", userId)
+      .ilike("customer_email", event.email)
+      .eq("currency", event.currency)
+      .neq("status", "Paid")
+      .limit(2);
     if (error) throw error;
-    if (data?.length === 1) return data[0];
+    return data?.length === 1 ? data[0] : null;
   }
+
   return null;
 }
 
