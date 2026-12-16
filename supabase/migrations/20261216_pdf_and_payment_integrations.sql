@@ -41,7 +41,7 @@ create table if not exists public.payment_integrations (
   user_id uuid not null references auth.users(id) on delete cascade,
   provider text not null check (provider in ('stripe', 'razorpay')),
   display_name text not null,
-  encrypted_webhook_secret text not null,
+  encrypted_webhook_secret text,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
