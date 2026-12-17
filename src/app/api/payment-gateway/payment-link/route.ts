@@ -82,6 +82,77 @@ export async function POST(request: Request) {
     const apiSecret = await decryptPaymentSecret(connection.api_secret_ciphertext);
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://www.billchaser.net").replace(/\/$/, "");
     const authorization = btoa(`${connection.api_key_id}:${apiSecret}`);
+
+    // Reuse the current live link when its provider-side amount due still equals
+    // the invoice balance. Otherwise cancel the stale link before creating another.
+    const { data: openLinks, error: openLinksError } = await supabaseAdmin
+      .from("invoice_payment_links")
+      .select("id, provider_payment_link_id, short_url")
+      .eq("user_id", user.id)
+      .eq("invoice_id", invoice.id)
+      .eq("connection_id", connection.id)
+      .in("status", ["created", "partially_paid"])
+      .order("created_at", { ascending: false });
+
+    if (openLinksError) throw openLinksError;
+
+    for (const openLink of openLinks || []) {
+      const providerLinkResponse = await fetch(
+        `https://api.razorpay.com/v1/payment_links/${encodeURIComponent(openLink.provider_payment_link_id)}`,
+        { headers: { Authorization: `Basic ${authorization}` } }
+      );
+
+      if (!providerLinkResponse.ok) {
+        throw new Error("Could not verify an existing Razorpay payment link. Check the connected account before creating another link.");
+      }
+
+      const providerLink = await providerLinkResponse.json() as {
+        amount_due?: number;
+        currency?: string;
+        status?: string;
+      };
+
+      if (
+        ["created", "partially_paid"].includes(String(providerLink.status)) &&
+        Number(providerLink.amount_due) === amountInMinorUnits &&
+        String(providerLink.currency || "").toUpperCase() === currency
+      ) {
+        return NextResponse.json({
+          success: true,
+          paymentUrl: openLink.short_url,
+          providerPaymentLinkId: openLink.provider_payment_link_id,
+          amount: remaining,
+          currency,
+          acceptsPartialPayments: true,
+          reused: true,
+        });
+      }
+
+      if (["created", "partially_paid"].includes(String(providerLink.status))) {
+        const cancelResponse = await fetch(
+          `https://api.razorpay.com/v1/payment_links/${encodeURIComponent(openLink.provider_payment_link_id)}/cancel`,
+          {
+            method: "POST",
+            headers: { Authorization: `Basic ${authorization}` },
+          }
+        );
+
+        if (!cancelResponse.ok) {
+          return NextResponse.json({
+            error: "An older Razorpay payment link is still active and its amount no longer matches the invoice balance. Cancel it in Razorpay before creating a new link.",
+          }, { status: 409 });
+        }
+      }
+
+      const { error: closeLinkError } = await supabaseAdmin
+        .from("invoice_payment_links")
+        .update({ status: "cancelled", updated_at: new Date().toISOString() })
+        .eq("id", openLink.id)
+        .eq("user_id", user.id);
+
+      if (closeLinkError) throw closeLinkError;
+    }
+
     // Razorpay requires every Payment Link reference_id to be unique (max 40 chars).
     const referenceId = crypto.randomUUID();
 
