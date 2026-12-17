@@ -133,7 +133,7 @@ export default function Home() {
               <span>✓ Automated reminders</span>
               <span>✓ Global businesses</span>
               <span>✓ 7-day free trial</span>
-              <span>✓ Plans from $5/month</span>
+              <span>✓ Plans from $9/month</span>
             </div>
           </div>
 
@@ -373,7 +373,7 @@ export default function Home() {
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
             <div className="rounded-2xl border border-violet-300/20 bg-white/[0.035] p-8">
               <p className="text-sm font-semibold text-violet-200">Monthly</p>
-              <p className="mt-5 text-5xl font-semibold tracking-tight">$5<span className="ml-1 text-base font-medium text-white/50">/ month</span></p>
+              <p className="mt-5 text-5xl font-semibold tracking-tight">$9<span className="ml-1 text-base font-medium text-white/50">/ month</span></p>
               <p className="mt-3 text-sm text-white/50">Billed monthly. Cancel anytime.</p>
               <ul className="mt-7 space-y-3 text-sm text-violet-100/75">
                 <li>✓ Invoice and customer management</li>
@@ -389,12 +389,12 @@ export default function Home() {
             <div className="relative rounded-2xl border border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-8 shadow-[0_0_45px_rgba(139,92,246,0.12)]">
               <span className="absolute right-6 top-6 rounded-full border border-violet-300/30 bg-violet-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-100">Best value</span>
               <p className="text-sm font-semibold text-violet-200">Annual</p>
-              <p className="mt-5 text-5xl font-semibold tracking-tight">$50<span className="ml-1 text-base font-medium text-white/50">/ year</span></p>
-              <p className="mt-3 text-sm text-white/60">Equivalent to $4.17/month. Save $10 versus monthly billing.</p>
+              <p className="mt-5 text-5xl font-semibold tracking-tight">$90<span className="ml-1 text-base font-medium text-white/50">/ year</span></p>
+              <p className="mt-3 text-sm text-white/60">Equivalent to $7.42/month. Save $19 versus monthly billing.</p>
               <ul className="mt-7 space-y-3 text-sm text-violet-100/80">
                 <li>✓ Everything in the monthly plan</li>
                 <li>✓ One payment for 12 months</li>
-                <li>✓ Save $10 over the monthly plan</li>
+                <li>✓ Save $19 over the monthly plan</li>
                 <li>✓ No monthly renewal reminders</li>
               </ul>
               <Link href="/billing?plan=annual" className="mt-8 inline-flex w-full justify-center rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500">
