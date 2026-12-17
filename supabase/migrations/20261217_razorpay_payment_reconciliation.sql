@@ -178,6 +178,12 @@ begin
        set status = 'paid'
      where id = p_invoice_id
        and user_id = p_user_id;
+  elsif v_total_paid > 0
+        and lower(coalesce(v_invoice.status, '')) <> 'paid' then
+    update public.invoices
+       set status = 'partially_paid'
+     where id = p_invoice_id
+       and user_id = p_user_id;
   end if;
 
   return v_payment_id;
