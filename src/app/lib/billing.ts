@@ -4,13 +4,13 @@ export const BILLING_CONFIG = {
   plans: {
     monthly: {
       interval: "monthly",
-      price: 5,
+      price: 9,
       intervalLabel: "month",
       productIdEnv: "DODO_PRODUCT_ID_MONTHLY",
     },
     annual: {
       interval: "annual",
-      price: 50,
+      price: 90,
       intervalLabel: "year",
       productIdEnv: "DODO_PRODUCT_ID_ANNUAL",
     },
