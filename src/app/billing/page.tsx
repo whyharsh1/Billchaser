@@ -264,7 +264,7 @@ export default function BillingPage() {
                     : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05]"}
                 >
                   <span className="text-sm font-semibold text-violet-200">Annual · Best value</span>
-                  <span className="mt-2 block text-4xl font-black">$90</span>
+                  <span className="mt-2 block text-4xl font-black">$89</span>
                   <span className="text-xs text-violet-100/50">per year · save $19</span>
                 </button>
               </div>
