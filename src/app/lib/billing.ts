@@ -10,7 +10,7 @@ export const BILLING_CONFIG = {
     },
     annual: {
       interval: "annual",
-      price: 90,
+      price: 89,
       intervalLabel: "year",
       productIdEnv: "DODO_PRODUCT_ID_ANNUAL",
     },
