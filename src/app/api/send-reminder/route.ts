@@ -213,8 +213,9 @@ export async function POST(request: Request) {
     const values: Record<string, string> = {
       customer_name: String(invoice.customer_name || "Customer"),
       invoice_number: String(invoice.invoice_number || ""),
-      amount: totalAmount.toFixed(2),
+      amount: remainingBalance.toFixed(2),
       remaining_balance: remainingBalance.toFixed(2),
+      invoice_amount: totalAmount.toFixed(2),
       currency: String(invoice.currency || "USD"),
       due_date: String(invoice.due_date),
       business_name: String(settings?.business_name || "BillChaser"),
