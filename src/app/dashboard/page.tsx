@@ -15,9 +15,10 @@ type Invoice = {
   issue_date: string;
   due_date: string;
   status: string;
+  paid_total?: number;
 };
 
-type Filter = "All" | "Overdue" | "Due soon" | "Paid";
+type Filter = "All" | "Overdue" | "Due soon" | "Paid" | "Partially paid";
 
 function getTodayString() {
   const today = new Date();
@@ -36,10 +37,17 @@ function getDaysUntilDue(dueDate: string) {
 }
 
 function getInvoiceStatus(invoice: Invoice) {
-  if (invoice.status?.toLowerCase() === "paid") return "Paid";
+  const total = Number(invoice.amount || 0);
+  const paid = Number(invoice.paid_total || 0);
+  const remaining = Math.max(0, total - paid);
+
+  if (invoice.status?.toLowerCase() === "paid" || (total > 0 && remaining <= 0.000001)) return "Paid";
+
+  const partiallyPaid = paid > 0 && remaining > 0.000001;
   const difference = getDaysUntilDue(invoice.due_date);
-  if (difference === null) return "Unpaid";
-  if (difference < 0) return "Overdue";
+  if (difference === null) return partiallyPaid ? "Partially paid" : "Unpaid";
+  if (difference < 0) return partiallyPaid ? "Partially paid overdue" : "Overdue";
+  if (partiallyPaid) return "Partially paid";
   if (difference <= 3) return "Due soon";
   return "Unpaid";
 }
@@ -84,6 +92,7 @@ function statusClass(status: string) {
   if (status === "Paid") return "bc-app-status is-paid";
   if (status === "Overdue") return "bc-app-status is-overdue";
   if (status === "Due soon") return "bc-app-status is-due";
+  if (status.startsWith("Partially paid")) return "bc-app-status is-partial";
   return "bc-app-status is-open";
 }
 
@@ -133,7 +142,31 @@ export default function Dashboard() {
         return;
       }
 
-      setInvoices((data || []) as Invoice[]);
+      const loadedInvoices = (data || []) as Invoice[];
+      const invoiceIds = loadedInvoices.map((invoice) => invoice.id);
+      let totals: Record<string, number> = {};
+
+      if (invoiceIds.length > 0) {
+        const { data: paymentRows, error: paymentTotalsError } = await supabase
+          .from("payments")
+          .select("invoice_id, amount")
+          .eq("user_id", user.id)
+          .in("invoice_id", invoiceIds);
+
+        if (paymentTotalsError) {
+          console.error("Dashboard payment totals error:", paymentTotalsError);
+        } else {
+          totals = (paymentRows || []).reduce<Record<string, number>>((acc, payment) => {
+            acc[payment.invoice_id] = (acc[payment.invoice_id] || 0) + Number(payment.amount || 0);
+            return acc;
+          }, {});
+        }
+      }
+
+      setInvoices(loadedInvoices.map((invoice) => ({
+        ...invoice,
+        paid_total: totals[invoice.id] || 0,
+      })));
       setMessage("");
     } catch (error) {
       console.error("Dashboard loading error:", error);
@@ -167,7 +200,8 @@ export default function Dashboard() {
       filter === "All" ||
       (filter === "Overdue" && status === "Overdue") ||
       (filter === "Due soon" && status === "Due soon") ||
-      (filter === "Paid" && status === "Paid");
+      (filter === "Paid" && status === "Paid") ||
+      (filter === "Partially paid" && status.startsWith("Partially paid"));
     const term = search.trim().toLowerCase();
     const matchesSearch =
       !term ||
@@ -277,7 +311,7 @@ export default function Dashboard() {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f4] px-5 py-3">
                   <div className="flex flex-wrap gap-1.5">
-                    {(["All", "Overdue", "Due soon", "Paid"] as Filter[]).map((value) => <button key={value} type="button" onClick={() => setFilter(value)} className={`bc-app-filter ${filter === value ? "is-selected" : ""}`}>{value}</button>)}
+                    {(["All", "Overdue", "Due soon", "Paid", "Partially paid"] as Filter[]).map((value) => <button key={value} type="button" onClick={() => setFilter(value)} className={`bc-app-filter ${filter === value ? "is-selected" : ""}`}>{value}</button>)}
                   </div>
                   <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search invoices" placeholder="Search customer or invoice…" className="bc-app-table-search" />
                 </div>
