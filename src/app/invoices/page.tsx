@@ -183,7 +183,10 @@ export default function InvoicesPage() {
         (invoice.customer_email || "").toLowerCase().includes(search);
 
       const matchesStatus =
-        statusFilter === "All" || getStatus(invoice) === statusFilter;
+        statusFilter === "All" ||
+        getStatus(invoice) === statusFilter ||
+        (statusFilter === "Overdue" && getStatus(invoice) === "Partially Paid · Overdue") ||
+        (statusFilter === "Due Soon" && getStatus(invoice) === "Partially Paid · Due Soon");
 
       const matchesFromDate =
         !fromDate || invoice.due_date >= fromDate;
@@ -205,11 +208,11 @@ export default function InvoicesPage() {
   ).length;
 
   const dueSoonCount = invoices.filter(
-    (invoice) => getStatus(invoice) === "Due Soon"
+    (invoice) => ["Due Soon", "Partially Paid · Due Soon"].includes(getStatus(invoice))
   ).length;
 
   const overdueCount = invoices.filter(
-    (invoice) => getStatus(invoice) === "Overdue"
+    (invoice) => ["Overdue", "Partially Paid · Overdue"].includes(getStatus(invoice))
   ).length;
 
   const unpaidCount = invoices.filter(
@@ -695,7 +698,7 @@ export default function InvoicesPage() {
                   <tr>
                     <th className="px-6 py-5">Invoice</th>
                     <th className="px-6 py-5">Customer</th>
-                    <th className="px-6 py-5">Amount</th>
+                    <th className="px-6 py-5">Balance due</th>
                     <th className="px-6 py-5">Due date</th>
                     <th className="px-6 py-5">Status</th>
                     <th className="px-6 py-5">Actions</th>
@@ -733,8 +736,18 @@ export default function InvoicesPage() {
                           </p>
                         </td>
 
-                        <td className="px-6 py-5 font-bold text-white">
-                          {formatAmount(invoice.amount, invoice.currency)}
+                        <td className="px-6 py-5">
+                          <p className="font-bold text-white">
+                            {formatAmount(
+                              Math.max(0, Number(invoice.amount || 0) - Number(invoice.paid_total || 0)),
+                              invoice.currency
+                            )}
+                          </p>
+                          {Number(invoice.paid_total || 0) > 0 && status !== "Paid" ? (
+                            <p className="mt-1 text-[10px] text-violet-100/45">
+                              {formatAmount(Number(invoice.paid_total || 0), invoice.currency)} received
+                            </p>
+                          ) : null}
                         </td>
 
                         <td className="px-6 py-5">
