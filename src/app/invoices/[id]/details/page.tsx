@@ -31,6 +31,7 @@ type Invoice = {
   due_date: string;
   notes: string | null;
   status: string;
+  source_pdf_path?: string | null;
 };
 
 type Payment = {
@@ -153,6 +154,7 @@ function InvoiceDetailsContent() {
   const [paymentMethod, setPaymentMethod] = useState("Bank Transfer");
   const [reference, setReference] = useState("");
   const [paymentNotes, setPaymentNotes] = useState("");
+  const [originalPdfUrl, setOriginalPdfUrl] = useState<string | null>(null);
 
   const loadInvoice = useCallback(async () => {
     if (!invoiceId) {
@@ -186,6 +188,21 @@ function InvoiceDetailsContent() {
       }
 
       setInvoice(invoiceData as Invoice);
+
+      if (invoiceData.source_pdf_path) {
+        const { data: pdfData, error: pdfError } = await supabase.storage
+          .from("invoice-pdfs")
+          .createSignedUrl(invoiceData.source_pdf_path, 5 * 60);
+
+        if (pdfError) {
+          console.error("Could not create invoice PDF link:", pdfError);
+          setOriginalPdfUrl(null);
+        } else {
+          setOriginalPdfUrl(pdfData.signedUrl);
+        }
+      } else {
+        setOriginalPdfUrl(null);
+      }
 
       const { data: paymentData, error: paymentError } = await supabase
         .from("payments")
@@ -510,6 +527,25 @@ function InvoiceDetailsContent() {
               </div>
             </div>
           </section>
+
+          {originalPdfUrl ? (
+            <section className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-bold text-white">Original invoice PDF</p>
+                  <p className="mt-1 text-xs text-violet-100/50">Private file stored in your workspace.</p>
+                </div>
+                <a
+                  href={originalPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-violet-300/25 bg-violet-500/15 px-4 py-2.5 text-sm font-semibold text-violet-100 hover:bg-violet-500/25"
+                >
+                  View original PDF ↗
+                </a>
+              </div>
+            </section>
+          ) : null}
 
           <section className={card}>
             <SectionHeading
