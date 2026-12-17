@@ -48,7 +48,7 @@ create table if not exists public.payment_gateway_webhook_events (
   event_type text not null,
   provider_payment_id text,
   processed_at timestamptz not null default now(),
-  unique (provider, provider_event_id)
+  unique (connection_id, provider_event_id)
 );
 
 create index if not exists payment_gateway_connections_user_idx
