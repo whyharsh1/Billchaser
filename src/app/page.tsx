@@ -15,14 +15,14 @@ const useCases = [
     number: "01",
     eyebrow: "INVOICE CAPTURE",
     title: "From sent invoice to tracked receivable.",
-    description: "Forward an invoice, upload a PDF or import your records. BillChaser extracts the details and prepares the next step.",
+    description: "Upload a PDF invoice or enter details once. Review extracted fields, then track the receivable in your workspace.",
     kind: "capture",
   },
   {
     number: "02",
     eyebrow: "INTELLIGENT COLLECTIONS",
     title: "Every follow-up knows the context.",
-    description: "Understand the customer's history, adapt the tone and pause reminders when a real conversation starts.",
+    description: "Set a consistent follow-up schedule, customise email templates and track payment activity.",
     kind: "collections",
   },
   {
@@ -105,7 +105,7 @@ function DashboardPreview() {
           ["▤", "Invoices", false],
           ["◎", "Customers", false],
           ["↗", "Collections", false],
-          ["✧", "Ask Your Ledger", false],
+          ["✧", "Payment Activity", false],
           ["⌁", "Forecast", false],
         ].map(([icon, label, active]) => (
           <div key={String(label)} className={`bc-side-link ${active ? "is-active" : ""}`}>
@@ -113,7 +113,7 @@ function DashboardPreview() {
           </div>
         ))}
         <div className="mt-auto rounded-xl bg-[#f0f3ff] p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#6b78a7]">AI assistant</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[.12em] text-[#6b78a7]">Reminder activity</p>
           <p className="mt-1 text-xs font-semibold text-[#18265d]">Your collections are on track.</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#d9e0ff]"><div className="h-full w-[72%] rounded-full bg-[#5272ed]" /></div>
         </div>
@@ -122,7 +122,7 @@ function DashboardPreview() {
         <div className="bc-dashboard-top">
           <div className="text-[11px] text-[#858a9b]">Workspace <span className="px-2">/</span><strong className="font-semibold text-[#282d3c]">Overview</strong></div>
           <div className="flex items-center gap-2">
-            <span className="bc-top-pill">✧ AI insights</span>
+            <span className="bc-top-pill">✧ Payment overview</span>
             <span className="bc-avatar">HC</span>
           </div>
         </div>
@@ -152,7 +152,7 @@ function DashboardPreview() {
           <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_.9fr]">
             <div className="bc-table-card">
               <div className="flex items-center justify-between border-b border-[#edf0f5] px-4 py-3">
-                <div><p className="text-xs font-semibold text-[#23283a]">Collection priorities</p><p className="mt-0.5 text-[9px] text-[#9197a6]">Recommended next actions</p></div>
+                <div><p className="text-xs font-semibold text-[#23283a]">Flexible reminder timing</p><p className="mt-0.5 text-[9px] text-[#9197a6]">Recommended next actions</p></div>
                 <span className="rounded-full bg-[#fff4e9] px-2.5 py-1 text-[9px] font-semibold text-[#b36d2c]">3 to review</span>
               </div>
               <div className="divide-y divide-[#eff1f5]">
@@ -168,7 +168,7 @@ function DashboardPreview() {
               </div>
             </div>
             <div className="bc-insight-card">
-              <div className="flex items-center gap-2"><span className="bc-sparkle">✧</span><p className="text-[11px] font-semibold text-[#20294c]">Your AI collection brief</p></div>
+              <div className="flex items-center gap-2"><span className="bc-sparkle">✧</span><p className="text-[11px] font-semibold text-[#20294c]">Today's collection brief</p></div>
               <p className="mt-3 text-[17px] font-semibold leading-[1.25] tracking-[-.035em] text-[#1d2850]">A good day to follow up on $4,200.</p>
               <p className="mt-2 text-[10px] leading-5 text-[#647094]">Two invoices are overdue and one customer has not confirmed their payment date.</p>
               <div className="mt-4 rounded-lg border border-[#dce4ff] bg-white/70 p-3">
@@ -191,7 +191,7 @@ function UseCaseScene({ kind }: { kind: string }) {
       <div className="bc-scene bc-scene-capture">
         <div className="bc-file-card"><span className="bc-file-icon">PDF</span><div><b>Invoice_2048.pdf</b><small>Forwarded from Gmail</small></div><span className="bc-check">✓</span></div>
         <div className="bc-scan-line" />
-        <div className="bc-extract-card"><span className="bc-extract-kicker">AI EXTRACTED</span><div className="bc-extract-grid"><span>Customer</span><b>ABC Technologies</b><span>Amount</span><b>$2,400.00</b><span>Due date</span><b>Dec 7, 2026</b></div></div>
+        <div className="bc-extract-card"><span className="bc-extract-kicker">PDF DETAILS</span><div className="bc-extract-grid"><span>Customer</span><b>ABC Technologies</b><span>Amount</span><b>$2,400.00</b><span>Due date</span><b>Dec 7, 2026</b></div></div>
       </div>
     );
   }
@@ -274,12 +274,12 @@ export default function Home() {
         </header>
 
         <div className="bc-hero-copy relative z-10 mx-auto max-w-5xl px-5 text-center">
-          <div className="bc-hero-badge"><span>✧</span> AI-POWERED ACCOUNTS RECEIVABLE</div>
+          <div className="bc-hero-badge"><span>✧</span> AUTOMATED INVOICE REMINDERS</div>
           <h1 className="bc-display mt-7 text-[clamp(3.5rem,6.3vw,6.4rem)] leading-[.96] text-white">
             Get paid faster.<br/><em>Without chasing</em> every invoice.
           </h1>
           <p className="mx-auto mt-6 max-w-[660px] text-[15px] leading-7 text-white/85 sm:text-[17px]">
-            BillChaser tracks every receivable, understands customer replies and prepares smarter follow-ups — so you can focus on running your business.
+            BillChaser tracks every receivable, sends scheduled email reminders and tracks payment activity — so you can focus on running your business.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup" className="bc-hero-primary">Start your 7-day free trial <span>↗</span></Link>
@@ -328,21 +328,21 @@ export default function Home() {
           <div>
             <div className="bc-section-tag bc-section-tag-dark"><span>✧</span> ASK YOUR LEDGER</div>
             <h2 className="bc-display mt-7 text-[clamp(3.2rem,5vw,5.3rem)] leading-[.96] text-white">Your receivables,<br/><em>in plain English.</em></h2>
-            <p className="mt-6 max-w-lg text-[15px] leading-7 text-white/65">Ask a question. Get a clear answer from your invoice records, payment history and collection activity. Review the suggested next step before anything is sent.</p>
+            <p className="mt-6 max-w-lg text-[15px] leading-7 text-white/65">Choose when reminders go out, customise the email templates and review delivery activity. BillChaser keeps follow-ups consistent with the schedule you set.</p>
             <div className="mt-7 flex flex-wrap gap-2">
-              <span className="bc-ledger-feature">Customer-aware drafts</span><span className="bc-ledger-feature">Collection priorities</span><span className="bc-ledger-feature">Payment history</span>
+              <span className="bc-ledger-feature">Custom email templates</span><span className="bc-ledger-feature">Flexible reminder timing</span><span className="bc-ledger-feature">Email delivery tracking</span>
             </div>
           </div>
           <div className="bc-ledger-panel">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><b className="text-sm text-white">Ask Your Ledger</b></div><span className="text-[10px] text-white/35">ILLUSTRATIVE PREVIEW</span></div>
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><b className="text-sm text-white">Payment Activity</b></div><span className="text-[10px] text-white/35">ILLUSTRATIVE PREVIEW</span></div>
             <div className="p-5 sm:p-7">
-              <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#aab9ff]">Try asking</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#aab9ff]">Choose a reminder rule</p>
               <div className="mt-3 flex flex-wrap gap-2">{prompts.map((prompt) => <button key={prompt} type="button" onClick={() => setActivePrompt(prompt)} className={`bc-prompt-chip ${activePrompt === prompt ? "is-selected" : ""}`}>{prompt}</button>)}</div>
               <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.06] px-4 py-3.5"><span className="text-[#9eafff]">⌕</span><span className="flex-1 text-sm text-white/75">{activePrompt}</span><span className="text-xs text-white/35">↵</span></div>
               <div className="mt-5 rounded-xl border border-[#8ca2ff]/20 bg-[#243a87]/35 p-4">
-                <div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><span className="text-xs font-semibold text-white">Suggested analysis</span></div>
-                <p className="mt-3 text-sm leading-6 text-white/80">Review overdue balances, recent customer responses and recorded payment promises in one place. BillChaser will show the supporting invoices before you act.</p>
-                <div className="mt-4 flex items-center gap-2 text-[10px] text-[#b8c7ff]"><span>◇</span> Answers should be grounded in workspace records.</div>
+                <div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><span className="text-xs font-semibold text-white">Reminder schedule</span></div>
+                <p className="mt-3 text-sm leading-6 text-white/80">Set pre-due, due-date and overdue reminders for your invoices. You can review and change every rule in Reminder Settings.</p>
+                <div className="mt-4 flex items-center gap-2 text-[10px] text-[#b8c7ff]"><span>◇</span> Reminder rules use your saved invoice and customer records.</div>
               </div>
             </div>
           </div>
@@ -353,17 +353,17 @@ export default function Home() {
         <div className="max-w-2xl"><p className="bc-overline">THE COLLECTION WORKSPACE</p><h2 className="bc-display mt-5 text-[clamp(3rem,4.8vw,5rem)] leading-[.98]">Less admin. More control.</h2></div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ["↗", "Adaptive email follow-ups", "Draft reminders around invoice age, relationship history and the conversation so far."],
-            ["Ⅱ", "Reply & dispute intelligence", "Recognise payment promises, missing information and disputes, then pause the relevant chase."],
-            ["◷", "Promise-to-pay tracking", "Record customer commitments and flag missed dates so nothing slips through."],
-            ["⌁", "Payment behaviour insights", "Compare agreed terms with the customer's actual payment patterns."],
-            ["▣", "Payment links & reconciliation", "Connect supported payment providers and update invoices from verified payment events."],
-            ["↗", "Collection forecasting", "Estimate likely collection timing using history, open invoices and recorded promises."],
+            ["↗", "Scheduled email reminders", "Schedule reminders before, on and after invoice due dates, using your preferred delivery time and timezone."],
+            ["Ⅱ", "Custom email templates", "Edit the subject and message for each reminder stage so your emails sound like your business."],
+            ["◷", "Invoice and customer records", "Keep invoice details, customer contact information and due dates organised in one workspace."],
+            ["⌁", "Manual and partial payment tracking", "Record payments received and see the outstanding balance, including partial payments."],
+            ["▣", "Razorpay payment links", "Connect your own Razorpay account, create invoice payment links and reconcile captured payments from verified webhooks."],
+            ["↗", "Email activity tracking", "Review sent, delivered, delayed, bounced and other email events in one place."],
           ].map(([icon, title, description]) => (
             <article key={title} className="bc-capability-card"><span>{icon}</span><h3>{title}</h3><p>{description}</p></article>
           ))}
         </div>
-        <p className="mt-5 text-xs text-[#8a8d99]">Capabilities shown describe the product roadmap. Integrations and AI workflows will be enabled as they are implemented and tested.</p>
+        <p className="mt-5 text-xs text-[#8a8d99]">Razorpay is the first supported invoice-payment gateway in this release. Additional payment providers and advanced AI automation are planned for later.</p>
       </section>
 
       <section id="pricing" className="bc-pricing-section px-5 py-20 sm:px-9">
