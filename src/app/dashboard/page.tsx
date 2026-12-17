@@ -93,6 +93,7 @@ const navigation = [
   { href: "/customers", label: "Customers", icon: "◎" },
   { href: "/email-activity", label: "Email activity", icon: "✉" },
   { href: "/settings/reminders", label: "Reminder rules", icon: "◷" },
+  { href: "/settings/payments", label: "Payment integrations", icon: "↗" },
 ];
 
 export default function Dashboard() {
