@@ -264,14 +264,14 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
             : "USD");
 
     const billToIndex = lines.findIndex((line) =>
-      /^(?:bill to|billed to|customer|client)\\b/i.test(line)
+      /^(?:bill to|billed to|customer|client)\b/i.test(line)
     );
     const customerBlock = billToIndex >= 0
       ? lines.slice(billToIndex, billToIndex + 8).join(" ")
       : "";
     // Never use the first email in the document: that is often the freelancer's
     // own address in the invoice header. Only use an address in the customer block.
-    const emailMatch = customerBlock.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+    const emailMatch = customerBlock.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     let customerName = "";
     if (billToIndex >= 0) {
       const heading = lines[billToIndex].replace(
