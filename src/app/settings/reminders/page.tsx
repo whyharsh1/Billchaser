@@ -242,8 +242,9 @@ export default function ReminderSettingsPage() {
               href="/settings/reminders"
               className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-4 py-3 text-sm font-semibold text-white"
             >
-              Settings
+              Reminder Settings
             </Link>
+            <Link href="/settings/payments" className={navClass}>Payment Integrations</Link>
             <Link href="/account" className={navClass}>My Account</Link>
             <Link href="/pricing" className={navClass}>Pricing</Link>
           </nav>
