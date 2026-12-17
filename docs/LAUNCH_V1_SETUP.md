@@ -121,8 +121,9 @@ Never put real credentials in Git, source files, screenshots or chat. The reposi
 From the Windows project folder:
 
 ```powershell
-git checkout launch-reliability-v1
-git pull --ff-only
+git fetch origin
+git checkout launch-v1-existing-app
+git pull --ff-only origin launch-v1-existing-app
 npm.cmd install
 npm.cmd run build
 ```
