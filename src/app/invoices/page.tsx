@@ -20,6 +20,7 @@ type Invoice = {
   due_date: string;
   notes?: string | null;
   status: string;
+  paid_total?: number;
 };
 
 export default function InvoicesPage() {
@@ -64,8 +65,35 @@ export default function InvoicesPage() {
         return;
       }
 
-      setInvoices((data || []) as Invoice[]);
-      setMessage("");
+      const loadedInvoices = (data || []) as Invoice[];
+      const invoiceIds = loadedInvoices.map((invoice) => invoice.id);
+      let totals: Record<string, number> = {};
+
+      if (invoiceIds.length > 0) {
+        const { data: paymentRows, error: paymentTotalsError } = await supabase
+          .from("payments")
+          .select("invoice_id, amount")
+          .eq("user_id", user.id)
+          .in("invoice_id", invoiceIds);
+
+        if (paymentTotalsError) {
+          console.error("Could not load invoice payment totals:", paymentTotalsError);
+          setMessage("Invoices loaded, but payment totals could not be refreshed. Please refresh the page.");
+        } else {
+          totals = (paymentRows || []).reduce<Record<string, number>>((acc, payment) => {
+            acc[payment.invoice_id] = (acc[payment.invoice_id] || 0) + Number(payment.amount || 0);
+            return acc;
+          }, {});
+          setMessage("");
+        }
+      } else {
+        setMessage("");
+      }
+
+      setInvoices(loadedInvoices.map((invoice) => ({
+        ...invoice,
+        paid_total: totals[invoice.id] || 0,
+      })));
     } catch (error) {
       console.error(error);
       setMessage("Something went wrong while loading invoices.");
@@ -79,8 +107,15 @@ export default function InvoicesPage() {
   }, [loadInvoices]);
 
   function getStatus(invoice: Invoice) {
-    if (invoice.status?.toLowerCase() === "paid") return "Paid";
+    const total = Number(invoice.amount || 0);
+    const paid = Number(invoice.paid_total || 0);
+    const remaining = Math.max(0, total - paid);
 
+    if (invoice.status?.toLowerCase() === "paid" || (total > 0 && remaining <= 0.000001)) {
+      return "Paid";
+    }
+
+    const partiallyPaid = paid > 0 && remaining > 0.000001;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -89,11 +124,10 @@ export default function InvoicesPage() {
       (dueDate.getTime() - today.getTime()) / 86400000
     );
 
-    if (!Number.isFinite(difference)) return "Unpaid";
-    if (difference < 0) return "Overdue";
-    if (difference <= 3) return "Due Soon";
-
-    return "Unpaid";
+    if (!Number.isFinite(difference)) return partiallyPaid ? "Partially Paid" : "Unpaid";
+    if (difference < 0) return partiallyPaid ? "Partially Paid · Overdue" : "Overdue";
+    if (difference <= 3) return partiallyPaid ? "Partially Paid · Due Soon" : "Due Soon";
+    return partiallyPaid ? "Partially Paid" : "Unpaid";
   }
 
   function formatAmount(amount: number, currency: string) {
@@ -179,7 +213,11 @@ export default function InvoicesPage() {
   ).length;
 
   const unpaidCount = invoices.filter(
-    (invoice) => getStatus(invoice) === "Unpaid"
+    (invoice) => ["Unpaid", "Partially Paid", "Partially Paid · Overdue", "Partially Paid · Due Soon"].includes(getStatus(invoice))
+  ).length;
+
+  const partiallyPaidCount = invoices.filter(
+    (invoice) => getStatus(invoice).startsWith("Partially Paid")
   ).length;
 
   function clearFilters() {
@@ -336,7 +374,11 @@ export default function InvoicesPage() {
       case "Due Soon":
         return "border-amber-400/20 bg-amber-400/10 text-amber-300";
       case "Overdue":
+      case "Partially Paid · Overdue":
         return "border-rose-400/20 bg-rose-400/10 text-rose-300";
+      case "Partially Paid":
+      case "Partially Paid · Due Soon":
+        return "border-amber-400/20 bg-amber-400/10 text-amber-300";
       default:
         return "border-violet-400/20 bg-violet-400/10 text-violet-200";
     }
@@ -363,6 +405,13 @@ export default function InvoicesPage() {
       value: dueSoonCount,
       detail: "Due within 3 days",
       icon: "◷",
+      color: "text-white",
+    },
+    {
+      label: "Partially paid",
+      value: partiallyPaidCount,
+      detail: "Outstanding balance remains",
+      icon: "◒",
       color: "text-white",
     },
     {
@@ -558,6 +607,9 @@ export default function InvoicesPage() {
                 <option value="Unpaid">Unpaid</option>
                 <option value="Due Soon">Due Soon</option>
                 <option value="Overdue">Overdue</option>
+                <option value="Partially Paid">Partially Paid</option>
+                <option value="Partially Paid · Overdue">Partially Paid · Overdue</option>
+                <option value="Partially Paid · Due Soon">Partially Paid · Due Soon</option>
               </select>
             </div>
 
