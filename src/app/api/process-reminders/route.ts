@@ -358,7 +358,8 @@ export async function GET(request: Request) {
             due_date: String(invoice.due_date),
             currency: String(latestInvoice.currency ?? invoice.currency ?? ""),
             remaining_balance: remainingBalance.toFixed(2),
-            amount: totalAmount.toFixed(2),
+            amount: remainingBalance.toFixed(2),
+            invoice_amount: totalAmount.toFixed(2),
             business_name: String(settings.business_name || "BillChaser"),
           };
 
