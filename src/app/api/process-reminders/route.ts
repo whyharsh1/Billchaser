@@ -340,6 +340,18 @@ export async function GET(request: Request) {
         }
 
         try {
+          const { data: activePaymentLink, error: paymentLinkError } = await supabaseAdmin
+            .from("invoice_payment_links")
+            .select("short_url")
+            .eq("user_id", invoice.user_id)
+            .eq("invoice_id", invoice.id)
+            .in("status", ["created", "partially_paid"])
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (paymentLinkError) throw paymentLinkError;
+
           const values: Record<string, string> = {
             customer_name: String(invoice.customer_name ?? "Customer"),
             invoice_number: String(invoice.invoice_number ?? ""),
@@ -367,6 +379,13 @@ export async function GET(request: Request) {
             html: `
               <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;line-height:1.6;white-space:normal;">
                 ${body}
+                ${activePaymentLink?.short_url ? `
+                  <p style="margin:24px 0;">
+                    <a href="${escapeHtml(activePaymentLink.short_url)}" style="display:inline-block;background:#1b48e8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">
+                      Pay invoice securely
+                    </a>
+                  </p>
+                ` : ""}
               </div>
             `,
           });
