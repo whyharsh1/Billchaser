@@ -74,17 +74,20 @@ function formatAmount(amount: number, currency: string) {
   }
 }
 
-function getCurrencyTotals(invoices: Invoice[]) {
+function getCurrencyTotals(invoices: Invoice[], remainingOnly = false) {
   const totals: Record<string, number> = {};
   invoices.forEach((invoice) => {
     const currency = invoice.currency || "USD";
-    totals[currency] = (totals[currency] || 0) + Number(invoice.amount || 0);
+    const amount = remainingOnly
+      ? Math.max(0, Number(invoice.amount || 0) - Number(invoice.paid_total || 0))
+      : Number(invoice.amount || 0);
+    totals[currency] = (totals[currency] || 0) + amount;
   });
   return Object.entries(totals);
 }
 
-function formatCurrencyTotals(invoices: Invoice[]) {
-  const totals = getCurrencyTotals(invoices);
+function formatCurrencyTotals(invoices: Invoice[], remainingOnly = false) {
+  const totals = getCurrencyTotals(invoices, remainingOnly);
   if (totals.length === 0) return ["$0.00"];
   return totals.map(([currency, amount]) => formatAmount(amount, currency));
 }
@@ -281,7 +284,7 @@ export default function Dashboard() {
                       <span className={`bc-app-metric-icon tone-${item.accent}`}>{item.icon}</span>
                     </div>
                     <div className="mt-4 space-y-1">
-                      {formatCurrencyTotals(item.invoices).map((amount, index) => <p key={index} className="text-[23px] font-semibold tracking-[-.05em] text-[#171c2a]">{amount}</p>)}
+                      {formatCurrencyTotals(item.invoices, item.label === "Outstanding" || item.label === "Overdue").map((amount, index) => <p key={index} className="text-[23px] font-semibold tracking-[-.05em] text-[#171c2a]">{amount}</p>)}
                     </div>
                     <p className="mt-3 text-[10px] text-[#9ba1ae]">{item.foot}</p>
                   </article>
