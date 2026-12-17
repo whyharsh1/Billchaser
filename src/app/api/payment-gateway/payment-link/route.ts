@@ -82,6 +82,8 @@ export async function POST(request: Request) {
     const apiSecret = await decryptPaymentSecret(connection.api_secret_ciphertext);
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://www.billchaser.net").replace(/\/$/, "");
     const authorization = btoa(`${connection.api_key_id}:${apiSecret}`);
+    // Razorpay requires every Payment Link reference_id to be unique (max 40 chars).
+    const referenceId = crypto.randomUUID();
 
     const razorpayResponse = await fetch("https://api.razorpay.com/v1/payment_links", {
       method: "POST",
@@ -94,7 +96,7 @@ export async function POST(request: Request) {
         currency,
         accept_partial: true,
         first_min_partial_amount: Math.min(amountInMinorUnits, toProviderMinorUnits(1, currency)),
-        reference_id: invoice.id,
+        reference_id: referenceId,
         description: `Payment for BillChaser invoice ${invoice.invoice_number}`,
         customer: {
           name: invoice.customer_name,
@@ -108,6 +110,7 @@ export async function POST(request: Request) {
         notes: {
           billchaser_invoice_id: invoice.id,
           billchaser_invoice_number: invoice.invoice_number,
+          billchaser_payment_reference: referenceId,
           billchaser_user_id: user.id,
         },
       }),
@@ -135,7 +138,7 @@ export async function POST(request: Request) {
         connection_id: connection.id,
         provider: "razorpay",
         provider_payment_link_id: razorpayData.id,
-        reference_id: invoice.id,
+        reference_id: referenceId,
         short_url: razorpayData.short_url,
         amount: remaining,
         currency,
@@ -155,6 +158,7 @@ export async function POST(request: Request) {
       success: true,
       paymentUrl: razorpayData.short_url,
       providerPaymentLinkId: razorpayData.id,
+      referenceId,
       amount: remaining,
       currency,
       acceptsPartialPayments: true,
