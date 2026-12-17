@@ -27,9 +27,9 @@ const useCases = [
   },
   {
     number: "03",
-    eyebrow: "PAYMENT INTELLIGENCE",
-    title: "See when your money is really likely to arrive.",
-    description: "Track payment behaviour, record promises and build a more realistic view of expected cash collections.",
+    eyebrow: "PAYMENT TRACKING",
+    title: "Know exactly what has been paid and what is still due.",
+    description: "Record full or partial payments, see remaining balances and keep each invoice up to date.",
     kind: "forecast",
   },
 ];
@@ -105,7 +105,7 @@ function DashboardPreview() {
           ["▤", "Invoices", false],
           ["◎", "Customers", false],
           ["↗", "Collections", false],
-          ["✧", "Payment Activity", false],
+          ["✧", "Email Activity", false],
           ["⌁", "Forecast", false],
         ].map(([icon, label, active]) => (
           <div key={String(label)} className={`bc-side-link ${active ? "is-active" : ""}`}>
@@ -208,7 +208,7 @@ function UseCaseScene({ kind }: { kind: string }) {
   }
   return (
     <div className="bc-scene bc-scene-forecast">
-      <div className="flex items-center justify-between"><div><small>EXPECTED COLLECTIONS</small><strong>$18,420</strong></div><span className="bc-forecast-badge">Next 30 days</span></div>
+      <div className="flex items-center justify-between"><div><small>PAYMENT TRACKING</small><strong>$8,450</strong></div><span className="bc-forecast-badge">Outstanding balance</span></div>
       <svg viewBox="0 0 440 150" preserveAspectRatio="none" aria-label="Illustrative expected collections trend">
         <defs><linearGradient id="bc-forecast-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fdcba" stopOpacity=".32"/><stop offset="1" stopColor="#9fdcba" stopOpacity="0"/></linearGradient></defs>
         <path d="M0 123 C46 115 56 89 100 97 S155 113 190 72 S255 80 290 50 S350 67 440 15 L440 150 L0 150Z" fill="url(#bc-forecast-fill)"/>
@@ -285,7 +285,7 @@ export default function Home() {
             <Link href="/signup" className="bc-hero-primary">Start your 7-day free trial <span>↗</span></Link>
             <a href="#product" className="bc-hero-secondary"><span>▷</span> Explore the product</a>
           </div>
-          <p className="mt-5 text-[11px] text-white/70">Email-first follow-ups · Human approval for AI-suggested messages · Multi-currency support</p>
+          <p className="mt-5 text-[11px] text-white/70">Automated email schedules · Custom templates · Multi-currency invoices</p>
         </div>
 
         <div id="product" className="bc-dashboard-stage relative z-10 mx-auto max-w-[1180px] px-4 sm:px-7">
@@ -326,15 +326,15 @@ export default function Home() {
       <section id="solutions" className="bc-ledger-section px-5 py-20 sm:px-9">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[.9fr_1.1fr]">
           <div>
-            <div className="bc-section-tag bc-section-tag-dark"><span>✧</span> ASK YOUR LEDGER</div>
-            <h2 className="bc-display mt-7 text-[clamp(3.2rem,5vw,5.3rem)] leading-[.96] text-white">Your receivables,<br/><em>in plain English.</em></h2>
+            <div className="bc-section-tag bc-section-tag-dark"><span>✧</span> REMINDER AUTOMATION</div>
+            <h2 className="bc-display mt-7 text-[clamp(3.2rem,5vw,5.3rem)] leading-[.96] text-white">Invoice follow-ups,<br/><em>on your schedule.</em></h2>
             <p className="mt-6 max-w-lg text-[15px] leading-7 text-white/65">Choose when reminders go out, customise the email templates and review delivery activity. BillChaser keeps follow-ups consistent with the schedule you set.</p>
             <div className="mt-7 flex flex-wrap gap-2">
               <span className="bc-ledger-feature">Custom email templates</span><span className="bc-ledger-feature">Flexible reminder timing</span><span className="bc-ledger-feature">Email delivery tracking</span>
             </div>
           </div>
           <div className="bc-ledger-panel">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><b className="text-sm text-white">Payment Activity</b></div><span className="text-[10px] text-white/35">ILLUSTRATIVE PREVIEW</span></div>
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="flex items-center gap-2"><span className="bc-ledger-spark">✧</span><b className="text-sm text-white">Email Activity</b></div><span className="text-[10px] text-white/35">ILLUSTRATIVE PREVIEW</span></div>
             <div className="p-5 sm:p-7">
               <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#aab9ff]">Choose a reminder rule</p>
               <div className="mt-3 flex flex-wrap gap-2">{prompts.map((prompt) => <button key={prompt} type="button" onClick={() => setActivePrompt(prompt)} className={`bc-prompt-chip ${activePrompt === prompt ? "is-selected" : ""}`}>{prompt}</button>)}</div>
@@ -373,7 +373,7 @@ export default function Home() {
             <article className="bc-price-card"><p className="text-sm font-semibold text-[#606a83]">Monthly</p><div className="mt-4"><strong>$9</strong><span>/ month</span></div><p className="mt-3 text-sm text-[#7b8190]">For teams getting started with smarter collections.</p><ul><li>Invoice and customer management</li><li>Scheduled email follow-ups</li><li>Receivables overview</li><li>Multi-currency invoices</li></ul><Link href="/billing?plan=monthly" className="bc-price-button">Choose monthly</Link></article>
             <article className="bc-price-card is-featured"><span className="bc-best-value">BEST VALUE</span><p className="text-sm font-semibold text-[#4961b7]">Annual</p><div className="mt-4"><strong>$89</strong><span>/ year</span></div><p className="mt-3 text-sm text-[#6c7694]">One simple payment for a full year.</p><ul><li>Everything in the monthly plan</li><li>12 months of access</li><li>Save $19 versus monthly billing</li><li>One annual renewal</li></ul><Link href="/billing?plan=annual" className="bc-price-button is-primary">Choose annual <span>↗</span></Link></article>
           </div>
-          <p className="mt-6 text-center text-xs leading-5 text-[#8a8f9d]">The 7-day free trial is available once per account. A payment method is required at checkout; your selected subscription renews after the trial unless cancelled before it ends. Prices and AI usage limits should be reviewed before enabling paid AI features.</p>
+          <p className="mt-6 text-center text-xs leading-5 text-[#8a8f9d]">The 7-day free trial is available once per account. A payment method is required at checkout; your selected subscription renews after the trial unless cancelled before it ends. Your subscription includes invoice management, payment tracking and scheduled email reminders.</p>
         </div>
       </section>
 
