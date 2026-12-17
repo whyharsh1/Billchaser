@@ -293,6 +293,32 @@ export async function GET(request: Request) {
           continue;
         }
 
+        // Recalculate the balance before claiming a reminder. A fully-paid invoice
+        // must not create another reminder log or enter the email-sending path.
+        const { data: payments, error: paymentsError } = await supabaseAdmin
+          .from("payments")
+          .select("amount")
+          .eq("invoice_id", invoice.id)
+          .eq("user_id", invoice.user_id);
+
+        if (paymentsError) {
+          console.error("Payment balance check failed:", paymentsError);
+          failed++;
+          continue;
+        }
+
+        const totalPaid = (payments ?? []).reduce(
+          (sum, payment) => sum + Number(payment.amount || 0),
+          0
+        );
+        const totalAmount = Number(latestInvoice.amount || 0);
+        const remainingBalance = Math.max(0, totalAmount - totalPaid);
+
+        if (remainingBalance <= 0.000001) {
+          skipped++;
+          continue;
+        }
+
         const { data: logId, error: claimError } =
           await supabaseAdmin.rpc("claim_reminder_log", {
             p_invoice_id: invoice.id,
@@ -314,36 +340,6 @@ export async function GET(request: Request) {
         }
 
         try {
-          const { data: payments, error: paymentsError } =
-            await supabaseAdmin
-              .from("payments")
-              .select("amount")
-              .eq("invoice_id", invoice.id)
-              .eq("user_id", invoice.user_id);
-
-          if (paymentsError) throw paymentsError;
-
-          const totalPaid = (payments ?? []).reduce(
-            (sum, payment) => sum + Number(payment.amount || 0),
-            0
-          );
-
-          const totalAmount = Number(latestInvoice.amount || 0);
-          const remainingBalance = Math.max(0, totalAmount - totalPaid);
-
-          if (remainingBalance <= 0) {
-            skipped++;
-            await supabaseAdmin
-              .from("reminder_logs")
-              .update({
-                status: "skipped",
-                error_message: "No outstanding balance remains.",
-                claimed_at: null,
-              })
-              .eq("id", logId);
-            continue;
-          }
-
           const values: Record<string, string> = {
             customer_name: String(invoice.customer_name ?? "Customer"),
             invoice_number: String(invoice.invoice_number ?? ""),
