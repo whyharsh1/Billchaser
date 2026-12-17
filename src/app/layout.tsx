@@ -8,9 +8,9 @@ const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "BillChaser | AI Accounts Receivable Assistant",
+  title: "BillChaser | Automated Invoice Reminders & Payment Tracking",
   description:
-    "BillChaser helps service businesses track receivables, understand customer replies and manage smarter invoice follow-ups. Start with a 7-day free trial.",
+    "BillChaser helps freelancers and service businesses manage invoices, track payments and send scheduled email reminders. Start with a 7-day free trial.",
   applicationName: "BillChaser",
   verification: {
     google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: "BillChaser",
     title: "BillChaser | AI Accounts Receivable Assistant",
     description:
-      "Track receivables, manage customer conversations and make smarter payment follow-ups with BillChaser.",
+      "Manage invoices, track full and partial payments, and automate customer email reminders with BillChaser.",
     images: [
       {
         url: "/billchaser-mascot.webp",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "BillChaser | AI Accounts Receivable Assistant",
     description:
-      "Track receivables, understand customer replies and make smarter invoice follow-ups with BillChaser.",
+      "Organise invoices, track payments and schedule customer email reminders with BillChaser.",
     images: ["/billchaser-mascot.webp"],
   },
   icons: {
@@ -50,7 +50,7 @@ const organizationStructuredData = {
   url: siteUrl,
   logo: `${siteUrl}/billchaser-mascot.webp`,
   description:
-    "BillChaser helps service businesses manage accounts receivable, customer conversations and smarter invoice follow-ups.",
+    "BillChaser helps freelancers and service businesses organise invoices, track payments and send scheduled email reminders.",
 };
 
 export default function RootLayout({
