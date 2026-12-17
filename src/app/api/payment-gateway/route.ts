@@ -167,6 +167,33 @@ export async function DELETE(request: Request) {
   }
 
   try {
+    const { data: connection, error: connectionError } = await supabaseAdmin
+      .from("payment_gateway_connections")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("provider", "razorpay")
+      .maybeSingle();
+
+    if (connectionError) throw connectionError;
+
+    if (connection) {
+      const { data: activeLinks, error: activeLinksError } = await supabaseAdmin
+        .from("invoice_payment_links")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("connection_id", connection.id)
+        .in("status", ["created", "partially_paid"])
+        .limit(1);
+
+      if (activeLinksError) throw activeLinksError;
+
+      if (activeLinks?.length) {
+        return NextResponse.json({
+          error: "This Razorpay account still has active customer payment links. Let them complete or cancel those links before disconnecting, so incoming payments can still be reconciled.",
+        }, { status: 409 });
+      }
+    }
+
     const { error } = await supabaseAdmin
       .from("payment_gateway_connections")
       .delete()
