@@ -47,6 +47,7 @@ function getInvoiceStatus(invoice: Invoice) {
   const difference = getDaysUntilDue(invoice.due_date);
   if (difference === null) return partiallyPaid ? "Partially paid" : "Unpaid";
   if (difference < 0) return partiallyPaid ? "Partially paid overdue" : "Overdue";
+  if (partiallyPaid && difference <= 3) return "Partially paid due soon";
   if (partiallyPaid) return "Partially paid";
   if (difference <= 3) return "Due soon";
   return "Unpaid";
@@ -184,7 +185,7 @@ export default function Dashboard() {
   const paidInvoices = invoices.filter((invoice) => getInvoiceStatus(invoice) === "Paid");
   const outstandingInvoices = invoices.filter((invoice) => getInvoiceStatus(invoice) !== "Paid");
   const overdueInvoices = invoices.filter((invoice) => ["Overdue", "Partially paid overdue"].includes(getInvoiceStatus(invoice)));
-  const dueSoonInvoices = invoices.filter((invoice) => ["Due soon", "Partially paid"].includes(getInvoiceStatus(invoice)));
+  const dueSoonInvoices = invoices.filter((invoice) => ["Due soon", "Partially paid due soon"].includes(getInvoiceStatus(invoice)));
   const recentInvoices = invoices.slice(0, 8);
 
   const metrics = [
@@ -199,7 +200,7 @@ export default function Dashboard() {
     const matchesFilter =
       filter === "All" ||
       (filter === "Overdue" && ["Overdue", "Partially paid overdue"].includes(status)) ||
-      (filter === "Due soon" && status === "Due soon") ||
+      (filter === "Due soon" && ["Due soon", "Partially paid due soon"].includes(status)) ||
       (filter === "Paid" && status === "Paid") ||
       (filter === "Partially paid" && status.startsWith("Partially paid"));
     const term = search.trim().toLowerCase();
