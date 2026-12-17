@@ -191,7 +191,7 @@ export default function PaymentIntegrationsPage() {
                 </div>
                 <p className="mt-3 text-xs leading-5 text-violet-100/55">In Razorpay Dashboard → Account & Settings → Webhooks, add this URL and use the same Webhook Secret you entered here.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {["payment_link.paid", "payment_link.partially_paid", "invoice.paid", "invoice.partially_paid"].map((event) => (
+                  {["payment_link.paid", "payment_link.partially_paid"].map((event) => (
                     <span key={event} className="rounded-full border border-violet-300/15 bg-white/[0.04] px-3 py-1.5 text-[10px] text-violet-100/75">{event}</span>
                   ))}
                 </div>
