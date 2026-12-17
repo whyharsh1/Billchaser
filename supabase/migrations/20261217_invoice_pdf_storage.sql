@@ -60,3 +60,20 @@ using (
   bucket_id = 'invoice-pdfs'
   and (storage.foldername(name))[1] = auth.uid()::text
 );
+
+-- Add a restrictive guard in case another broad permissive storage policy exists.
+-- Other buckets are unaffected; invoice-pdfs objects must always belong to auth.uid().
+drop policy if exists "Invoice PDFs must belong to current user" on storage.objects;
+create policy "Invoice PDFs must belong to current user"
+on storage.objects
+as restrictive
+for all
+to authenticated
+using (
+  bucket_id <> 'invoice-pdfs'
+  or (storage.foldername(name))[1] = auth.uid()::text
+)
+with check (
+  bucket_id <> 'invoice-pdfs'
+  or (storage.foldername(name))[1] = auth.uid()::text
+);
