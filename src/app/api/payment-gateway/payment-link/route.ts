@@ -112,6 +112,12 @@ export async function POST(request: Request) {
         status?: string;
       };
 
+      if (String(providerLink.status) === "paid") {
+        return NextResponse.json({
+          error: "Razorpay shows the existing payment link as paid, but BillChaser has not reconciled the payment yet. Check the Razorpay webhook configuration before creating another link.",
+        }, { status: 409 });
+      }
+
       if (
         ["created", "partially_paid"].includes(String(providerLink.status)) &&
         Number(providerLink.amount_due) === amountInMinorUnits &&
@@ -146,7 +152,7 @@ export async function POST(request: Request) {
 
       const { error: closeLinkError } = await supabaseAdmin
         .from("invoice_payment_links")
-        .update({ status: "cancelled", updated_at: new Date().toISOString() })
+        .update({ status: String(providerLink.status || "cancelled"), updated_at: new Date().toISOString() })
         .eq("id", openLink.id)
         .eq("user_id", user.id);
 
