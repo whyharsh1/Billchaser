@@ -236,7 +236,8 @@ export default function Dashboard() {
     },
     {
       label: "Total collected",
-      invoices: paidInvoices,
+      // Include partial instalments as cash collected, not only fully paid invoices.
+      invoices,
       color: "text-white",
       icon: "✓",
     },
