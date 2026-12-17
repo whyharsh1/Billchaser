@@ -80,22 +80,33 @@ function formatAmount(amount: number, currency: string) {
   }
 }
 
-function getCurrencyTotals(invoices: Invoice[], remainingOnly = false) {
+function getCurrencyTotals(
+  invoices: Invoice[],
+  mode: "invoiced" | "collected" | "remaining" = "invoiced"
+) {
   const totals: Record<string, number> = {};
 
   invoices.forEach((invoice) => {
     const currency = invoice.currency || "USD";
-    const amount = remainingOnly
-      ? Math.max(0, Number(invoice.amount || 0) - Number(invoice.paid_total || 0))
-      : Number(invoice.amount || 0);
+    const total = Number(invoice.amount || 0);
+    const paid = Math.min(total, Number(invoice.paid_total || 0));
+    const amount =
+      mode === "remaining"
+        ? Math.max(0, total - paid)
+        : mode === "collected"
+          ? paid
+          : total;
     totals[currency] = (totals[currency] || 0) + amount;
   });
 
   return Object.entries(totals);
 }
 
-function formatCurrencyTotals(invoices: Invoice[], remainingOnly = false) {
-  const totals = getCurrencyTotals(invoices, remainingOnly);
+function formatCurrencyTotals(
+  invoices: Invoice[],
+  mode: "invoiced" | "collected" | "remaining" = "invoiced"
+) {
+  const totals = getCurrencyTotals(invoices, mode);
 
   if (totals.length === 0) return ["0"];
 
@@ -392,7 +403,14 @@ export default function Dashboard() {
                   </div>
 
                   <div className={`relative mt-7 space-y-2 text-2xl font-extrabold ${item.color}`}>
-                    {formatCurrencyTotals(item.invoices, item.label === "Outstanding" || item.label === "Overdue amount").map((amount, index) => (
+                    {formatCurrencyTotals(
+                      item.invoices,
+                      item.label === "Total collected"
+                        ? "collected"
+                        : item.label === "Outstanding" || item.label === "Overdue amount"
+                          ? "remaining"
+                          : "invoiced"
+                    ).map((amount, index) => (
                       <p key={index}>{amount}</p>
                     ))}
                   </div>
