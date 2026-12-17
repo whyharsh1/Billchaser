@@ -31,6 +31,7 @@ type Invoice = {
   due_date: string;
   notes: string | null;
   status: string;
+  source_pdf_path?: string | null;
 };
 
 type Payment = {
@@ -153,6 +154,10 @@ function InvoiceDetailsContent() {
   const [paymentMethod, setPaymentMethod] = useState("Bank Transfer");
   const [reference, setReference] = useState("");
   const [paymentNotes, setPaymentNotes] = useState("");
+  const [originalPdfUrl, setOriginalPdfUrl] = useState<string | null>(null);
+  const [creatingPaymentLink, setCreatingPaymentLink] = useState(false);
+  const [paymentLinkUrl, setPaymentLinkUrl] = useState("");
+  const [paymentLinkError, setPaymentLinkError] = useState("");
 
   const loadInvoice = useCallback(async () => {
     if (!invoiceId) {
@@ -186,6 +191,21 @@ function InvoiceDetailsContent() {
       }
 
       setInvoice(invoiceData as Invoice);
+
+      if (invoiceData.source_pdf_path) {
+        const { data: pdfData, error: pdfError } = await supabase.storage
+          .from("invoice-pdfs")
+          .createSignedUrl(invoiceData.source_pdf_path, 5 * 60);
+
+        if (pdfError) {
+          console.error("Could not create invoice PDF link:", pdfError);
+          setOriginalPdfUrl(null);
+        } else {
+          setOriginalPdfUrl(pdfData.signedUrl);
+        }
+      } else {
+        setOriginalPdfUrl(null);
+      }
 
       const { data: paymentData, error: paymentError } = await supabase
         .from("payments")
@@ -255,6 +275,38 @@ function InvoiceDetailsContent() {
       : isPartiallyPaid
         ? "border-amber-400/25 bg-amber-400/10 text-amber-300"
         : "border-violet-400/25 bg-violet-400/10 text-violet-200";
+
+  async function createRazorpayPaymentLink() {
+    setCreatingPaymentLink(true);
+    setPaymentLinkError("");
+    setPaymentLinkUrl("");
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Please log in again.");
+
+      const response = await fetch("/api/payment-gateway/payment-link", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ invoiceId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create payment link.");
+      if (!result.paymentUrl) throw new Error("Razorpay did not return a payment link.");
+
+      setPaymentLinkUrl(result.paymentUrl);
+      setMessage("Razorpay payment link created. You can send it to your customer.");
+    } catch (error) {
+      setPaymentLinkError(
+        error instanceof Error ? error.message : "Unable to create payment link."
+      );
+    } finally {
+      setCreatingPaymentLink(false);
+    }
+  }
 
   async function recordPayment(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -511,6 +563,25 @@ function InvoiceDetailsContent() {
             </div>
           </section>
 
+          {originalPdfUrl ? (
+            <section className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-bold text-white">Original invoice PDF</p>
+                  <p className="mt-1 text-xs text-violet-100/50">Private file stored in your workspace.</p>
+                </div>
+                <a
+                  href={originalPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-violet-300/25 bg-violet-500/15 px-4 py-2.5 text-sm font-semibold text-violet-100 hover:bg-violet-500/25"
+                >
+                  View original PDF ↗
+                </a>
+              </div>
+            </section>
+          ) : null}
+
           <section className={card}>
             <SectionHeading
               number="02"
@@ -543,6 +614,47 @@ function InvoiceDetailsContent() {
               title="Payment Summary"
               description="Invoice amount, payments received and outstanding balance."
             />
+            {!isPaid ? (
+              <div className="mb-6 rounded-2xl border border-violet-300/15 bg-[#1b0833]/70 p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-white">Customer payment link</p>
+                    <p className="mt-1 text-xs leading-5 text-violet-100/50">
+                      Create a Razorpay link that accepts partial payments. Captured payments update this invoice automatically.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void createRazorpayPaymentLink()}
+                    disabled={creatingPaymentLink}
+                    className="rounded-xl bg-violet-600 px-4 py-3 text-xs font-bold text-white transition hover:bg-violet-500 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {creatingPaymentLink ? "Creating link…" : "Create Razorpay link"}
+                  </button>
+                </div>
+                {paymentLinkUrl ? (
+                  <div className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3">
+                    <p className="break-all text-xs text-emerald-200">{paymentLinkUrl}</p>
+                    <a
+                      href={paymentLinkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block text-xs font-bold text-emerald-100 underline underline-offset-4"
+                    >
+                      Open payment link ↗
+                    </a>
+                  </div>
+                ) : null}
+                {paymentLinkError ? (
+                  <div className="mt-3 text-xs text-rose-300">
+                    {paymentLinkError}{" "}
+                    <Link href="/settings/payments" className="font-bold underline underline-offset-4">
+                      Connect Razorpay
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-violet-300/10 bg-[#1b0833]/70 p-5">
                 <p className="text-xs font-bold uppercase text-violet-200/45">
