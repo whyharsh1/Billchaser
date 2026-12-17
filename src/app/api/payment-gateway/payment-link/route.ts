@@ -119,6 +119,18 @@ export async function POST(request: Request) {
 
       if (
         ["created", "partially_paid"].includes(String(providerLink.status)) &&
+        Number(providerLink.amount_due) < amountInMinorUnits
+      ) {
+        // Provider balance is lower than BillChaser's balance, which usually means
+        // a recent instalment is awaiting its webhook. Never create a larger link
+        // while that captured payment is still being reconciled.
+        return NextResponse.json({
+          error: "Razorpay shows a recent partial payment that BillChaser has not reconciled yet. Refresh the invoice after its payment webhook is processed before creating another link.",
+        }, { status: 409 });
+      }
+
+      if (
+        ["created", "partially_paid"].includes(String(providerLink.status)) &&
         Number(providerLink.amount_due) === amountInMinorUnits &&
         String(providerLink.currency || "").toUpperCase() === currency
       ) {
