@@ -1,8 +1,8 @@
 # BillChaser billing setup (Dodo Payments)
 
 This branch implements a one-time 7-day free trial followed by recurring billing:
-- Monthly: USD $5 every month.
-- Annual: USD $50 every year.
+- Monthly: USD $9 every month.
+- Annual: USD $89 every year.
 - Trial: 7 days, once per BillChaser account, normalized payer email and Dodo customer.
 - A payment method is collected at hosted checkout. Dodo starts the first recurring charge at the end of the trial unless the customer cancels before then.
 - No grandfathering: existing and new accounts follow the same subscription policy.
