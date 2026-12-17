@@ -713,6 +713,7 @@ button, a {
 .bc-app-status.is-paid { background: #eaf7ef; color: #35835d; }
 .bc-app-status.is-overdue { background: #fff0ef; color: #bd5954; }
 .bc-app-status.is-due { background: #fff6e8; color: #a7742e; }
+.bc-app-status.is-partial { background: #fff4e5; color: #a86d2b; }
 .bc-app-status.is-open { background: #edf2ff; color: #5367ad; }
 
 @media (max-width: 850px) {
