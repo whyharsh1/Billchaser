@@ -118,19 +118,60 @@ export async function POST(
     const notesInvoiceId =
       typeof payment.notes?.billchaser_invoice_id === "string"
         ? payment.notes.billchaser_invoice_id
-        : "";
+        : typeof paymentLink?.notes?.billchaser_invoice_id === "string"
+          ? String(paymentLink.notes.billchaser_invoice_id)
+          : "";
     const referenceId = String(paymentLink?.reference_id || "");
     const invoiceNumber = String(razorpayInvoice?.invoice_number || "");
-    const descriptionInvoiceNumber = payment.description?.match(/(?:invoice|inv)\s*(?:number|no\.?|#)?\s*[:#-]?\s*([a-zA-Z0-9/_-]+)/i)?.[1] || "";
+    const descriptionInvoiceNumber = payment.description?.match(/(?:invoice|inv)\\s*(?:number|no\\.?|#)?\\s*[:#-]?\\s*([a-zA-Z0-9/_-]+)/i)?.[1] || "";
 
     let invoice: { id: string; amount: number; currency: string; invoice_number: string } | null = null;
 
-    const directInvoiceId = notesInvoiceId || referenceId;
-    if (directInvoiceId) {
+    // Prefer the payment-link ID mapping saved when BillChaser created the link.
+    // Razorpay requires reference_id to be unique for every payment link.
+    if (paymentLink?.id) {
+      const { data: paymentLinkRecord, error: paymentLinkError } = await supabaseAdmin
+        .from("invoice_payment_links")
+        .select("invoice_id")
+        .eq("provider_payment_link_id", paymentLink.id)
+        .eq("connection_id", connection.id)
+        .eq("user_id", connection.user_id)
+        .maybeSingle();
+
+      if (paymentLinkError) throw paymentLinkError;
+
+      if (paymentLinkRecord?.invoice_id) {
+        const { data, error } = await supabaseAdmin
+          .from("invoices")
+          .select("id, amount, currency, invoice_number")
+          .eq("id", paymentLinkRecord.invoice_id)
+          .eq("user_id", connection.user_id)
+          .maybeSingle();
+
+        if (error) throw error;
+        invoice = data;
+      }
+    }
+
+    // Notes-based matching for invoice and manual payment flows.
+    if (!invoice && notesInvoiceId) {
       const { data, error } = await supabaseAdmin
         .from("invoices")
         .select("id, amount, currency, invoice_number")
-        .eq("id", directInvoiceId)
+        .eq("id", notesInvoiceId)
+        .eq("user_id", connection.user_id)
+        .maybeSingle();
+
+      if (error) throw error;
+      invoice = data;
+    }
+
+    // Backward compatibility for old links that used the invoice UUID as reference_id.
+    if (!invoice && referenceId) {
+      const { data, error } = await supabaseAdmin
+        .from("invoices")
+        .select("id, amount, currency, invoice_number")
+        .eq("id", referenceId)
         .eq("user_id", connection.user_id)
         .maybeSingle();
 
