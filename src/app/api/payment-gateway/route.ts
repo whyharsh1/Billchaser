@@ -101,6 +101,21 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Validate the freelancer's API credentials with a read-only request before saving.
+    const credentialCheck = await fetch("https://api.razorpay.com/v1/payments?count=1", {
+      method: "GET",
+      headers: {
+        Authorization: "Basic " + btoa(`${keyId}:${keySecret}`),
+      },
+    });
+
+    if (!credentialCheck.ok) {
+      return NextResponse.json(
+        { error: "Razorpay could not verify these API credentials. Check the Key ID and Key Secret, and make sure they belong to the same Test or Live mode." },
+        { status: 400 }
+      );
+    }
+
     const [encryptedApiSecret, encryptedWebhookSecret] = await Promise.all([
       encryptPaymentSecret(keySecret),
       encryptPaymentSecret(webhookSecret),
