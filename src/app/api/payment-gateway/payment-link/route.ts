@@ -80,7 +80,6 @@ export async function POST(request: Request) {
     }
 
     const apiSecret = await decryptPaymentSecret(connection.api_secret_ciphertext);
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://www.billchaser.net").replace(/\/$/, "");
     const authorization = btoa(`${connection.api_key_id}:${apiSecret}`);
 
     // Reuse the current live link when its provider-side amount due still equals
@@ -182,8 +181,6 @@ export async function POST(request: Request) {
         },
         notify: { sms: false, email: false },
         reminder_enable: false,
-        callback_url: `${appUrl}/invoices/${invoice.id}/details`,
-        callback_method: "get",
         notes: {
           billchaser_invoice_id: invoice.id,
           billchaser_invoice_number: invoice.invoice_number,
