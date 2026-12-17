@@ -389,7 +389,7 @@ export default function Home() {
             <div className="relative rounded-2xl border border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-8 shadow-[0_0_45px_rgba(139,92,246,0.12)]">
               <span className="absolute right-6 top-6 rounded-full border border-violet-300/30 bg-violet-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-100">Best value</span>
               <p className="text-sm font-semibold text-violet-200">Annual</p>
-              <p className="mt-5 text-5xl font-semibold tracking-tight">$90<span className="ml-1 text-base font-medium text-white/50">/ year</span></p>
+              <p className="mt-5 text-5xl font-semibold tracking-tight">$89<span className="ml-1 text-base font-medium text-white/50">/ year</span></p>
               <p className="mt-3 text-sm text-white/60">Equivalent to $7.42/month. Save $19 versus monthly billing.</p>
               <ul className="mt-7 space-y-3 text-sm text-violet-100/80">
                 <li>✓ Everything in the monthly plan</li>
