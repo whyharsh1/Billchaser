@@ -95,16 +95,15 @@ type ExtractedPdfInvoice = {
 async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
   // Load a pinned PDF.js browser build. The PDF itself is parsed locally in
   // the browser and is not uploaded to the CDN.
-  const pdfJsUrl =
-    "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.mjs";
-  const pdfWorkerUrl =
-    "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.mjs";
-
   const pdfjs = (await import(
-    /* webpackIgnore: true */ pdfJsUrl
+    "pdfjs-dist/legacy/build/pdf.mjs"
   )) as unknown as PdfJsModule;
 
-  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+  // Next emits the worker as a same-origin asset from the installed package.
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/legacy/build/pdf.worker.mjs",
+    import.meta.url
+  ).toString();
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const document = await pdfjs.getDocument({
@@ -264,10 +263,15 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
             ? "GBP"
             : "USD");
 
-    const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     const billToIndex = lines.findIndex((line) =>
-      /^(?:bill to|billed to|customer|client)\b/i.test(line)
+      /^(?:bill to|billed to|customer|client)\\b/i.test(line)
     );
+    const customerBlock = billToIndex >= 0
+      ? lines.slice(billToIndex, billToIndex + 8).join(" ")
+      : "";
+    // Never use the first email in the document: that is often the freelancer's
+    // own address in the invoice header. Only use an address in the customer block.
+    const emailMatch = customerBlock.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
     let customerName = "";
     if (billToIndex >= 0) {
       const heading = lines[billToIndex].replace(
