@@ -548,6 +548,20 @@ export default function NewInvoice() {
         return;
       }
 
+      const { data: duplicateInvoice, error: duplicateInvoiceError } = await supabase
+        .from("invoices")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("invoice_number", invoiceNumberValue)
+        .limit(1)
+        .maybeSingle();
+
+      if (duplicateInvoiceError) throw duplicateInvoiceError;
+      if (duplicateInvoice) {
+        setMessage("An invoice with this invoice number already exists in your workspace. Open it instead of importing it again.");
+        return;
+      }
+
       const newInvoiceId = crypto.randomUUID();
       const safePdfName = sourcePdf
         ? sourcePdf.name.replace(/[^a-zA-Z0-9._-]/g, "_")
