@@ -148,10 +148,10 @@ export default function PricingPage() {
             <span className="absolute right-6 top-6 rounded-full border border-violet-300/30 bg-violet-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-100">Best value</span>
             <p className="text-sm font-semibold text-violet-200">Annual plan</p>
             <div className="mt-5 flex items-end gap-2">
-              <span className="text-6xl font-semibold tracking-tight">$90</span>
+              <span className="text-6xl font-semibold tracking-tight">$89</span>
               <span className="pb-2 text-sm text-violet-100/55">/ year</span>
             </div>
-            <p className="mt-3 text-sm text-violet-100/65">After the 7-day trial for eligible accounts. Otherwise charged at checkout. About $4.17 per month. Save $19 compared with monthly billing.</p>
+            <p className="mt-3 text-sm text-violet-100/65">After the 7-day trial for eligible accounts. Otherwise charged at checkout. About $7.42 per month. Save $19 compared with monthly billing.</p>
             <ul className="mt-8 space-y-3 text-sm text-violet-50/85">
               {featureList.map((feature) => (
                 <li key={feature} className="flex gap-2"><span className="text-violet-200">✓</span>{feature}</li>
@@ -166,7 +166,7 @@ export default function PricingPage() {
 
         <section className="mx-auto mt-8 max-w-4xl rounded-2xl border border-amber-300/20 bg-amber-500/[0.07] p-5 text-sm leading-6 text-amber-100/80">
           <strong className="text-amber-100">7-day free trial, then automatic renewal.</strong>{" "}
-          A payment method is required at checkout. Eligible accounts are not charged today; the selected plan renews at $9/month or $90/year after the trial unless cancelled before it ends. Accounts that have already used the trial are charged when checkout is completed. Manage or cancel from Billing.
+          A payment method is required at checkout. Eligible accounts are not charged today; the selected plan renews at $9/month or $89/year after the trial unless cancelled before it ends. Accounts that have already used the trial are charged when checkout is completed. Manage or cancel from Billing.
         </section>
 
         <section className="mx-auto mt-12 max-w-4xl text-center">
