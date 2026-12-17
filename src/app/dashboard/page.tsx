@@ -183,8 +183,8 @@ export default function Dashboard() {
 
   const paidInvoices = invoices.filter((invoice) => getInvoiceStatus(invoice) === "Paid");
   const outstandingInvoices = invoices.filter((invoice) => getInvoiceStatus(invoice) !== "Paid");
-  const overdueInvoices = invoices.filter((invoice) => getInvoiceStatus(invoice) === "Overdue");
-  const dueSoonInvoices = invoices.filter((invoice) => getInvoiceStatus(invoice) === "Due soon");
+  const overdueInvoices = invoices.filter((invoice) => ["Overdue", "Partially paid overdue"].includes(getInvoiceStatus(invoice)));
+  const dueSoonInvoices = invoices.filter((invoice) => ["Due soon", "Partially paid"].includes(getInvoiceStatus(invoice)));
   const recentInvoices = invoices.slice(0, 8);
 
   const metrics = [
@@ -198,7 +198,7 @@ export default function Dashboard() {
     const status = getInvoiceStatus(invoice);
     const matchesFilter =
       filter === "All" ||
-      (filter === "Overdue" && status === "Overdue") ||
+      (filter === "Overdue" && ["Overdue", "Partially paid overdue"].includes(status)) ||
       (filter === "Due soon" && status === "Due soon") ||
       (filter === "Paid" && status === "Paid") ||
       (filter === "Partially paid" && status.startsWith("Partially paid"));
@@ -321,7 +321,7 @@ export default function Dashboard() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[680px] text-left">
                       <thead className="bg-[#fafbfc] text-[9px] font-semibold uppercase tracking-[.12em] text-[#9aa0ad]">
-                        <tr><th className="px-5 py-3">Customer</th><th className="px-4 py-3">Invoice</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Due date</th><th className="px-5 py-3">Status</th></tr>
+                        <tr><th className="px-5 py-3">Customer</th><th className="px-4 py-3">Invoice</th><th className="px-4 py-3">Balance due</th><th className="px-4 py-3">Due date</th><th className="px-5 py-3">Status</th></tr>
                       </thead>
                       <tbody>
                         {filteredInvoices.map((invoice) => {
@@ -330,7 +330,14 @@ export default function Dashboard() {
                             <tr key={invoice.id} className="border-t border-[#f0f2f5] transition hover:bg-[#fafbff]">
                               <td className="px-5 py-4"><p className="text-[11px] font-semibold text-[#343b4c]">{invoice.customer_name}</p><p className="mt-1 text-[9px] text-[#9ba1ad]">{invoice.customer_email || "No email provided"}</p></td>
                               <td className="px-4 py-4 text-[10px] font-medium text-[#606879]"><Link href={`/invoices/${invoice.id}`} className="hover:text-[#3159ca]">{invoice.invoice_number}</Link></td>
-                              <td className="px-4 py-4 text-[11px] font-semibold text-[#333a4b]">{formatAmount(Number(invoice.amount), invoice.currency)}</td>
+                              <td className="px-4 py-4 text-[11px] font-semibold text-[#333a4b]">
+                                {formatAmount(Math.max(0, Number(invoice.amount || 0) - Number(invoice.paid_total || 0)), invoice.currency)}
+                                {Number(invoice.paid_total || 0) > 0 && status !== "Paid" ? (
+                                  <span className="mt-1 block text-[9px] font-normal text-[#9299a8]">
+                                    {formatAmount(Number(invoice.paid_total || 0), invoice.currency)} received
+                                  </span>
+                                ) : null}
+                              </td>
                               <td className="px-4 py-4"><p className="text-[10px] text-[#606879]">{invoice.due_date}</p><p className="mt-1 text-[9px] text-[#9ba1ad]">{getDueText(invoice.due_date)}</p></td>
                               <td className="px-5 py-4"><span className={statusClass(status)}>{status}</span></td>
                             </tr>
