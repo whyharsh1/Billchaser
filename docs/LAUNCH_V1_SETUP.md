@@ -69,12 +69,8 @@ After saving the connection, copy the webhook URL shown in the BillChaser settin
 
 - `payment_link.paid`
 - `payment_link.partially_paid`
-- `invoice.paid`
-- `invoice.partially_paid`
-- `payment.captured`
-- `order.paid`
 
-Razorpay webhook requests are verified against their raw request body and the stored per-freelancer webhook secret. Duplicate event IDs are ignored.
+Razorpay webhook requests are verified against their raw request body and the stored per-freelancer webhook secret. Duplicate event IDs are ignored. For this first release, BillChaser processes the two payment-link events above and fetches the link's authoritative captured `payments[]` list to reconcile each instalment. Other Razorpay event types are acknowledged but not used to update invoices.
 
 ### Creating a payment link
 
