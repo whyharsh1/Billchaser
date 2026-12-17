@@ -178,7 +178,7 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
         const nextLine = lines[index + 1] || "";
         if (
           nextLine &&
-          !/^(invoice|date|due date|bill to|ship to|subtotal|tax|total)\\b/i.test(
+          !/^(invoice|date|due date|bill to|ship to|subtotal|tax|total)\b/i.test(
             nextLine
           )
         ) {
@@ -191,18 +191,18 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
 
     function normalizeDate(value: string): string {
       const candidate = value.match(
-        /(?:\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}[-/.]\\d{2,4}|[A-Za-z]{3,9}\\s+\\d{1,2},?\\s+\\d{4})/
+        /(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/
       )?.[0];
 
       if (!candidate) return "";
 
-      const iso = candidate.match(/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$/);
+      const iso = candidate.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
       if (iso) {
         return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
       }
 
       const numeric = candidate.match(
-        /^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{2,4})$/
+        /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/
       );
       if (numeric) {
         const first = Number(numeric[1]);
@@ -238,20 +238,20 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
 
     const amountLine =
       lines.find((line) =>
-        /(?:amount\\s+due|balance\\s+due|total\\s+due|grand\\s+total|invoice\\s+total|total\\s+amount)\\b/i.test(
+        /(?:amount\s+due|balance\s+due|total\s+due|grand\s+total|invoice\s+total|total\s+amount)\b/i.test(
           line
         )
       ) ||
-      lines.find((line) => /^total\\b/i.test(line)) ||
+      lines.find((line) => /^total\b/i.test(line)) ||
       "";
 
     const amountMatch = amountLine.match(
-      /(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])?\\s*([0-9][0-9,]*(?:\\.\\d{1,2})?)\\s*(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)?/i
+      /(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])?\s*([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)?/i
     );
     const amount = amountMatch?.[1]?.replace(/,/g, "") || "";
 
     const currencyMatch = text.match(
-      /\\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\\b/i
+      /\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\b/i
     );
     const currencySymbol = amountLine.match(/[$€£₹]/)?.[0];
     const currency =
@@ -264,14 +264,14 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
             ? "GBP"
             : "USD");
 
-    const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i);
+    const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
     const billToIndex = lines.findIndex((line) =>
-      /^(?:bill to|billed to|customer|client)\\b/i.test(line)
+      /^(?:bill to|billed to|customer|client)\b/i.test(line)
     );
     let customerName = "";
     if (billToIndex >= 0) {
       const heading = lines[billToIndex].replace(
-        /^(?:bill to|billed to|customer|client)(?:\\s+name)?\\s*[:#-]?\\s*/i,
+        /^(?:bill to|billed to|customer|client)(?:\s+name)?\s*[:#-]?\s*/i,
         ""
       );
       customerName =
@@ -281,7 +281,7 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
     }
     if (
       customerName &&
-      /^(?:address|email|phone|tax|gst|vat)\\b/i.test(customerName)
+      /^(?:address|email|phone|tax|gst|vat)\b/i.test(customerName)
     ) {
       customerName = "";
     }
