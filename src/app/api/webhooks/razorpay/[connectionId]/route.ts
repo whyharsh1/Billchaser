@@ -123,7 +123,7 @@ export async function POST(
           : "";
     const referenceId = String(paymentLink?.reference_id || "");
     const invoiceNumber = String(razorpayInvoice?.invoice_number || "");
-    const descriptionInvoiceNumber = payment.description?.match(/(?:invoice|inv)\\s*(?:number|no\\.?|#)?\\s*[:#-]?\\s*([a-zA-Z0-9/_-]+)/i)?.[1] || "";
+    const descriptionInvoiceNumber = payment.description?.match(/(?:invoice|inv)\s*(?:number|no\.?|#)?\s*[:#-]?\s*([a-zA-Z0-9/_-]+)/i)?.[1] || "";
 
     let invoice: { id: string; amount: number; currency: string; invoice_number: string } | null = null;
 
