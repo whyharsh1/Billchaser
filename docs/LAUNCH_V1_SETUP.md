@@ -127,11 +127,11 @@ From the Windows project folder:
 ```powershell
 git checkout launch-reliability-v1
 git pull --ff-only
-npm.cmd ci
+npm.cmd install
 npm.cmd run build
 ```
 
-If `npm ci` reports a package-lock mismatch, stop and share the complete terminal error before running deployment. Do not deploy until the build succeeds.
+The install step updates and validates the PDF.js package-lock metadata on your machine. If it fails, stop and share the complete terminal error before running deployment. Do not deploy until the build succeeds.
 
 ## 6. Required test matrix
 
