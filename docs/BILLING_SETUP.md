@@ -28,8 +28,8 @@ The unique index on `billing_subscriptions(user_id)` assumes there is one subscr
 ## 2. Create recurring TEST products in Dodo
 
 In the Dodo Payments **Test Mode** dashboard, create two products:
-1. Monthly subscription product: USD $5, recurring every 1 month.
-2. Annual subscription product: USD $50, recurring every 1 year.
+1. Monthly subscription product: USD $9, recurring every 1 month.
+2. Annual subscription product: USD $89, recurring every 1 year.
 
 Make each product a **Subscription** product, not a one-time product. Use a long subscription period / no near-term fixed end so the subscription continues renewing. Dodo's guidance recommends a long subscription period for ongoing SaaS plans.
 
