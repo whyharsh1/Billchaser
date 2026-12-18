@@ -423,7 +423,7 @@ export async function POST(request: Request) {
           cancel_at_period_end: Boolean(data.cancel_at_next_billing_date),
           intro_offer_applied: false,
           intro_price: null,
-          renewal_price: planInterval === "monthly" ? 5 : 50,
+          renewal_price: planInterval === "monthly" ? 9 : 89,
           currency: data.currency || "USD",
           first_paid_at: firstPaidAt,
           provider: "dodo",

@@ -18,6 +18,7 @@ type Invoice = {
   issue_date: string;
   due_date: string;
   status: string;
+  paid_total?: number;
 };
 
 function getTodayString() {
@@ -38,15 +39,23 @@ function getDaysUntilDue(dueDate: string) {
 }
 
 function getInvoiceStatus(invoice: Invoice) {
-  if (invoice.status?.toLowerCase() === "paid") return "Paid";
+  const total = Number(invoice.amount || 0);
+  const paid = Number(invoice.paid_total || 0);
+  const remaining = Math.max(0, total - paid);
 
+  if (
+    invoice.status?.toLowerCase() === "paid" ||
+    (total > 0 && remaining <= 0.000001)
+  ) return "Paid";
+
+  const partiallyPaid = paid > 0 && remaining > 0.000001;
   const difference = getDaysUntilDue(invoice.due_date);
 
-  if (difference === null) return "Unpaid";
-  if (difference < 0) return "Overdue";
-  if (difference <= 3) return "Due Soon";
+  if (difference === null) return partiallyPaid ? "Partially Paid" : "Unpaid";
+  if (difference < 0) return partiallyPaid ? "Partially Paid · Overdue" : "Overdue";
+  if (difference <= 3) return partiallyPaid ? "Partially Paid · Due Soon" : "Due Soon";
 
-  return "Unpaid";
+  return partiallyPaid ? "Partially Paid" : "Unpaid";
 }
 
 function getDueText(dueDate: string) {
@@ -71,20 +80,33 @@ function formatAmount(amount: number, currency: string) {
   }
 }
 
-function getCurrencyTotals(invoices: Invoice[]) {
+function getCurrencyTotals(
+  invoices: Invoice[],
+  mode: "invoiced" | "collected" | "remaining" = "invoiced"
+) {
   const totals: Record<string, number> = {};
 
   invoices.forEach((invoice) => {
     const currency = invoice.currency || "USD";
-    totals[currency] =
-      (totals[currency] || 0) + Number(invoice.amount || 0);
+    const total = Number(invoice.amount || 0);
+    const paid = Math.min(total, Number(invoice.paid_total || 0));
+    const amount =
+      mode === "remaining"
+        ? Math.max(0, total - paid)
+        : mode === "collected"
+          ? paid
+          : total;
+    totals[currency] = (totals[currency] || 0) + amount;
   });
 
   return Object.entries(totals);
 }
 
-function formatCurrencyTotals(invoices: Invoice[]) {
-  const totals = getCurrencyTotals(invoices);
+function formatCurrencyTotals(
+  invoices: Invoice[],
+  mode: "invoiced" | "collected" | "remaining" = "invoiced"
+) {
+  const totals = getCurrencyTotals(invoices, mode);
 
   if (totals.length === 0) return ["0"];
 
@@ -98,7 +120,11 @@ function getStatusStyle(status: string) {
     case "Paid":
       return "border-emerald-400/20 bg-emerald-400/10 text-emerald-300";
     case "Overdue":
+    case "Partially Paid · Overdue":
       return "border-rose-400/20 bg-rose-400/10 text-rose-300";
+    case "Partially Paid":
+    case "Partially Paid · Due Soon":
+      return "border-amber-400/20 bg-amber-400/10 text-amber-300";
     case "Due Soon":
       return "border-amber-400/20 bg-amber-400/10 text-amber-300";
     default:
@@ -143,8 +169,35 @@ export default function Dashboard() {
         return;
       }
 
-      setInvoices((data || []) as Invoice[]);
-      setMessage("");
+      const loadedInvoices = (data || []) as Invoice[];
+      const invoiceIds = loadedInvoices.map((invoice) => invoice.id);
+      let totals: Record<string, number> = {};
+
+      if (invoiceIds.length > 0) {
+        const { data: paymentRows, error: paymentTotalsError } = await supabase
+          .from("payments")
+          .select("invoice_id, amount")
+          .eq("user_id", user.id)
+          .in("invoice_id", invoiceIds);
+
+        if (paymentTotalsError) {
+          console.error("Could not load dashboard payment totals:", paymentTotalsError);
+          setMessage("Invoices loaded, but payment totals could not be refreshed. Please refresh the dashboard.");
+        } else {
+          totals = (paymentRows || []).reduce<Record<string, number>>((acc, payment) => {
+            acc[payment.invoice_id] = (acc[payment.invoice_id] || 0) + Number(payment.amount || 0);
+            return acc;
+          }, {});
+          setMessage("");
+        }
+      } else {
+        setMessage("");
+      }
+
+      setInvoices(loadedInvoices.map((invoice) => ({
+        ...invoice,
+        paid_total: totals[invoice.id] || 0,
+      })));
     } catch (error) {
       console.error("Dashboard loading error:", error);
       setMessage("Something went wrong while loading your dashboard.");
@@ -167,11 +220,11 @@ export default function Dashboard() {
   );
 
   const overdueInvoices = invoices.filter(
-    (invoice) => getInvoiceStatus(invoice) === "Overdue"
+    (invoice) => ["Overdue", "Partially Paid · Overdue"].includes(getInvoiceStatus(invoice))
   );
 
   const dueSoonInvoices = invoices.filter(
-    (invoice) => getInvoiceStatus(invoice) === "Due Soon"
+    (invoice) => ["Due Soon", "Partially Paid · Due Soon"].includes(getInvoiceStatus(invoice))
   );
 
   const summary = [
@@ -183,7 +236,8 @@ export default function Dashboard() {
     },
     {
       label: "Total collected",
-      invoices: paidInvoices,
+      // Include partial instalments as cash collected, not only fully paid invoices.
+      invoices,
       color: "text-white",
       icon: "✓",
     },
@@ -223,6 +277,11 @@ export default function Dashboard() {
       label: "Overdue invoices",
       value: overdueInvoices.length,
       color: "text-rose-300",
+    },
+    {
+      label: "Partially paid",
+      value: invoices.filter((invoice) => getInvoiceStatus(invoice).startsWith("Partially Paid")).length,
+      color: "text-amber-300",
     },
   ];
 
@@ -345,7 +404,14 @@ export default function Dashboard() {
                   </div>
 
                   <div className={`relative mt-7 space-y-2 text-2xl font-extrabold ${item.color}`}>
-                    {formatCurrencyTotals(item.invoices).map((amount, index) => (
+                    {formatCurrencyTotals(
+                      item.invoices,
+                      item.label === "Total collected"
+                        ? "collected"
+                        : item.label === "Outstanding" || item.label === "Overdue amount"
+                          ? "remaining"
+                          : "invoiced"
+                    ).map((amount, index) => (
                       <p key={index}>{amount}</p>
                     ))}
                   </div>
@@ -413,7 +479,7 @@ export default function Dashboard() {
                       <tr>
                         <th className="p-5">Customer</th>
                         <th className="p-5">Invoice</th>
-                        <th className="p-5">Amount</th>
+                        <th className="p-5">Balance due</th>
                         <th className="p-5">Due date</th>
                         <th className="p-5">Status</th>
                       </tr>
@@ -441,11 +507,18 @@ export default function Dashboard() {
                               {invoice.invoice_number}
                             </td>
 
-                            <td className="p-5 font-bold text-white">
-                              {formatAmount(
-                                Number(invoice.amount),
-                                invoice.currency
-                              )}
+                            <td className="p-5">
+                              <p className="font-bold text-white">
+                                {formatAmount(
+                                  Math.max(0, Number(invoice.amount || 0) - Number(invoice.paid_total || 0)),
+                                  invoice.currency
+                                )}
+                              </p>
+                              {Number(invoice.paid_total || 0) > 0 && status !== "Paid" ? (
+                                <p className="mt-1 text-xs text-violet-100/45">
+                                  {formatAmount(Number(invoice.paid_total || 0), invoice.currency)} received
+                                </p>
+                              ) : null}
                             </td>
 
                             <td className="p-5">
