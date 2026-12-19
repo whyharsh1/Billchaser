@@ -334,7 +334,7 @@ export default function Dashboard() {
   Email Management
 </Link>
             <Link href="/reminder-history" className={navClass}>
-              Email Activity
+              Email Reminder History
             </Link>
             <Link href="/account" className={navClass}>
               My Account
