@@ -520,7 +520,7 @@ function InvoiceDetailsContent() {
               href="/reminder-history"
               className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
             >
-              Email Activity
+              Email Reminder History
             </Link>
             <Link
               href="/pricing"
