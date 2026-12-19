@@ -96,6 +96,16 @@ Apply this migration to a staging Supabase project first:
 
 `supabase/migrations/20261217_razorpay_payment_reconciliation.sql`
 
+### Email reminder history
+
+BillChaser reuses the existing `reminder_logs` table for manual and scheduled email activity. The history API scopes every query to the authenticated user and, when requested, to one invoice. The invoice details page includes an **Email Reminder History** panel, and the dashboard navigation opens the account-wide **Email Activity** page.
+
+Apply this migration to the staging Supabase project before testing the history UI:
+
+`supabase/migrations/20261219_email_reminder_history.sql`
+
+The history stores the rendered email subject and text content, the recipient address, reminder type, send timestamp, Resend message ID and failure reason. **Sent to Resend** means Resend accepted the send request; it is not a confirmed inbox delivery. Delivery and bounce webhooks are not part of this feature.
+
 ## 3. Dodo subscription billing
 
 Apply and test the existing Dodo migration on a staging Supabase project before the live database:
@@ -153,6 +163,13 @@ The install step updates and validates the PDF.js package-lock metadata on your 
 - A payment for one freelancer cannot update another freelancer's invoice.
 - Old payment links are not left active when the remaining balance changes.
 - Manual reminder and scheduled reminder email use the remaining amount and include an active Razorpay payment link, if present.
+
+### Email reminder history
+- A manual reminder appears against the correct invoice with recipient, time, subject and saved message content.
+- A scheduled reminder appears in the same history.
+- Failed attempts show the error reason.
+- The account-wide Email Activity page shows only records belonging to the signed-in user.
+- The UI describes successful sends as accepted by Resend, not as delivered to the inbox.
 
 ### Dodo
 - New monthly and annual checkout use the new $9/$89 TEST products.

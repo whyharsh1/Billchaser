@@ -333,6 +333,9 @@ export default function Dashboard() {
             <Link href="/settings/email" className={navClass}>
   Email Management
 </Link>
+            <Link href="/email-activity" className={navClass}>
+              Email Activity
+            </Link>
             <Link href="/account" className={navClass}>
               My Account
             </Link>
