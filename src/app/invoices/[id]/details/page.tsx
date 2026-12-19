@@ -517,7 +517,7 @@ function InvoiceDetailsContent() {
               My Invoices
             </Link>
             <Link
-              href="/email-activity"
+              href="/reminder-history"
               className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
             >
               Email Activity
@@ -888,10 +888,10 @@ function InvoiceDetailsContent() {
             />
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/email-activity"
+                href="/reminder-history"
                 className="rounded-xl border border-violet-300/20 px-4 py-2.5 text-xs font-semibold text-violet-100 hover:bg-white/[0.05]"
               >
-                All email activity
+                All reminder history
               </Link>
               <button
                 type="button"

@@ -98,7 +98,7 @@ Apply this migration to a staging Supabase project first:
 
 ### Email reminder history
 
-BillChaser reuses the existing `reminder_logs` table for manual and scheduled email activity. The history API scopes every query to the authenticated user and, when requested, to one invoice. The invoice details page includes an **Email Reminder History** panel, and the dashboard navigation opens the account-wide **Email Activity** page.
+BillChaser reuses the existing `reminder_logs` table for manual and scheduled email activity. The history API scopes every query to the authenticated user and, when requested, to one invoice. The invoice details page includes an **Email Reminder History** panel, and the dashboard navigation opens the account-wide **Email Reminder History** page.
 
 Apply this migration to the staging Supabase project before testing the history UI:
 
