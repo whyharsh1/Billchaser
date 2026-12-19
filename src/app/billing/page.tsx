@@ -253,7 +253,7 @@ export default function BillingPage() {
                     : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05]"}
                 >
                   <span className="text-sm font-semibold text-violet-200">Monthly</span>
-                  <span className="mt-2 block text-4xl font-black">$5</span>
+                  <span className="mt-2 block text-4xl font-black">$9</span>
                   <span className="text-xs text-violet-100/50">per month</span>
                 </button>
                 <button
@@ -264,8 +264,8 @@ export default function BillingPage() {
                     : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05]"}
                 >
                   <span className="text-sm font-semibold text-violet-200">Annual · Best value</span>
-                  <span className="mt-2 block text-4xl font-black">$50</span>
-                  <span className="text-xs text-violet-100/50">per year · save $10</span>
+                  <span className="mt-2 block text-4xl font-black">$89</span>
+                  <span className="text-xs text-violet-100/50">per year · save $19</span>
                 </button>
               </div>
               <button
