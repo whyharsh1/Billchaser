@@ -6,20 +6,63 @@ import { hasBillingAccess } from "../../../lib/billing-access";
 
 async function authenticateUser(request: Request) {
   const authorization = request.headers.get("authorization") || "";
-  const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  const accessToken = authorization.startsWith("Bearer ")
+    ? authorization.slice(7)
+    : "";
 
-  if (!accessToken) return { user: null, error: "Please log in again." };
-
-  const {
-    data: { user },
-    error,
-  } = await supabaseAdmin.auth.getUser(accessToken);
-
-  if (error || !user) {
-    return { user: null, error: "Your session is invalid. Please log in again." };
+  if (!accessToken) {
+    return { user: null, error: "Please log in again." };
   }
 
-  return { user, error: null };
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !publishableKey) {
+    console.error("Supabase authentication configuration is missing.");
+    return { user: null, error: "Server configuration error." };
+  }
+
+  try {
+    const response = await fetch(
+      `${supabaseUrl.replace(/\/+$/, "")}/auth/v1/user`,
+      {
+        method: "GET",
+        headers: {
+          apikey: publishableKey,
+          Authorization: `Bearer ${accessToken}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || !result.id) {
+      console.error("DIRECT SUPABASE AUTH ERROR:", {
+        status: response.status,
+        message: result.message || result.msg || null,
+        hint: result.hint || null,
+      });
+
+      return {
+        user: null,
+        error: "Your session is invalid. Please log in again.",
+      };
+    }
+
+    return { user: result, error: null };
+  } catch (error) {
+    console.error(
+      "DIRECT SUPABASE AUTH CONNECTION ERROR:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
+
+    return {
+      user: null,
+      error: "Unable to verify your session.",
+    };
+  }
 }
 
 export async function GET(request: Request) {
@@ -74,13 +117,29 @@ export async function GET(request: Request) {
       },
       { headers: { "Cache-Control": "no-store" } }
     );
-  } catch (error) {
-    console.error("Subscription GET error:", error);
-    return NextResponse.json(
-      { error: "Unable to retrieve subscription details." },
-      { status: 500, headers: { "Cache-Control": "no-store" } }
-    );
-  }
+   } catch (error) {
+  const e = error as {
+    message?: string;
+    code?: string;
+    details?: string;
+    hint?: string;
+  };
+
+  console.error(
+    "SUBSCRIPTION GET ERROR " +
+      JSON.stringify({
+        message: e?.message ?? String(error),
+        code: e?.code ?? null,
+        details: e?.details ?? null,
+        hint: e?.hint ?? null,
+      })
+  );
+
+  return NextResponse.json(
+    { error: "Unable to retrieve subscription details." },
+    { status: 500, headers: { "Cache-Control": "no-store" } }
+  );
+}
 }
 
 export async function POST(request: Request) {

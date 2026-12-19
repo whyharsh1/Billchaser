@@ -43,6 +43,12 @@ export default function SubscriptionGate({ children }: { children: ReactNode }) 
         router.replace("/login?next=" + next);
         return;
       }
+      // Allow signed-in users to test protected pages locally.
+// Production subscription checks remain unchanged.
+if (process.env.NODE_ENV === "development") {
+  if (!cancelled) setState("allowed");
+  return;
+}
 
       try {
         const response = await fetch("/api/billing/subscription", {

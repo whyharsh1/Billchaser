@@ -72,17 +72,24 @@ type PdfJsDocument = {
   getPage(pageNumber: number): Promise<{
     getTextContent(): Promise<{ items: PdfJsTextItem[] }>;
   }>;
+};
+
+type PdfJsLoadingTask = {
+  promise: Promise<PdfJsDocument>;
   destroy(): Promise<void>;
 };
 
 type PdfJsModule = {
   GlobalWorkerOptions: { workerSrc: string };
-  getDocument(options: { data: Uint8Array; isEvalSupported: boolean }): {
-    promise: Promise<PdfJsDocument>;
-  };
+  getDocument(options: {
+    data: Uint8Array;
+    isEvalSupported: boolean;
+  }): PdfJsLoadingTask;
 };
 
 type ExtractedPdfInvoice = {
+   issuerName: string;
+  issuerEmail: string;
   customerName: string;
   customerEmail: string;
   invoiceNumber: string;
@@ -106,12 +113,13 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
   ).toString();
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const document = await pdfjs.getDocument({
-    data: bytes,
-    isEvalSupported: false,
-  }).promise;
+ const loadingTask = pdfjs.getDocument({
+  data: bytes,
+  isEvalSupported: false,
+});
 
-  try {
+try {
+  const document = await loadingTask.promise;
     const pageTexts: string[] = [];
     const pageLimit = Math.min(document.numPages, 12);
 
@@ -230,38 +238,90 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
       return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
     }
 
+   const emailRegex =
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+
+const fromIndex = lines.findIndex((line) =>
+  /^from\b/i.test(line)
+);
+
+const issuerBlock =
+  fromIndex >= 0
+    ? lines.slice(fromIndex + 1, fromIndex + 9)
+    : [];
+
+const issuerEmail =
+  issuerBlock.join(" ").match(emailRegex)?.[0] || "";
+
+const issuerName =
+  issuerBlock.find(
+    (line) =>
+      line &&
+      !/^email\b/i.test(line) &&
+      !emailRegex.test(line)
+  ) || "";
     const invoiceNumber =
       findValue("(?:invoice\\s*(?:number|no\\.?|#|id)|inv\\s*#?)").match(
         /[A-Za-z0-9][A-Za-z0-9/_-]*/
       )?.[0] || "";
 
-    const amountLine =
-      lines.find((line) =>
-        /(?:amount\s+due|balance\s+due|total\s+due|grand\s+total|invoice\s+total|total\s+amount)\b/i.test(
-          line
-        )
-      ) ||
-      lines.find((line) => /^total\b/i.test(line)) ||
-      "";
+  const invoiceAmountIndex = lines.findIndex((line) =>
+  /^invoice\s+amount$/i.test(line)
+);
 
-    const amountMatch = amountLine.match(
-      /(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])?\s*([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)?/i
-    );
-    const amount = amountMatch?.[1]?.replace(/,/g, "") || "";
+const amountLabelRegex =
+  /\b(?:invoice\s+amount|amount\s+due|balance\s+due|total\s+due|grand\s+total|invoice\s+total|total\s+amount)\b/i;
 
-    const currencyMatch = text.match(
-      /\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\b/i
-    );
-    const currencySymbol = amountLine.match(/[$€£₹]/)?.[0];
-    const currency =
-      currencyMatch?.[1]?.toUpperCase() ||
-      (currencySymbol === "₹"
-        ? "INR"
-        : currencySymbol === "€"
-          ? "EUR"
-          : currencySymbol === "£"
-            ? "GBP"
-            : "USD");
+const amountLabelIndex = lines.findIndex((line) =>
+  amountLabelRegex.test(line)
+);
+
+const fallbackAmountIndex = lines.findIndex((line) =>
+  /^(?:total|grand total)\b/i.test(line)
+);
+
+const amountIndex =
+  invoiceAmountIndex >= 0
+    ? invoiceAmountIndex
+    : amountLabelIndex >= 0
+      ? amountLabelIndex
+      : fallbackAmountIndex;
+
+const amountContext =
+  amountIndex >= 0
+    ? [
+        lines[amountIndex],
+        ...lines.slice(amountIndex + 1, amountIndex + 4),
+      ].join(" ")
+    : "";
+
+const currencyAmountMatch = amountContext.match(
+  /(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i
+);
+
+const decimalAmountMatch = amountContext.match(
+  /\b([0-9][0-9,]*\.\d{2})\b/
+);
+
+const amount =
+  (currencyAmountMatch?.[1] || decimalAmountMatch?.[1] || "")
+    .replace(/,/g, "");
+
+const currencyMatch =
+  amountContext.match(/\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\b/i) ||
+  text.match(/\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\b/i);
+
+const currencySymbol = amountContext.match(/[$€£₹]/)?.[0];
+
+const currency =
+  currencyMatch?.[1]?.toUpperCase() ||
+  (currencySymbol === "₹"
+    ? "INR"
+    : currencySymbol === "€"
+      ? "EUR"
+      : currencySymbol === "£"
+        ? "GBP"
+        : "USD");
 
     const billToIndex = lines.findIndex((line) =>
       /^(?:bill to|billed to|customer|client)\b/i.test(line)
@@ -290,22 +350,24 @@ async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
       customerName = "";
     }
 
-    return {
-      customerName,
-      customerEmail: emailMatch?.[0] || "",
-      invoiceNumber,
-      amount,
-      currency,
-      issueDate: normalizeDate(
-        findValue("(?:invoice\\s+date|issue\\s+date|date\\s+issued)")
-      ),
-      dueDate: normalizeDate(
-        findValue("(?:due\\s+date|payment\\s+due|due\\s+by)")
-      ),
-    };
-  } finally {
-    await document.destroy();
-  }
+  return {
+  issuerName,
+  issuerEmail,
+  customerName,
+  customerEmail: emailMatch?.[0] || "",
+  invoiceNumber,
+  amount,
+  currency,
+  issueDate: normalizeDate(
+    findValue("(?:invoice\\s+date|issue\\s+date|date\\s+issued|issued)")
+  ),
+  dueDate: normalizeDate(
+    findValue("(?:payment\\s+due\\s+date|due\\s+date|payment\\s+due|due\\s+by|due)")
+  ),
+};
+} finally {
+  await loadingTask.destroy();
+}
 }
 
 export default function NewInvoice() {
@@ -452,6 +514,13 @@ export default function NewInvoice() {
 
     try {
       const extracted = await readInvoicePdf(file);
+      if (extracted.issuerName || extracted.issuerEmail) {
+  setIssuer((previous) => ({
+    ...previous,
+    business_name: extracted.issuerName || previous.business_name,
+    business_email: extracted.issuerEmail || previous.business_email,
+  }));
+}
 
       if (extracted.customerName) setCustomerName(extracted.customerName);
       if (extracted.customerEmail) setCustomerEmail(extracted.customerEmail);
