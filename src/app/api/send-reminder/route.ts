@@ -33,6 +33,13 @@ function renderSubject(template: string, values: Record<string, string>) {
   });
 }
 
+function renderHistoryBody(template: string, values: Record<string, string>) {
+  return template.replace(/\{\{([a-z_]+)\}\}/gi, (match, key: string) => {
+    const value = values[key.toLowerCase()];
+    return value === undefined ? match : value;
+  });
+}
+
 export async function POST(request: Request) {
   let logId: string | null = null;
 
@@ -223,11 +230,29 @@ export async function POST(request: Request) {
 
     const subject = renderSubject(String(template.subject), values);
     const emailBody = renderTemplate(String(template.body), values);
+    const historyBody = renderHistoryBody(String(template.body), values);
+    const emailHistoryBody = [
+      historyBody,
+      activePaymentLink?.short_url
+        ? `Pay invoice securely: ${activePaymentLink.short_url}`
+        : "",
+    ].filter(Boolean).join("\n\n");
+
+    const { error: historyContentError } = await supabaseAdmin
+      .from("reminder_logs")
+      .update({
+        email_subject: subject,
+        email_body: emailHistoryBody,
+      })
+      .eq("id", logId)
+      .eq("user_id", user.id);
+
+    if (historyContentError) throw historyContentError;
 
     const resend = new Resend(apiKey);
 
     const { data, error } = await resend.emails.send({
-      from: "BillChaser <onboarding@resend.dev>",
+      from: "BillChaser Reminders <reminders@mail.billchaser.net>",
       to: [invoice.customer_email],
       subject,
       html: `
@@ -285,7 +310,8 @@ export async function POST(request: Request) {
           error_message: errorMessage,
           claimed_at: null,
         })
-        .eq("id", logId);
+        .eq("id", logId)
+        .eq("user_id", user.id);
     }
 
     return NextResponse.json(

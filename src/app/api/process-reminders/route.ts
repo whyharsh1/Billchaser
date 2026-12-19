@@ -83,6 +83,13 @@ function renderSubject(template: string, values: Record<string, string>) {
   });
 }
 
+function renderHistoryBody(template: string, values: Record<string, string>) {
+  return template.replace(/\{\{([a-z_]+)\}\}/gi, (match, key: string) => {
+    const value = values[key.toLowerCase()];
+    return value === undefined ? match : value;
+  });
+}
+
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const apiKey = process.env.RESEND_API_KEY;
@@ -368,13 +375,31 @@ export async function GET(request: Request) {
             values
           );
 
-          const body = renderBody(
-            String(template.body || "Please arrange payment for your outstanding balance."),
-            values
+          const templateBody = String(
+            template.body || "Please arrange payment for your outstanding balance."
           );
+          const body = renderBody(templateBody, values);
+          const historyBody = renderHistoryBody(templateBody, values);
+          const emailHistoryBody = [
+            historyBody,
+            activePaymentLink?.short_url
+              ? `Pay invoice securely: ${activePaymentLink.short_url}`
+              : "",
+          ].filter(Boolean).join("\n\n");
+
+          const { error: historyContentError } = await supabaseAdmin
+            .from("reminder_logs")
+            .update({
+              email_subject: subject,
+              email_body: emailHistoryBody,
+            })
+            .eq("id", logId)
+            .eq("user_id", invoice.user_id);
+
+          if (historyContentError) throw historyContentError;
 
           const { data, error } = await resend.emails.send({
-            from: "BillChaser <onboarding@resend.dev>",
+            from: "BillChaser Reminders <reminders@mail.billchaser.net>",
             to: [invoice.customer_email],
             subject,
             html: `
