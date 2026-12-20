@@ -15,6 +15,7 @@ type SubscriptionData = {
   current_period_end?: string | null;
   cancel_at_period_end?: boolean | null;
   provider_customer_id?: string | null;
+  provider_subscription_id?: string | null;
 };
 
 type BillingResponse = {
@@ -191,7 +192,9 @@ export default function BillingPage() {
             {currentIsTrial ? (
               <p className="mt-5 text-sm leading-6 text-violet-100/75">
                 Your free trial ends on <strong className="text-white">{formatDate(subscription.trial_ends_at)}</strong>.
-                Your payment method will be charged the selected recurring plan price after the trial unless you cancel before that date.
+                {subscription.provider_subscription_id
+                  ? "Your linked Dodo subscription will renew at the selected plan price after the trial unless you cancel before that date."
+                  : "This trial is not linked to a Dodo subscription. BillChaser cannot confirm an automatic renewal or payment method for this trial; contact support before the trial ends."}
               </p>
             ) : (
               <p className="mt-5 text-sm leading-6 text-violet-100/75">
