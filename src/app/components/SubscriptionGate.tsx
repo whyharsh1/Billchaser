@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "../lib/supabase";
 
@@ -23,7 +23,6 @@ function requiresSubscription(pathname: string) {
 export default function SubscriptionGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<AccessState>("checking");
 
   useEffect(() => {
@@ -36,15 +35,21 @@ export default function SubscriptionGate({ children }: { children: ReactNode }) 
 
     async function checkAccess() {
       setState("checking");
-      const { data: { session } } = await supabase.auth.getSession();
-
-      if (!session?.user || !session.access_token) {
-        const next = encodeURIComponent(pathname);
-        router.replace("/login?next=" + next);
-        return;
-      }
 
       try {
+        // Create the browser client only in the browser effect, not during
+        // Next.js server prerendering of this client component.
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!session?.user || !session.access_token) {
+          const next = encodeURIComponent(pathname);
+          router.replace("/login?next=" + next);
+          return;
+        }
+
         const response = await fetch("/api/billing/subscription", {
           headers: { Authorization: "Bearer " + session.access_token },
           cache: "no-store",
@@ -55,7 +60,10 @@ export default function SubscriptionGate({ children }: { children: ReactNode }) 
           return;
         }
 
-        if (!response.ok) throw new Error("Billing access could not be verified.");
+        if (!response.ok) {
+          throw new Error("Billing access could not be verified.");
+        }
+
         const result = await response.json();
 
         if (cancelled) return;
@@ -76,14 +84,16 @@ export default function SubscriptionGate({ children }: { children: ReactNode }) 
     return () => {
       cancelled = true;
     };
-  }, [pathname, router, supabase]);
+  }, [pathname, router]);
 
   if (requiresSubscription(pathname) && state !== "allowed") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#16072f] px-5 text-white">
         <section className="w-full max-w-md rounded-3xl border border-violet-300/20 bg-white/[0.05] p-8 text-center">
           <h1 className="text-2xl font-bold">
-            {state === "error" ? "Unable to verify your plan" : "Checking your BillChaser plan"}
+            {state === "error"
+              ? "Unable to verify your plan"
+              : "Checking your BillChaser plan"}
           </h1>
           <p className="mt-3 text-sm leading-6 text-violet-100/65">
             {state === "error"
