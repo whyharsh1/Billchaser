@@ -132,7 +132,7 @@ export default function Home() {
               <span>✓ Easy invoice tracking</span>
               <span>✓ Automated reminders</span>
               <span>✓ Global businesses</span>
-              <span>✓ 7-day free trial</span>
+              <span>✓ Subscription plans opening soon</span>
               <span>✓ Plans from $9/month</span>
             </div>
           </div>
@@ -366,7 +366,7 @@ export default function Home() {
             <p className="text-xs font-bold tracking-[0.2em] text-violet-400">SIMPLE, TRANSPARENT PRICING</p>
             <h2 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Choose the plan that works for your business.</h2>
             <p className="mt-5 leading-7 text-white/55">
-              Start with a 7-day free trial, then choose the monthly or annual plan. Get invoice tracking, payment follow-ups and customer management in one place.
+              Choose monthly flexibility or annual savings. Get invoice tracking, payment follow-ups and customer management in one place. Subscription checkout will open once payment-provider verification is complete.
             </p>
           </div>
 
@@ -381,9 +381,9 @@ export default function Home() {
                 <li>✓ Email templates and activity tracking</li>
                 <li>✓ Multi-currency support</li>
               </ul>
-              <Link href="/billing?plan=monthly" className="mt-8 inline-flex w-full justify-center rounded-xl border border-violet-300/30 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500/15">
-                View monthly plan
-              </Link>
+              <button type="button" disabled aria-disabled="true" title="Subscription checkout is temporarily unavailable" className="mt-8 inline-flex w-full cursor-not-allowed justify-center rounded-xl border border-violet-300/20 px-5 py-3.5 text-sm font-bold text-white/50">
+                Subscriptions opening soon
+              </button>
             </div>
 
             <div className="relative rounded-2xl border border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-8 shadow-[0_0_45px_rgba(139,92,246,0.12)]">
@@ -397,14 +397,14 @@ export default function Home() {
                 <li>✓ Save $19 over the monthly plan</li>
                 <li>✓ No monthly renewal reminders</li>
               </ul>
-              <Link href="/billing?plan=annual" className="mt-8 inline-flex w-full justify-center rounded-xl bg-violet-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-violet-500">
-                View annual plan
-              </Link>
+              <button type="button" disabled aria-disabled="true" title="Subscription checkout is temporarily unavailable" className="mt-8 inline-flex w-full cursor-not-allowed justify-center rounded-xl bg-violet-600/45 px-5 py-3.5 text-sm font-bold text-white/60">
+                Subscriptions opening soon
+              </button>
             </div>
           </div>
 
           <p className="mt-8 text-center text-xs text-white/40">
-            A 7-day free trial is available once per account. A payment method is required at checkout; your selected plan renews after the trial unless cancelled before it ends.
+            Subscription checkout is temporarily unavailable while BillChaser completes payment-provider verification. The displayed prices are $9/month and $89/year; payments are not currently being accepted.
           </p>
           <p className="mt-3 text-center text-xs text-white/40">
             Interested in a brand partnership? <a href="https://mail.google.com/mail/?view=cm&fs=1&to=harshchaurasia076%40gmail.com&su=BillChaser%20Sponsorship%20Opportunity" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">Explore sponsorships</a>.
