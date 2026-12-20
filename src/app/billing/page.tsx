@@ -21,6 +21,7 @@ type BillingResponse = {
   hasSubscription: boolean;
   hasAccess: boolean;
   trialEligible: boolean;
+  checkoutEnabled: boolean;
   subscription: SubscriptionData | null;
 };
 
@@ -165,7 +166,7 @@ export default function BillingPage() {
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">BILLING & SUBSCRIPTION</p>
           <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Your BillChaser plan</h1>
           <p className="mt-4 text-violet-100/60">
-            Start with 7 days free. Your selected plan renews automatically after the trial unless you cancel before it ends.
+            Review your plan details and subscription status. New subscriptions will open once payment-provider verification is complete.
           </p>
         </section>
 
@@ -222,24 +223,41 @@ export default function BillingPage() {
         ) : (
           <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="rounded-3xl border border-emerald-300/20 bg-emerald-500/[0.08] p-7 sm:p-8">
-              <span className="inline-flex rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
-                {billing?.trialEligible ? "7 days free" : "Trial already used"}
-              </span>
-              <h2 className="mt-4 text-2xl font-bold">
-                {billing?.trialEligible
-                  ? "Your first 7 days are free."
-                  : "Continue with a paid subscription."}
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-violet-100/70">
-                {billing?.trialEligible
-                  ? "A payment method is collected securely by Dodo Payments at checkout. You will not be charged today; the selected plan renews automatically after the 7-day trial unless you cancel before it ends."
-                  : "This account has already used its one-time free trial. Dodo Payments will collect the selected recurring plan payment at checkout. You can manage or cancel the subscription through the customer portal."}
-              </p>
-              <p className="mt-5 text-xs leading-5 text-violet-100/45">
-                {billing?.trialEligible
-                  ? "No subscription charge is taken today. The recurring charge starts after the 7-day trial."
-                  : "The one-time trial has already been used on this account. No additional free trial will be added."}
-              </p>
+              {billing?.checkoutEnabled ? (
+                <>
+                  <span className="inline-flex rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
+                    {billing.trialEligible ? "7 days free" : "Trial already used"}
+                  </span>
+                  <h2 className="mt-4 text-2xl font-bold">
+                    {billing.trialEligible
+                      ? "Your first 7 days are free."
+                      : "Continue with a paid subscription."}
+                  </h2>
+                  <p className="mt-3 text-sm leading-6 text-violet-100/70">
+                    {billing.trialEligible
+                      ? "A payment method is collected securely by Dodo Payments at checkout. You will not be charged today; the selected plan renews automatically after the 7-day trial unless you cancel before it ends."
+                      : "This account has already used its one-time free trial. Dodo Payments will collect the selected recurring plan payment at checkout. You can manage or cancel the subscription through the customer portal."}
+                  </p>
+                  <p className="mt-5 text-xs leading-5 text-violet-100/45">
+                    {billing.trialEligible
+                      ? "No subscription charge is taken today. The recurring charge starts after the 7-day trial."
+                      : "The one-time trial has already been used on this account. No additional free trial will be added."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex rounded-full border border-violet-300/25 bg-violet-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-violet-200">
+                    Subscriptions opening soon
+                  </span>
+                  <h2 className="mt-4 text-2xl font-bold">We're preparing secure subscription checkout.</h2>
+                  <p className="mt-3 text-sm leading-6 text-violet-100/70">
+                    You can review the plans below, but new subscriptions and payments are not available yet while BillChaser completes payment-provider verification.
+                  </p>
+                  <p className="mt-5 text-xs leading-5 text-violet-100/45">
+                    Displayed prices are $9/month and $89/year. No payment will be collected at this time.
+                  </p>
+                </>
+              )}
             </div>
 
             <div className="rounded-3xl border border-violet-300/20 bg-white/[0.045] p-7 sm:p-8">
@@ -248,9 +266,10 @@ export default function BillingPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("monthly")}
+                  disabled={!billing?.checkoutEnabled}
                   className={selectedPlan === "monthly"
-                    ? "rounded-2xl border border-violet-300/60 bg-violet-500/20 p-5 text-left"
-                    : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05]"}
+                    ? "rounded-2xl border border-violet-300/60 bg-violet-500/20 p-5 text-left disabled:cursor-not-allowed disabled:opacity-60"
+                    : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-60"}
                 >
                   <span className="text-sm font-semibold text-violet-200">Monthly</span>
                   <span className="mt-2 block text-4xl font-black">$9</span>
@@ -259,9 +278,10 @@ export default function BillingPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("annual")}
+                  disabled={!billing?.checkoutEnabled}
                   className={selectedPlan === "annual"
-                    ? "rounded-2xl border border-violet-300/60 bg-violet-500/20 p-5 text-left"
-                    : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05]"}
+                    ? "rounded-2xl border border-violet-300/60 bg-violet-500/20 p-5 text-left disabled:cursor-not-allowed disabled:opacity-60"
+                    : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-60"}
                 >
                   <span className="text-sm font-semibold text-violet-200">Annual · Best value</span>
                   <span className="mt-2 block text-4xl font-black">$89</span>
@@ -271,17 +291,21 @@ export default function BillingPage() {
               <button
                 type="button"
                 onClick={startCheckout}
-                disabled={working}
+                disabled={working || !billing?.checkoutEnabled}
                 className="mt-6 w-full rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-600 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-violet-950/40 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {working
-                  ? "Preparing secure checkout..."
-                  : billing?.trialEligible
-                    ? "Continue to 7-day free trial →"
-                    : "Continue to secure checkout →"}
+                {!billing?.checkoutEnabled
+                  ? "Subscriptions opening soon"
+                  : working
+                    ? "Preparing secure checkout..."
+                    : billing.trialEligible
+                      ? "Continue to 7-day free trial →"
+                      : "Continue to secure checkout →"}
               </button>
               <p className="mt-4 text-center text-xs leading-5 text-violet-100/40">
-                Secure checkout is hosted by Dodo Payments. Your payment details are not stored by BillChaser.
+                {billing?.checkoutEnabled
+                  ? "Secure checkout is hosted by Dodo Payments. Your payment details are not stored by BillChaser."
+                  : "Subscription checkout is not available yet. No payment will be collected at this time."}
               </p>
             </div>
           </section>
