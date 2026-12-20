@@ -4,6 +4,26 @@ import { getDodoClient } from "../../../lib/dodo";
 import { BILLING_CONFIG, getPlanProductId, type BillingPlan } from "../../../lib/billing";
 import { hasBillingAccess } from "../../../lib/billing-access";
 
+function isDodoCheckoutEnabled() {
+  const configured = Boolean(
+    process.env.DODO_PAYMENTS_API_KEY &&
+      process.env.DODO_PAYMENTS_WEBHOOK_KEY &&
+      process.env.DODO_PRODUCT_ID_MONTHLY &&
+      process.env.DODO_PRODUCT_ID_ANNUAL
+  );
+
+  if (!configured) return false;
+
+  if (process.env.NODE_ENV === "production") {
+    return process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+  }
+
+  return (
+    process.env.DODO_PAYMENTS_ENVIRONMENT === "test_mode" ||
+    process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode"
+  );
+}
+
 async function authenticateUser(request: Request) {
   const authorization = request.headers.get("authorization") || "";
   const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
@@ -69,6 +89,7 @@ export async function GET(request: Request) {
         hasSubscription: Boolean(subscription),
         hasAccess,
         trialEligible: !trialAlreadyUsed,
+        checkoutEnabled: isDodoCheckoutEnabled(),
         subscription: subscription || null,
         trial: claimByUser || claimByEmail || null,
       },
@@ -100,6 +121,13 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: authError }, { status: 401 });
   if (!user.email) {
     return NextResponse.json({ error: "Your account must have a verified email address." }, { status: 400 });
+  }
+
+  if (!isDodoCheckoutEnabled()) {
+    return NextResponse.json(
+      { error: "Subscriptions are temporarily unavailable while BillChaser completes payment-provider verification." },
+      { status: 503 }
+    );
   }
 
   const plan = planInterval as BillingPlan;
