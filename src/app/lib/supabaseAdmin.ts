@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 let cachedSupabaseAdmin: SupabaseClient | null = null;
 
@@ -10,15 +11,25 @@ function cleanEnvironmentValue(value: string | undefined) {
     .trim();
 }
 
+function getRuntimeEnvironmentValue(name: string) {
+  try {
+    const env = getCloudflareContext().env as unknown as Record<string, unknown>;
+    const value = env[name];
+    if (typeof value === "string" && value.trim()) {
+      return cleanEnvironmentValue(value);
+    }
+  } catch {
+    // Fall back to process.env for local Node.js development.
+  }
+
+  return cleanEnvironmentValue(process.env[name]);
+}
+
 function getSupabaseAdmin() {
   if (cachedSupabaseAdmin) return cachedSupabaseAdmin;
 
-  const supabaseUrl = cleanEnvironmentValue(
-    process.env.NEXT_PUBLIC_SUPABASE_URL
-  );
-  const supabaseSecretKey = cleanEnvironmentValue(
-    process.env.SUPABASE_SECRET_KEY
-  );
+  const supabaseUrl = getRuntimeEnvironmentValue("NEXT_PUBLIC_SUPABASE_URL");
+  const supabaseSecretKey = getRuntimeEnvironmentValue("SUPABASE_SECRET_KEY");
 
   if (!supabaseUrl || !supabaseSecretKey) {
     throw new Error("Supabase server environment variables are missing.");
