@@ -12,6 +12,7 @@ const protectedPrefixes = [
   "/customers",
   "/settings",
   "/email-activity",
+  "/reminder-history",
 ];
 
 function requiresSubscription(pathname: string) {
