@@ -35,6 +35,8 @@ function renderSubject(template: string, values: Record<string, string>) {
 
 export async function POST(request: Request) {
   let logId: string | null = null;
+  let userId: string | null = null;
+
 
   try {
     const apiKey = process.env.RESEND_API_KEY;
@@ -69,14 +71,21 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+    userId = user.id;
 
-    const hasAccess = await getUserBillingAccess(user.id);
-    if (!hasAccess) {
-      return NextResponse.json(
-        { error: "Your free trial or subscription has ended. Choose a plan to send reminders." },
-        { status: 402 }
-      );
-    }
+   // Local development testing only.
+// Production continues to enforce subscription access.
+const hasAccess =
+  process.env.NODE_ENV === "development"
+    ? true
+    : await getUserBillingAccess(user.id);
+
+if (!hasAccess) {
+  return NextResponse.json(
+    { error: "Your free trial or subscription has ended. Choose a plan to send reminders." },
+    { status: 402 }
+  );
+}
 
     const body = await request.json();
     const invoiceId = String(body.invoiceId || "");
@@ -122,7 +131,8 @@ export async function POST(request: Request) {
       .from("payments")
       .select("amount")
       .eq("invoice_id", invoice.id)
-      .eq("user_id", user.id);
+      .eq("user_id", userId);
+
 
     if (paymentsError) throw paymentsError;
 
@@ -198,11 +208,24 @@ export async function POST(request: Request) {
 
     logId = claimedLogId;
 
+    const { data: activePaymentLink, error: paymentLinkError } = await supabaseAdmin
+      .from("invoice_payment_links")
+      .select("short_url")
+      .eq("user_id", user.id)
+      .eq("invoice_id", invoice.id)
+      .in("status", ["created", "partially_paid"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (paymentLinkError) throw paymentLinkError;
+
     const values: Record<string, string> = {
       customer_name: String(invoice.customer_name || "Customer"),
       invoice_number: String(invoice.invoice_number || ""),
-      amount: totalAmount.toFixed(2),
+      amount: remainingBalance.toFixed(2),
       remaining_balance: remainingBalance.toFixed(2),
+      invoice_amount: totalAmount.toFixed(2),
       currency: String(invoice.currency || "USD"),
       due_date: String(invoice.due_date),
       business_name: String(settings?.business_name || "BillChaser"),
@@ -220,6 +243,13 @@ export async function POST(request: Request) {
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;line-height:1.6;">
           ${emailBody}
+          ${activePaymentLink?.short_url ? `
+            <p style="margin:24px 0;">
+              <a href="${escapeHtml(activePaymentLink.short_url)}" style="display:inline-block;background:#1b48e8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">
+                Pay invoice securely
+              </a>
+            </p>
+          ` : ""}
         </div>
       `,
     });
@@ -257,7 +287,7 @@ export async function POST(request: Request) {
 
     console.error("Manual reminder error:", errorMessage);
 
-    if (logId) {
+    if (logId && userId) {
       await supabaseAdmin
         .from("reminder_logs")
         .update({
@@ -265,7 +295,8 @@ export async function POST(request: Request) {
           error_message: errorMessage,
           claimed_at: null,
         })
-        .eq("id", logId);
+              .eq("id", logId)
+        .eq("user_id", userId);
     }
 
     return NextResponse.json(
