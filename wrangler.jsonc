@@ -1,12 +1,15 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
+	"main": "cloudflare-worker.ts",
 	"name": "bill-chaser",
 	"compatibility_date": "2026-12-08",
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
+	"triggers": {
+		"crons": ["*/15 * * * *"]
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
@@ -25,12 +28,12 @@
 		"binding": "IMAGES"
 	},
 	"previews": {
-    "vars": {
-        "NEXT_PUBLIC_SUPABASE_URL": "https://tdgnetetjbylcqrzgqvw.supabase.co",
-        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkZ25ldGV0amJ5bGNxcnpncXZ3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NzUwMzgxOCwiZXhwIjoyMTEzMDc5ODE4fQ.Aa0Lay75ZKsKzDNhqYz9qqggcD61K1VfPjUGmV2r5x4"
-    },
-    "images": {
-        "binding": "IMAGES"
-    }
-}
+		"vars": {
+			"BILLCHASER_ENV": "preview",
+			"NEXT_PUBLIC_SUPABASE_URL": "https://tdgnetetjbylcqrzgqvw.supabase.co"
+		},
+		"images": {
+			"binding": "IMAGES"
+		}
+	}
 }
