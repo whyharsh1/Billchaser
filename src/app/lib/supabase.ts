@@ -8,6 +8,7 @@ function cleanEnvironmentValue(value: string | undefined) {
     .trim();
 }
 
+// Cloudflare must rebuild Preview after NEXT_PUBLIC_ build variables change.
 export function createClient() {
   const supabaseUrl = cleanEnvironmentValue(
     process.env.NEXT_PUBLIC_SUPABASE_URL
