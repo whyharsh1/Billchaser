@@ -9,6 +9,7 @@ type ReminderRuntimeEnv = {
   CRON_SECRET?: string;
   RESEND_API_KEY?: string;
   TEST_INVOICE_ID?: string;
+  BILLCHASER_ENV?: string;
 };
 
 function getReminderRuntimeEnv(): ReminderRuntimeEnv {
@@ -486,16 +487,39 @@ export async function GET(request: Request) {
       message: "Reminder processing completed.",
     });
   } catch (error) {
-    console.error("Automatic reminder error:", error);
+    const errorObject =
+      error && typeof error === "object"
+        ? (error as {
+            name?: string;
+            message?: string;
+            code?: string;
+            details?: string;
+            hint?: string;
+          })
+        : null;
+
+    const diagnostic = {
+      name: errorObject?.name ?? (error instanceof Error ? error.name : "UnknownError"),
+      message:
+        errorObject?.message ??
+        (error instanceof Error ? error.message : String(error)),
+      code: errorObject?.code ?? null,
+      details: errorObject?.details ?? null,
+      hint: errorObject?.hint ?? null,
+    };
+
+    console.error("Automatic reminder error details:", JSON.stringify(diagnostic));
+
+    const isPreview =
+      runtimeEnv.BILLCHASER_ENV === "preview" ||
+      process.env.BILLCHASER_ENV === "preview";
 
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unexpected reminder processing error.",
+        error: "Automatic reminder processing failed.",
+        ...(isPreview ? { diagnostic } : {}),
       },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
