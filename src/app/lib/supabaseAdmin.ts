@@ -1,20 +1,70 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-import { createClient } from "@supabase/supabase-js";
+let cachedSupabaseAdmin: SupabaseClient | null = null;
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
-
-if (!supabaseUrl || !supabaseSecretKey) {
-  throw new Error("Supabase server environment variables are missing.");
+function cleanEnvironmentValue(value: string | undefined) {
+  return (value ?? "")
+    .trim()
+    .replace(/^=\\s*/, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
 }
 
-export const supabaseAdmin = createClient(
-  supabaseUrl,
-  supabaseSecretKey,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
+function getRuntimeEnvironmentValue(name: string) {
+  try {
+    const env = getCloudflareContext().env as unknown as Record<string, unknown>;
+    const value = env[name];
+    if (typeof value === "string" && value.trim()) {
+      return cleanEnvironmentValue(value);
+    }
+  } catch {
+    // Fall back to process.env for local Node.js development.
   }
-);
+
+  return cleanEnvironmentValue(process.env[name]);
+}
+
+function getSupabaseAdmin() {
+  if (cachedSupabaseAdmin) return cachedSupabaseAdmin;
+
+  const supabaseUrl = getRuntimeEnvironmentValue("NEXT_PUBLIC_SUPABASE_URL");
+  const supabaseSecretKey = getRuntimeEnvironmentValue("SUPABASE_SECRET_KEY");
+
+  if (!supabaseUrl || !supabaseSecretKey) {
+    throw new Error("Supabase server environment variables are missing.");
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(supabaseUrl);
+  } catch {
+    throw new Error("Supabase URL is invalid. Check NEXT_PUBLIC_SUPABASE_URL.");
+  }
+
+  if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+    throw new Error("Supabase URL must use HTTP or HTTPS.");
+  }
+
+  cachedSupabaseAdmin = createClient(
+    parsedUrl.toString().replace(/\\/$/, ""),
+    supabaseSecretKey,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    }
+  );
+
+  return cachedSupabaseAdmin;
+}
+
+// Defer client creation until the API route runs inside the Worker request context.
+export const supabaseAdmin = new Proxy({} as SupabaseClient, {
+  get(_target, property) {
+    const client = getSupabaseAdmin();
+    const value = Reflect.get(client, property, client) as unknown;
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
