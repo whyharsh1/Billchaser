@@ -1,12 +1,15 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
+	"main": "cloudflare-worker.ts",
 	"name": "bill-chaser",
 	"compatibility_date": "2026-12-08",
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
+	"triggers": {
+		"crons": ["*/15 * * * *"]
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
@@ -23,5 +26,14 @@
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
+	},
+	"previews": {
+		"vars": {
+			"BILLCHASER_ENV": "preview",
+			"NEXT_PUBLIC_SUPABASE_URL": "https://tdgnetetjbylcqrzgqvw.supabase.co"
+		},
+		"images": {
+			"binding": "IMAGES"
+		}
 	}
 }
