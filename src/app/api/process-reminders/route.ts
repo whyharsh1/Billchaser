@@ -1,8 +1,30 @@
 
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { Resend } from "resend";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { hasBillingAccess } from "../../lib/billing-access";
+
+type ReminderRuntimeEnv = {
+  CRON_SECRET?: string;
+  RESEND_API_KEY?: string;
+  TEST_INVOICE_ID?: string;
+  BILLCHASER_ENV?: string;
+};
+
+function getReminderRuntimeEnv(): ReminderRuntimeEnv {
+  try {
+    return getCloudflareContext().env as unknown as ReminderRuntimeEnv;
+  } catch {
+    // Keep local Next.js development compatible outside a Cloudflare Worker.
+    return {
+      CRON_SECRET: process.env.CRON_SECRET,
+      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      TEST_INVOICE_ID: process.env.TEST_INVOICE_ID,
+      BILLCHASER_ENV: process.env.BILLCHASER_ENV,
+    };
+  }
+}
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => {
@@ -84,8 +106,9 @@ function renderSubject(template: string, values: Record<string, string>) {
 }
 
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-  const apiKey = process.env.RESEND_API_KEY;
+  const runtimeEnv = getReminderRuntimeEnv();
+  const cronSecret = runtimeEnv.CRON_SECRET || process.env.CRON_SECRET;
+  const apiKey = runtimeEnv.RESEND_API_KEY || process.env.RESEND_API_KEY;
 
   if (!cronSecret) {
     return NextResponse.json(
@@ -107,7 +130,7 @@ export async function GET(request: Request) {
 
   try {
     const resend = new Resend(apiKey);
-    const testInvoiceId = process.env.TEST_INVOICE_ID;
+    const testInvoiceId = runtimeEnv.TEST_INVOICE_ID || process.env.TEST_INVOICE_ID;
 
     let invoiceQuery = supabaseAdmin.from("invoices").select("*");
 
