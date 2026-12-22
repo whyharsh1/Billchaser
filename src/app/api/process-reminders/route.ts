@@ -388,7 +388,7 @@ export async function GET(request: Request) {
           );
 
           const { data, error } = await resend.emails.send({
-            from: "BillChaser <onboarding@resend.dev>",
+            from: "BillChaser Reminders <reminders@mail.billchaser.net>",
             to: [invoice.customer_email],
             subject,
             html: `
