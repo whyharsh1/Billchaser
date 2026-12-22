@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
+import { supabaseAdmin } from "../../lib/supabaseAdmin";
+import { getUserBillingAccess } from "../../lib/billing-access";
+
 function getResendApiKey() {
   try {
     const env = getCloudflareContext().env as unknown as Record<string, unknown>;
@@ -15,8 +18,6 @@ function getResendApiKey() {
   return process.env.RESEND_API_KEY?.trim() || "";
 }
 
-import { supabaseAdmin } from "../../lib/supabaseAdmin";
-import { getUserBillingAccess } from "../../lib/billing-access";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => {
