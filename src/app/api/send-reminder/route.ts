@@ -1,8 +1,22 @@
 
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { getUserBillingAccess } from "../../lib/billing-access";
+
+function getResendApiKey() {
+  try {
+    const env = getCloudflareContext().env as unknown as Record<string, unknown>;
+    const value = env.RESEND_API_KEY;
+    if (typeof value === "string" && value.trim()) return value.trim();
+  } catch {
+    // Fall back to process.env for local Next.js development.
+  }
+
+  return process.env.RESEND_API_KEY?.trim() || "";
+}
+
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => {
@@ -37,7 +51,7 @@ export async function POST(request: Request) {
   let logId: string | null = null;
 
   try {
-    const apiKey = process.env.RESEND_API_KEY;
+    const apiKey = getResendApiKey();
 
     if (!apiKey) {
       return NextResponse.json(
@@ -214,7 +228,7 @@ export async function POST(request: Request) {
     const resend = new Resend(apiKey);
 
     const { data, error } = await resend.emails.send({
-      from: "BillChaser <onboarding@resend.dev>",
+      from: "BillChaser Reminders <reminders@mail.billchaser.net>",
       to: [invoice.customer_email],
       subject,
       html: `
