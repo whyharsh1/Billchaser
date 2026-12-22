@@ -6,7 +6,7 @@ let cachedSupabaseAdmin: SupabaseClient | null = null;
 function cleanEnvironmentValue(value: string | undefined) {
   return (value ?? "")
     .trim()
-    .replace(/^=\\s*/, "")
+    .replace(/^=\s*/, "")
     .replace(/^["']|["']$/g, "")
     .trim();
 }
@@ -47,7 +47,7 @@ function getSupabaseAdmin() {
   }
 
   cachedSupabaseAdmin = createClient(
-    parsedUrl.toString().replace(/\\/$/, ""),
+    parsedUrl.toString().replace(/\/$/, ""),
     supabaseSecretKey,
     {
       auth: {
