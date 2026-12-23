@@ -84,3 +84,428 @@ body {
     transform: none;
   }
 }
+
+
+
+/* --------------------------------------------------------------------------
+   BillChaser 2.0 — Silver Mist workspace
+   Apple-inspired visual language: cool mist canvas, white surfaces, precise
+   typography, restrained blue actions and crisp dark-mode-ready contrast.
+   Presentation only: no routing, state, data, or business logic changes.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --bc-canvas: #f5f5f7;
+  --bc-surface: #ffffff;
+  --bc-surface-alt: #fafafd;
+  --bc-ink: #1d1d1f;
+  --bc-muted: #6e6e73;
+  --bc-line: rgba(0, 0, 0, 0.085);
+  --bc-blue: #0071e3;
+  --bc-blue-hover: #0077ed;
+  --bc-blue-soft: #eaf3ff;
+  --bc-green: #248a45;
+  --bc-shadow: 0 12px 32px rgba(0, 0, 0, 0.055);
+}
+
+html {
+  background: var(--bc-canvas);
+}
+
+body {
+  background: var(--bc-canvas) !important;
+  color: var(--bc-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Authenticated product pages and public homepage share the Silver Mist shell. */
+main.min-h-screen[class*="bg-[#0b061b]"],
+main.min-h-screen[class*="bg-[#100827]"],
+main.min-h-screen[class*="bg-[#16072f]"],
+main.min-h-screen[class*="bg-[#17042d]"] {
+  min-height: 100vh;
+  overflow-x: clip !important;
+  background: var(--bc-canvas) !important;
+  color: var(--bc-ink) !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"],
+main.min-h-screen[class*="bg-[#17042d]"] {
+  padding: 24px clamp(16px, 3.2vw, 48px) 48px !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] {
+  padding: 0 !important;
+}
+
+/* Remove decorative purple / fuchsia glow layers from the old theme. */
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="pointer-events-none"][class*="absolute"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="pointer-events-none"][class*="absolute"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="pointer-events-none"][class*="absolute"] {
+  display: none !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] section[class*="bg-[#100827]"],
+main.min-h-screen[class*="bg-[#0b061b]"] section[class*="bg-[#0d0b18]"],
+main.min-h-screen[class*="bg-[#0b061b]"] section[class*="bg-[#11101d]"] {
+  background: #ffffff !important;
+  color: var(--bc-ink) !important;
+}
+
+/* Main content width and page rhythm. */
+main.min-h-screen[class*="bg-[#16072f]"] > div,
+main.min-h-screen[class*="bg-[#17042d]"] > div {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+/* Header bars: white, glassy and quiet. */
+main.min-h-screen[class*="bg-[#0b061b]"] header,
+main.min-h-screen[class*="bg-[#16072f]"] header,
+main.min-h-screen[class*="bg-[#17042d]"] header {
+  border-color: var(--bc-line) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: var(--bc-ink) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.025);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] header {
+  position: relative;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] header nav,
+main.min-h-screen[class*="bg-[#16072f]"] header nav,
+main.min-h-screen[class*="bg-[#17042d]"] header nav {
+  color: #424245 !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] header nav a,
+main.min-h-screen[class*="bg-[#16072f]"] header nav a,
+main.min-h-screen[class*="bg-[#17042d]"] header nav a {
+  color: #424245 !important;
+  font-weight: 550;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] header nav a:hover,
+main.min-h-screen[class*="bg-[#16072f]"] header nav a:hover,
+main.min-h-screen[class*="bg-[#17042d]"] header nav a:hover {
+  color: var(--bc-blue) !important;
+  background: rgba(0, 113, 227, 0.055) !important;
+}
+
+/* Typography. */
+main.min-h-screen[class*="bg-[#0b061b]"] h1,
+main.min-h-screen[class*="bg-[#16072f]"] h1,
+main.min-h-screen[class*="bg-[#17042d]"] h1 {
+  color: var(--bc-ink) !important;
+  letter-spacing: -0.045em;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] h2,
+main.min-h-screen[class*="bg-[#16072f]"] h2,
+main.min-h-screen[class*="bg-[#17042d]"] h2,
+main.min-h-screen[class*="bg-[#0b061b]"] h3,
+main.min-h-screen[class*="bg-[#16072f]"] h3,
+main.min-h-screen[class*="bg-[#17042d]"] h3 {
+  color: var(--bc-ink) !important;
+  letter-spacing: -0.025em;
+}
+
+/* Replace old white and violet body copy with neutral ink / secondary grey. */
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-white"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-white"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-white"],
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-violet-50"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-50"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-50"],
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-violet-100"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-100"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-100"],
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-violet-200"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-200"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-200"] {
+  color: var(--bc-muted) !important;
+}
+
+/* Keep readable text on strong action buttons and semantic status controls. */
+main.min-h-screen[class*="bg-[#0b061b]"] button[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#0b061b]"] a[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#0b061b]"] button[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#0b061b]"] a[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-violet-600"] {
+  background: var(--bc-blue) !important;
+  color: #ffffff !important;
+  border-color: var(--bc-blue) !important;
+  box-shadow: 0 6px 16px rgba(0, 113, 227, 0.18) !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] button[class*="bg-gradient"] *,
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-gradient"] *,
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-gradient"] *,
+main.min-h-screen[class*="bg-[#0b061b]"] a[class*="bg-gradient"] *,
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-gradient"] *,
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-gradient"] *,
+main.min-h-screen[class*="bg-[#0b061b]"] button[class*="bg-violet-600"] *,
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-violet-600"] *,
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-violet-600"] *,
+main.min-h-screen[class*="bg-[#0b061b]"] a[class*="bg-violet-600"] *,
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-violet-600"] *,
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-violet-600"] * {
+  color: #ffffff !important;
+}
+
+/* Blue links and active navigation. */
+main.min-h-screen[class*="bg-[#0b061b]"] a,
+main.min-h-screen[class*="bg-[#16072f]"] a,
+main.min-h-screen[class*="bg-[#17042d]"] a {
+  text-decoration-color: rgba(0, 113, 227, 0.35);
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-violet-500"],
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-violet-500"],
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-violet-500"],
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-violet-500"] {
+  background: var(--bc-blue-soft) !important;
+  border-color: rgba(0, 113, 227, 0.16) !important;
+  color: var(--bc-blue) !important;
+}
+
+/* Cards, metric tiles, forms and activity surfaces. */
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="rounded-2xl"][class*="border"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-2xl"][class*="border"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-2xl"][class*="border"],
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="rounded-3xl"][class*="border"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-3xl"][class*="border"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-3xl"][class*="border"] {
+  border-color: var(--bc-line) !important;
+  background-color: var(--bc-surface) !important;
+  background-image: none !important;
+  color: var(--bc-ink) !important;
+  box-shadow: var(--bc-shadow) !important;
+  backdrop-filter: none !important;
+}
+
+/* Normalize specific old dark surfaces that aren't rounded cards. */
+main.min-h-screen[class*="bg-[#16072f]"] [class*="bg-[#190d2c]"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="bg-[#1c0c34]"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="bg-[#25113e]"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="bg-[#100821]"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="bg-[#17042d]"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="bg-[#240b42]"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="bg-[#1c0734]"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="bg-[#2b1048]"] {
+  background-color: var(--bc-surface) !important;
+  background-image: none !important;
+  color: var(--bc-ink) !important;
+}
+
+/* Inputs: cool neutral fields, clear focus ring. */
+main.min-h-screen[class*="bg-[#0b061b]"] input,
+main.min-h-screen[class*="bg-[#16072f]"] input,
+main.min-h-screen[class*="bg-[#17042d]"] input,
+main.min-h-screen[class*="bg-[#0b061b]"] select,
+main.min-h-screen[class*="bg-[#16072f]"] select,
+main.min-h-screen[class*="bg-[#17042d]"] select,
+main.min-h-screen[class*="bg-[#0b061b]"] textarea,
+main.min-h-screen[class*="bg-[#16072f]"] textarea,
+main.min-h-screen[class*="bg-[#17042d]"] textarea {
+  border-color: #d9d9df !important;
+  background: #ffffff !important;
+  color: var(--bc-ink) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.025);
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] input::placeholder,
+main.min-h-screen[class*="bg-[#16072f]"] input::placeholder,
+main.min-h-screen[class*="bg-[#17042d]"] input::placeholder,
+main.min-h-screen[class*="bg-[#0b061b]"] textarea::placeholder,
+main.min-h-screen[class*="bg-[#16072f]"] textarea::placeholder,
+main.min-h-screen[class*="bg-[#17042d]"] textarea::placeholder {
+  color: #9b9ba1 !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] input:focus,
+main.min-h-screen[class*="bg-[#16072f]"] input:focus,
+main.min-h-screen[class*="bg-[#17042d]"] input:focus,
+main.min-h-screen[class*="bg-[#0b061b]"] select:focus,
+main.min-h-screen[class*="bg-[#16072f]"] select:focus,
+main.min-h-screen[class*="bg-[#17042d]"] select:focus,
+main.min-h-screen[class*="bg-[#0b061b]"] textarea:focus,
+main.min-h-screen[class*="bg-[#16072f]"] textarea:focus,
+main.min-h-screen[class*="bg-[#17042d]"] textarea:focus {
+  border-color: var(--bc-blue) !important;
+  outline: 3px solid rgba(0, 113, 227, 0.13) !important;
+}
+
+/* Data tables: light headers, restrained separators and clear row rhythm. */
+main.min-h-screen[class*="bg-[#0b061b]"] table,
+main.min-h-screen[class*="bg-[#16072f]"] table,
+main.min-h-screen[class*="bg-[#17042d]"] table {
+  color: #2d2d32 !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] thead,
+main.min-h-screen[class*="bg-[#16072f]"] thead,
+main.min-h-screen[class*="bg-[#17042d]"] thead {
+  background: #f5f5f7 !important;
+  color: #6e6e73 !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] tbody tr,
+main.min-h-screen[class*="bg-[#16072f]"] tbody tr,
+main.min-h-screen[class*="bg-[#17042d]"] tbody tr {
+  border-color: #e7e7eb !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] tbody tr:hover,
+main.min-h-screen[class*="bg-[#16072f]"] tbody tr:hover,
+main.min-h-screen[class*="bg-[#17042d]"] tbody tr:hover {
+  background: #f8faff !important;
+}
+
+/* Home page's browser-window product preview uses the same silver palette. */
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="bg-[#0d0b18]"],
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="bg-[#11101d]"],
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="bg-[#191725]"] {
+  background: #ffffff !important;
+  color: var(--bc-ink) !important;
+  border-color: var(--bc-line) !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="border-white"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="border-violet"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="border-violet"] {
+  border-color: var(--bc-line) !important;
+}
+
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-violet"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet"] {
+  color: var(--bc-muted) !important;
+}
+
+/* Semantic feedback colours remain distinguishable on white cards. */
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-rose-"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-rose-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-rose-"] { color: #c23d4b !important; }
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-emerald-"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-emerald-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-emerald-"] { color: #21834d !important; }
+main.min-h-screen[class*="bg-[#0b061b]"] [class*="text-amber-"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-amber-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-amber-"] { color: #94610d !important; }
+
+/* Status chips remain subtle and accessible. */
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-full"][class*="bg-rose-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-full"][class*="bg-rose-"] {
+  background: #fff0f0 !important;
+  color: #b42332 !important;
+}
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-full"][class*="bg-emerald-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-full"][class*="bg-emerald-"] {
+  background: #eaf7ef !important;
+  color: #187443 !important;
+}
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-full"][class*="bg-amber-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-full"][class*="bg-amber-"] {
+  background: #fff6e5 !important;
+  color: #94610d !important;
+}
+
+/* Login / registration surfaces. */
+main.min-h-screen[class*="bg-[#100827]"] form,
+main.min-h-screen[class*="bg-[#100827]"] section,
+main.min-h-screen[class*="bg-[#100827]"] [class*="rounded-2xl"],
+main.min-h-screen[class*="bg-[#100827]"] [class*="rounded-3xl"] {
+  background: #ffffff !important;
+  border-color: var(--bc-line) !important;
+  color: var(--bc-ink) !important;
+  box-shadow: var(--bc-shadow) !important;
+}
+
+main.min-h-screen[class*="bg-[#100827]"] label,
+main.min-h-screen[class*="bg-[#100827]"] h1,
+main.min-h-screen[class*="bg-[#100827]"] p,
+main.min-h-screen[class*="bg-[#100827]"] a {
+  color: var(--bc-ink) !important;
+}
+
+/* Footer and secondary labels. */
+main.min-h-screen[class*="bg-[#0b061b]"] footer,
+main.min-h-screen[class*="bg-[#16072f]"] footer,
+main.min-h-screen[class*="bg-[#17042d]"] footer {
+  color: var(--bc-muted) !important;
+  border-color: var(--bc-line) !important;
+}
+
+/* Mobile: stacked headers and touch-friendly navigation without horizontal clipping. */
+@media (max-width: 760px) {
+  main.min-h-screen[class*="bg-[#16072f]"],
+  main.min-h-screen[class*="bg-[#17042d]"] {
+    padding: 14px 12px 32px !important;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header,
+  main.min-h-screen[class*="bg-[#17042d]"] header {
+    align-items: flex-start;
+    padding: 14px !important;
+    border-radius: 18px;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header nav,
+  main.min-h-screen[class*="bg-[#17042d]"] header nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header nav a,
+  main.min-h-screen[class*="bg-[#17042d]"] header nav a {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 6px !important;
+    border: 1px solid var(--bc-line) !important;
+    border-radius: 15px !important;
+    background: #ffffff !important;
+    color: #424245 !important;
+    text-align: center;
+    white-space: normal;
+    font-size: 12px !important;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header nav a[class*="bg-violet-"],
+  main.min-h-screen[class*="bg-[#17042d]"] header nav a[class*="bg-violet-"],
+  main.min-h-screen[class*="bg-[#16072f]"] header nav a[class*="bg-gradient"],
+  main.min-h-screen[class*="bg-[#17042d]"] header nav a[class*="bg-gradient"] {
+    background: var(--bc-blue-soft) !important;
+    color: var(--bc-blue) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.min-h-screen[class*="bg-[#0b061b]"] *,
+  main.min-h-screen[class*="bg-[#100827]"] *,
+  main.min-h-screen[class*="bg-[#16072f]"] *,
+  main.min-h-screen[class*="bg-[#17042d]"] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
