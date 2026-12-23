@@ -198,7 +198,7 @@ export default function ReminderSettingsPage() {
 
   if (loading) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#16072f] text-white">
+      <main className="bc-workspace relative flex min-h-screen items-center justify-center overflow-hidden bg-[#16072f] text-white">
         <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-violet-600/30 blur-[140px]" />
         <p className="relative text-sm font-medium text-violet-100/70">
           Loading your settings...
@@ -208,7 +208,7 @@ export default function ReminderSettingsPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
       {/* Homepage-style violet lighting */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
