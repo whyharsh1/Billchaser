@@ -14,9 +14,6 @@ export const metadata: Metadata = {
     "Track invoices, reconcile payments and automate polite customer reminders with BillChaser. Plans are $9/month or $89/year.",
   applicationName: "BillChaser",
   authors: [{ name: "Harsh Chaurasia", url: "https://x.com/whyharshh" }],
-  alternates: {
-    canonical: "/",
-  },
   robots: {
     index: true,
     follow: true,
