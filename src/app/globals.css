@@ -2744,3 +2744,12 @@ main.bc-marketing-dark .bc-marketing-price:hover {
     order: 3;
   }
 }
+
+
+
+/* Keyboard focus: keep controls easy to locate in the Silver Mist interface. */
+.bc2-site a:focus-visible,
+.bc2-site button:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.34);
+  outline-offset: 3px;
+}
