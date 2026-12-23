@@ -4709,11 +4709,6 @@ html:not([data-bc-theme="dark"]) .bc-workspace td {
   color: #292d33 !important;
 }
 
-/* Invoice-detail labels, helper copy and activity history must stay readable. */
-html:not([data-bc-theme="dark"]) .bc-workspace :is(.text-violet-100\\/35, .text-violet-100\\/40, .text-violet-100\\/45, .text-violet-100\\/50, .text-violet-100\\/55, .text-violet-100\\/60, .text-violet-100\\/65, .text-violet-100\\/70, .text-violet-100\\/75, .text-violet-100\\/80, .text-violet-200\\/35, .text-violet-200\\/40, .text-violet-200\\/45, .text-violet-200\\/50, .text-violet-200\\/55, .text-violet-200\\/60, .text-violet-200\\/70) {
-  color: #41454c !important;
-}
-
 /* DARK MODE */
 html[data-bc-theme="dark"] .bc-workspace {
   color: #f5f6f8 !important;
@@ -4777,4 +4772,23 @@ html:not([data-bc-theme="dark"]) .bc-sidebar-footer small {
 html[data-bc-theme="dark"] .bc-sidebar-heading,
 html[data-bc-theme="dark"] .bc-sidebar-footer small {
   color: #c2c7d0 !important;
+}
+
+
+/* Authentication pages use the same foreground contrast as the workspace. */
+html:not([data-bc-theme="dark"]) .bc-auth :is(p, label, small, li, span) {
+  color: #34383e !important;
+}
+html:not([data-bc-theme="dark"]) .bc-auth h1,
+html:not([data-bc-theme="dark"]) .bc-auth h2,
+html:not([data-bc-theme="dark"]) .bc-auth h3 {
+  color: #111214 !important;
+}
+html[data-bc-theme="dark"] .bc-auth :is(p, label, small, li, span) {
+  color: #d0d4dc !important;
+}
+html[data-bc-theme="dark"] .bc-auth h1,
+html[data-bc-theme="dark"] .bc-auth h2,
+html[data-bc-theme="dark"] .bc-auth h3 {
+  color: #f7f8fa !important;
 }
