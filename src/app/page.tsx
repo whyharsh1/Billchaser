@@ -99,7 +99,7 @@ export default function Home() {
         <nav className="bc2-mobile-nav" aria-label="Mobile navigation">
           <a className="is-active" href="#overview">Overview</a>
           <a href="#automation">Automation</a>
-          <button type="button" onClick={() => setIsDarkMode((value) => !value)}>{isDarkMode ? "Light" : "Dark"}</button>
+          <button type="button" onClick={toggleSiteTheme}>{isDarkMode ? "Light" : "Dark"}</button>
           <a href="#pricing">Pricing</a>
         </nav>
       </header>
