@@ -33,9 +33,16 @@ export default function ReachCounter() {
     void refreshCount();
     window.addEventListener("billchaser-visit-recorded", handleVisit);
 
-    return (
+    return () => {
+      cancelled = true;
+      window.removeEventListener("billchaser-visit-recorded", handleVisit);
+    };
+  }, []);
+
+  return (
     <div className="bc2-visitors" aria-label="Total recorded visitors">
       <span>Visitors</span>
       <strong>{count === null ? "—" : count.toLocaleString()}</strong>
     </div>
-  );}
+  );
+}
