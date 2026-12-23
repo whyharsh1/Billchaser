@@ -41,6 +41,7 @@ function Brand({ large = false }: { large?: boolean }) {
 export default function Home() {
   const [activeTab, setActiveTab] = useState("All invoices");
   const [cookieVisible, setCookieVisible] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
     const savedChoice = window.localStorage.getItem("billchaser_cookie_choice");
@@ -68,10 +69,10 @@ export default function Home() {
   });
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0b061b] text-white">
+    <main className={`min-h-screen overflow-hidden bg-[#0b061b] text-white ${isDarkMode ? "bc-marketing-dark" : "bc-marketing-light"}`}>
 
       {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-[#100827]">
+      <section id="overview" className="relative isolate overflow-hidden bg-[#100827]">
 
         {/* DEEP PURPLE BACKGROUND */}
         <div className="pointer-events-none absolute inset-0 -z-10">
@@ -81,27 +82,66 @@ export default function Home() {
         </div>
 
         {/* NAVIGATION */}
-        <header className="relative z-30 border-b border-white/10">
-          <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-5 lg:px-12">
-            <Brand large />
+        <header className="bc-marketing-header relative z-30">
+          <div className="bc-marketing-header-inner mx-auto flex max-w-[1500px] items-center gap-5 px-5 py-3 lg:px-12">
+            <div className="bc-marketing-brand-wrap flex shrink-0 items-center gap-5">
+              <Brand large />
+              <span className="bc-marketing-brand-divider hidden lg:block" aria-hidden="true" />
+            </div>
 
-            <nav className="hidden items-center gap-10 text-sm font-medium text-white/75 md:flex">
-              <a href="#product" className="transition hover:text-white">Product</a>
-              <a href="#how-it-works" className="transition hover:text-white">How it works</a>
-              <a href="#pricing" className="transition hover:text-white">Pricing</a>
-              <a href="#about" className="transition hover:text-white">About</a>
+            <nav className="bc-marketing-nav hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
+              <a href="#overview" className="bc-marketing-nav-link is-active">Overview</a>
+              <a href="#product" className="bc-marketing-nav-link">App UI</a>
+              <a href="#how-it-works" className="bc-marketing-nav-link">Automation</a>
+              <button
+                type="button"
+                onClick={() => setIsDarkMode((current) => !current)}
+                aria-pressed={isDarkMode}
+                className="bc-marketing-nav-link"
+              >
+                {isDarkMode ? "Light Mode" : "Dark Mode"}
+              </button>
+              <a href="#pricing" className="bc-marketing-nav-link">Pricing</a>
             </nav>
 
-            <div className="flex items-center gap-3">
-              <div className="hidden lg:block"><ReachCounter /></div>
-              <Link href="/login" className="rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold transition hover:bg-white/10">
-                Log in
-              </Link>
-              <Link href="/pricing" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#180c35] shadow-lg transition hover:bg-violet-100">
-                View plans <span className="ml-1">→</span>
+            <div className="bc-marketing-actions ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+              <div className="hidden xl:block"><ReachCounter /></div>
+              <a href="#product" className="bc-marketing-demo hidden rounded-full px-5 py-3 text-sm font-medium sm:inline-flex">
+                Launch Demo
+              </a>
+              <a href="#pricing" className="bc-marketing-price rounded-full px-5 py-3 text-sm font-semibold">
+                $9/month
+              </a>
+              <button
+                type="button"
+                onClick={() => setIsDarkMode((current) => !current)}
+                aria-label={isDarkMode ? "Switch to light appearance" : "Switch to dark appearance"}
+                aria-pressed={isDarkMode}
+                title={isDarkMode ? "Switch to light appearance" : "Switch to dark appearance"}
+                className="bc-marketing-theme hidden h-11 w-11 items-center justify-center rounded-full sm:inline-flex"
+              >
+                <span aria-hidden="true">{isDarkMode ? "☾" : "☼"}</span>
+              </button>
+              <Link href="/login" className="bc-marketing-signin rounded-full px-2 py-2 text-sm font-medium sm:px-3">
+                Sign in
               </Link>
             </div>
           </div>
+
+          <nav className="bc-marketing-mobile-nav flex items-center gap-1 overflow-x-auto px-4 pb-3 lg:hidden" aria-label="Mobile navigation">
+            <a href="#overview" className="bc-marketing-nav-link is-active">Overview</a>
+            <a href="#product" className="bc-marketing-nav-link">App UI</a>
+            <a href="#how-it-works" className="bc-marketing-nav-link">Automation</a>
+            <button
+              type="button"
+              onClick={() => setIsDarkMode((current) => !current)}
+              aria-pressed={isDarkMode}
+              className="bc-marketing-nav-link"
+            >
+              {isDarkMode ? "Light" : "Dark"}
+            </button>
+            <a href="#pricing" className="bc-marketing-nav-link">Pricing</a>
+          </nav>
         </header>
 
 
