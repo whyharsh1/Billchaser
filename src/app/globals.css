@@ -397,3 +397,327 @@ main.min-h-screen[class*="bg-[#17042d]"] footer {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+
+/* --------------------------------------------------------------------------
+   BillChaser 2.0 — warm editorial workspace
+   Inspired by the supplied reference: warm ivory canvas, ink typography,
+   bright persimmon actions, quiet surfaces and tile-like mobile navigation.
+   This layer is presentation-only; app logic and routes are untouched.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --bc-canvas: #fbf8f4;
+  --bc-surface: #ffffff;
+  --bc-ink: #191817;
+  --bc-muted: #77716c;
+  --bc-line: #eee5dc;
+  --bc-accent: #f36b21;
+  --bc-accent-strong: #e95b12;
+  --bc-accent-soft: #fff0e5;
+  --bc-shadow: 0 10px 28px rgba(63, 42, 24, 0.055);
+}
+
+body {
+  background: var(--bc-canvas) !important;
+  color: var(--bc-ink) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"],
+main.min-h-screen[class*="bg-[#17042d]"] {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(255, 226, 204, 0.34), transparent 34%),
+    var(--bc-canvas) !important;
+  color: var(--bc-ink) !important;
+  padding: 22px clamp(16px, 3vw, 44px) 52px !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] > div.pointer-events-none,
+main.min-h-screen[class*="bg-[#16072f]"] > div.fixed,
+main.min-h-screen[class*="bg-[#17042d]"] > div.pointer-events-none,
+main.min-h-screen[class*="bg-[#17042d]"] > div.fixed {
+  display: none !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] > div.relative,
+main.min-h-screen[class*="bg-[#17042d]"] > div.relative {
+  width: min(100%, 1500px) !important;
+  max-width: 1500px !important;
+  margin-inline: auto !important;
+}
+
+/* Desktop header: clean white bar, small logo lockup, quiet menu links. */
+main.min-h-screen[class*="bg-[#16072f]"] header,
+main.min-h-screen[class*="bg-[#17042d]"] header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 13px 18px !important;
+  margin-bottom: 30px;
+  border: 1px solid #eee8e1 !important;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 4px 16px rgba(42, 31, 21, 0.035) !important;
+  backdrop-filter: blur(18px);
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] header nav,
+main.min-h-screen[class*="bg-[#17042d]"] header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] header nav a,
+main.min-h-screen[class*="bg-[#17042d]"] header nav a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #57514b !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  box-shadow: none !important;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] header nav a:hover,
+main.min-h-screen[class*="bg-[#17042d]"] header nav a:hover {
+  background: #fff4ec !important;
+  color: var(--bc-accent-strong) !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] header nav a[class*="bg-violet-"],
+main.min-h-screen[class*="bg-[#17042d]"] header nav a[class*="bg-violet-"],
+main.min-h-screen[class*="bg-[#16072f]"] header nav a[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#17042d]"] header nav a[class*="bg-gradient"] {
+  background: var(--bc-accent-soft) !important;
+  border-color: #ffd9c2 !important;
+  color: var(--bc-accent-strong) !important;
+}
+
+/* Crisp headings and neutral supporting copy. */
+main.min-h-screen[class*="bg-[#16072f]"] h1,
+main.min-h-screen[class*="bg-[#17042d]"] h1 {
+  color: #191817 !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.052em;
+  line-height: 1.08;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] h2,
+main.min-h-screen[class*="bg-[#17042d]"] h2,
+main.min-h-screen[class*="bg-[#16072f]"] h3,
+main.min-h-screen[class*="bg-[#17042d]"] h3 {
+  color: #28231f !important;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] .text-white,
+main.min-h-screen[class*="bg-[#17042d]"] .text-white,
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-50"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-50"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-100"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-100"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-200"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-200"] {
+  color: var(--bc-muted) !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-300"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-300"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-violet-400"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-violet-400"] {
+  color: var(--bc-accent-strong) !important;
+}
+
+/* White cards replace the dark glass panels. */
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-2xl"][class*="border"][class*="bg-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-2xl"][class*="border"][class*="bg-"],
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-3xl"][class*="border"][class*="bg-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-3xl"][class*="border"][class*="bg-"] {
+  border-color: var(--bc-line) !important;
+  background-color: var(--bc-surface) !important;
+  background-image: none !important;
+  color: var(--bc-ink) !important;
+  box-shadow: var(--bc-shadow) !important;
+  backdrop-filter: none !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-2xl"][class*="border"][class*="bg-"] .text-white,
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-2xl"][class*="border"][class*="bg-"] .text-white,
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-3xl"][class*="border"][class*="bg-"] .text-white,
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-3xl"][class*="border"][class*="bg-"] .text-white {
+  color: var(--bc-ink) !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] [class*="rounded-xl"][class*="border"][class*="bg-"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="rounded-xl"][class*="border"][class*="bg-"] {
+  border-color: #f2e6db !important;
+  background: #fff6ef !important;
+}
+
+/* Primary actions are vivid orange; secondary actions remain understated. */
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-gradient"],
+main.min-h-screen[class*="bg-[#16072f]"] button[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#17042d]"] button[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="bg-violet-600"],
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="bg-violet-600"] {
+  border-color: var(--bc-accent) !important;
+  background: var(--bc-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(243, 107, 33, 0.16) !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] button:not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-gradient"]):not([class*="bg-violet-600"]),
+main.min-h-screen[class*="bg-[#17042d]"] button:not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-gradient"]):not([class*="bg-violet-600"]) {
+  border-color: #e9e1d9 !important;
+  background: #fff !important;
+  color: #49423d !important;
+  box-shadow: none !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] button:hover,
+main.min-h-screen[class*="bg-[#17042d]"] button:hover,
+main.min-h-screen[class*="bg-[#16072f]"] a[class*="rounded"]:hover,
+main.min-h-screen[class*="bg-[#17042d]"] a[class*="rounded"]:hover {
+  filter: brightness(0.985);
+}
+
+/* Inputs and select controls use a clean paper surface. */
+main.min-h-screen[class*="bg-[#16072f]"] input,
+main.min-h-screen[class*="bg-[#17042d]"] input,
+main.min-h-screen[class*="bg-[#16072f]"] select,
+main.min-h-screen[class*="bg-[#17042d]"] select,
+main.min-h-screen[class*="bg-[#16072f]"] textarea,
+main.min-h-screen[class*="bg-[#17042d]"] textarea {
+  border-color: #e7ddd3 !important;
+  background: #fff !important;
+  color: #25211e !important;
+  box-shadow: inset 0 1px 2px rgba(54, 37, 23, 0.025);
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] input::placeholder,
+main.min-h-screen[class*="bg-[#17042d]"] input::placeholder,
+main.min-h-screen[class*="bg-[#16072f]"] textarea::placeholder,
+main.min-h-screen[class*="bg-[#17042d]"] textarea::placeholder {
+  color: #aaa19a !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] input:focus,
+main.min-h-screen[class*="bg-[#17042d]"] input:focus,
+main.min-h-screen[class*="bg-[#16072f]"] select:focus,
+main.min-h-screen[class*="bg-[#17042d]"] select:focus,
+main.min-h-screen[class*="bg-[#16072f]"] textarea:focus,
+main.min-h-screen[class*="bg-[#17042d]"] textarea:focus {
+  border-color: #f49a69 !important;
+  outline: 3px solid rgba(243, 107, 33, 0.12) !important;
+}
+
+/* Tables are light, structured and easy to scan. */
+main.min-h-screen[class*="bg-[#16072f]"] table,
+main.min-h-screen[class*="bg-[#17042d]"] table {
+  color: #39332f !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] thead,
+main.min-h-screen[class*="bg-[#17042d]"] thead {
+  background: #f7f4f1 !important;
+  color: #77706a !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] tbody tr,
+main.min-h-screen[class*="bg-[#17042d]"] tbody tr {
+  border-color: #eee8e2 !important;
+}
+
+main.min-h-screen[class*="bg-[#16072f]"] tbody tr:hover,
+main.min-h-screen[class*="bg-[#17042d]"] tbody tr:hover {
+  background: #fffaf6 !important;
+}
+
+/* Retain semantic status colors while improving contrast on white surfaces. */
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-rose-200"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-rose-200"] { color: #b83f42 !important; }
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-emerald-200"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-emerald-200"] { color: #177c52 !important; }
+main.min-h-screen[class*="bg-[#16072f]"] [class*="text-amber-100"],
+main.min-h-screen[class*="bg-[#17042d]"] [class*="text-amber-100"] { color: #94610d !important; }
+
+main.min-h-screen[class*="bg-[#16072f]"] footer,
+main.min-h-screen[class*="bg-[#17042d]"] footer {
+  color: #8c827a !important;
+  border-color: var(--bc-line) !important;
+}
+
+/* Mobile navigation becomes a clear tap-friendly tile grid, like the reference. */
+@media (max-width: 760px) {
+  main.min-h-screen[class*="bg-[#16072f]"],
+  main.min-h-screen[class*="bg-[#17042d]"] {
+    padding: 12px 12px 30px !important;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header,
+  main.min-h-screen[class*="bg-[#17042d]"] header {
+    align-items: flex-start;
+    padding: 13px !important;
+    margin-bottom: 22px;
+    border-radius: 17px;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header nav,
+  main.min-h-screen[class*="bg-[#17042d]"] header nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header nav a,
+  main.min-h-screen[class*="bg-[#17042d]"] header nav a {
+    min-height: 72px;
+    flex-direction: column;
+    padding: 10px 6px !important;
+    border: 1px solid #eee5dc !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    color: #49413b !important;
+    text-align: center;
+    white-space: normal;
+    font-size: 12px !important;
+  }
+
+  main.min-h-screen[class*="bg-[#16072f]"] header nav a[class*="bg-violet-"],
+  main.min-h-screen[class*="bg-[#17042d]"] header nav a[class*="bg-violet-"],
+  main.min-h-screen[class*="bg-[#16072f]"] header nav a[class*="bg-gradient"],
+  main.min-h-screen[class*="bg-[#17042d]"] header nav a[class*="bg-gradient"] {
+    background: var(--bc-accent-soft) !important;
+    border-color: #ffd4b9 !important;
+    color: var(--bc-accent-strong) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.min-h-screen[class*="bg-[#16072f]"] *,
+  main.min-h-screen[class*="bg-[#17042d]"] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
