@@ -3417,3 +3417,11 @@ main.bc-marketing-dark .bc-marketing-price:hover {
 .bc-workspace > div[class*="mx-auto"] > header > div:first-child > a:first-child span[class*="text-white"] {
   color: #202025 !important;
 }
+
+
+
+/* Re-anchor legacy violet accent tokens to BillChaser's blue identity. */
+.bc-workspace [class*="text-violet-300"],
+.bc-workspace [class*="text-violet-400"] {
+  color: #0071e3 !important;
+}
