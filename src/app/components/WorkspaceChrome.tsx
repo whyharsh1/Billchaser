@@ -56,7 +56,7 @@ function routeIsActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === href;
   if (href === "/invoices") return pathname === href || pathname.startsWith("/invoices/");
   if (href === "/settings/reminders") {
-    return pathname === "/settings" || pathname.startsWith("/settings/");
+    return pathname === "/settings" || pathname === href || pathname.startsWith(href + "/");
   }
   return pathname === href || pathname.startsWith(href + "/");
 }
@@ -270,7 +270,9 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
 
         <nav className="bc-primary-nav" aria-label="Main navigation">
           {primaryItems.map((item) => {
-            const active = routeIsActive(pathname, item.href);
+            const active = item.href === "/settings/reminders"
+              ? pathname === "/settings" || pathname.startsWith("/settings/")
+              : routeIsActive(pathname, item.href);
             return (
               <Link key={item.href} href={item.href} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
                 {item.label}
