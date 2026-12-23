@@ -2394,6 +2394,18 @@ main.bc-marketing-dark .bc-marketing-price:hover {
 }
 
 @media (max-width: 1080px) {
+  .bc2-footer-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bc2-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .bc2-founder-links a {
+    overflow-wrap: anywhere;
+  }
+
   .bc2-header-inner {
     grid-template-columns: auto 1fr;
     gap: 16px;
