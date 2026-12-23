@@ -2161,7 +2161,7 @@ main.bc-marketing-dark .bc-marketing-price:hover {
 .bc2-footer-main {
   width: min(100%, 1330px);
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
   gap: 36px;
   margin: 0 auto;
 }
