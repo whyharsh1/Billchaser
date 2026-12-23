@@ -4657,3 +4657,124 @@ html[data-bc-theme="dark"] .bc-workspace [data-kpi] > div > span {
   border-color: rgba(255, 255, 255, 0.16) !important;
   background: rgba(255, 255, 255, 0.09) !important;
 }
+
+
+
+/* ==========================================================================
+   READABILITY PASS — STRONG EDITORIAL CONTRAST THROUGHOUT THE WORKSPACE
+   Light: ink-black text with clearly legible secondary copy.
+   Dark: crisp white primary text and bright, readable secondary copy.
+   Semantic success / warning / overdue colors remain unchanged.
+   ========================================================================== */
+
+/* LIGHT MODE */
+html:not([data-bc-theme="dark"]) .bc-workspace {
+  color: #17181b !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace h1,
+html:not([data-bc-theme="dark"]) .bc-workspace h2,
+html:not([data-bc-theme="dark"]) .bc-workspace h3,
+html:not([data-bc-theme="dark"]) .bc-workspace h4 {
+  color: #111214 !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-violet-50"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-violet-100"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-violet-200"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-slate-"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-gray-"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-zinc-"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-neutral-"] {
+  color: #3b3e44 !important;
+}
+
+/* Keep emphasized numerical / invoice content crisp on white surfaces. */
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-white"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-violet-50"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-violet-100"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-violet-200"] {
+  color: #17191d !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace table {
+  color: #202226 !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace th {
+  color: #33373e !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace td {
+  color: #292d33 !important;
+}
+
+/* Invoice-detail labels, helper copy and activity history must stay readable. */
+html:not([data-bc-theme="dark"]) .bc-workspace :is(.text-violet-100\\/35, .text-violet-100\\/40, .text-violet-100\\/45, .text-violet-100\\/50, .text-violet-100\\/55, .text-violet-100\\/60, .text-violet-100\\/65, .text-violet-100\\/70, .text-violet-100\\/75, .text-violet-100\\/80, .text-violet-200\\/35, .text-violet-200\\/40, .text-violet-200\\/45, .text-violet-200\\/50, .text-violet-200\\/55, .text-violet-200\\/60, .text-violet-200\\/70) {
+  color: #41454c !important;
+}
+
+/* DARK MODE */
+html[data-bc-theme="dark"] .bc-workspace {
+  color: #f5f6f8 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace h1,
+html[data-bc-theme="dark"] .bc-workspace h2,
+html[data-bc-theme="dark"] .bc-workspace h3,
+html[data-bc-theme="dark"] .bc-workspace h4,
+html[data-bc-theme="dark"] .bc-workspace strong,
+html[data-bc-theme="dark"] .bc-workspace b {
+  color: #f7f8fa !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-violet-50"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-violet-100"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-violet-200"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-slate-"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-gray-"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-zinc-"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-neutral-"] {
+  color: #d0d4dc !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace table {
+  color: #f0f2f5 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace th,
+html[data-bc-theme="dark"] .bc-workspace td {
+  color: #e5e8ed !important;
+}
+
+/* Retain high-contrast semantic states in both themes. */
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-emerald-"] {
+  color: #18733e !important;
+}
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-rose-"],
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-red-"] {
+  color: #b42332 !important;
+}
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-amber-"] {
+  color: #8b5b08 !important;
+}
+html[data-bc-theme="dark"] .bc-workspace [class*="text-emerald-"] {
+  color: #a5edbd !important;
+}
+html[data-bc-theme="dark"] .bc-workspace [class*="text-rose-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="text-red-"] {
+  color: #ffbdc4 !important;
+}
+html[data-bc-theme="dark"] .bc-workspace [class*="text-amber-"] {
+  color: #ffe0a0 !important;
+}
+
+/* Shared navigation and account helper text also receive readable contrast. */
+html:not([data-bc-theme="dark"]) .bc-sidebar-heading,
+html:not([data-bc-theme="dark"]) .bc-sidebar-footer small {
+  color: #50545c !important;
+}
+html[data-bc-theme="dark"] .bc-sidebar-heading,
+html[data-bc-theme="dark"] .bc-sidebar-footer small {
+  color: #c2c7d0 !important;
+}
