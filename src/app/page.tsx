@@ -110,19 +110,14 @@ export default function Home() {
 
           <div>
             <div className="mb-6 flex justify-start lg:hidden"><ReachCounter /></div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-xs font-medium text-violet-100 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_12px_#c4b5fd]" />
-              Intelligent invoice follow-ups
-            </div>
-
             <h1 className="max-w-[850px] text-5xl font-semibold leading-[1.04] tracking-[-0.06em] sm:text-6xl lg:text-[76px]">
               The operating layer for invoice follow-ups and payment tracking.
             </h1>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/pricing" className="rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-[#180c35] shadow-xl transition hover:-translate-y-0.5 hover:bg-violet-100">
-                See pricing <span className="ml-2">→</span>
-              </Link>
+              <a href="#product" className="rounded-full bg-[#0071E3] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,113,227,0.34)] transition hover:-translate-y-0.5 hover:bg-[#0077ED]">
+                Explore Live <span className="ml-2">→</span>
+              </a>
               <a href="#how-it-works" className="rounded-lg border border-white/20 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-white/15">
                 How it works
               </a>
