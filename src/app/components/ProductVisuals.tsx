@@ -1,186 +1,96 @@
 "use client";
 
-const previewFrame =
-  "overflow-hidden rounded-xl border border-white/10 bg-[#0d0a17] shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
+import { useState } from "react";
 
-function WindowHeader({ title }: { title: string }) {
-  return (
-    <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.025] px-4 py-3">
-      <div className="flex items-center gap-1.5" aria-hidden="true">
-        <span className="h-2 w-2 rounded-full bg-rose-300/70" />
-        <span className="h-2 w-2 rounded-full bg-amber-200/70" />
-        <span className="h-2 w-2 rounded-full bg-emerald-300/70" />
-      </div>
-      <span className="text-[10px] font-medium text-white/45">{title}</span>
-      <span className="w-8" />
-    </div>
-  );
-}
-
-function InvoicePreview() {
-  return (
-    <div className={previewFrame}>
-      <WindowHeader title="Invoice overview" />
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[10px] text-white/45">Outstanding balance</p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight text-white">$3,890.00</p>
-          </div>
-          <span className="rounded-lg border border-violet-300/20 bg-violet-400/10 px-2 py-1 text-[9px] font-semibold text-violet-200">
-            3 open
-          </span>
-        </div>
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-300" />
-        </div>
-        <div className="mt-4 space-y-2.5">
-          {[
-            { id: "INV-1042", client: "Acme Studio", amount: "$1,250", status: "Overdue", tone: "rose" },
-            { id: "INV-1043", client: "Northstar Co.", amount: "$840", status: "Due soon", tone: "amber" },
-          ].map((invoice) => (
-            <div key={invoice.id} className="flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-white/85">{invoice.id}</p>
-                <p className="mt-0.5 truncate text-[10px] text-white/40">{invoice.client}</p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-[11px] font-semibold text-white/80">{invoice.amount}</p>
-                <span className={invoice.tone === "rose" ? "text-[9px] text-rose-300" : "text-[9px] text-amber-200"}>
-                  {invoice.status}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SchedulePreview() {
-  const reminders = [
-    { timing: "3 days before due", title: "Friendly reminder", detail: "A gentle heads-up", state: "Scheduled" },
-    { timing: "On the due date", title: "Payment due", detail: "Due date notification", state: "Scheduled" },
-    { timing: "After the due date", title: "Overdue follow-up", detail: "A polite follow-up", state: "Ready" },
-  ];
-
-  return (
-    <div className={previewFrame}>
-      <WindowHeader title="Reminder schedule" />
-      <div className="p-4">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] text-white/45">Workflow</p>
-            <p className="mt-1 text-sm font-semibold text-white">Invoice follow-up</p>
-          </div>
-          <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-[9px] font-semibold text-emerald-200">
-            Active
-          </span>
-        </div>
-        <div className="space-y-0">
-          {reminders.map((reminder, index) => (
-            <div key={reminder.title} className="relative flex gap-3 pb-4 last:pb-0">
-              {index < reminders.length - 1 ? (
-                <span className="absolute left-[9px] top-5 h-[calc(100%-12px)] w-px bg-violet-300/25" />
-              ) : null}
-              <span className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-violet-300/30 bg-violet-500/15 text-[9px] font-bold text-violet-200">
-                {index + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <p className="text-[10px] text-violet-200/75">{reminder.timing}</p>
-                  <span className="text-[9px] text-emerald-200/75">{reminder.state}</span>
-                </div>
-                <p className="mt-1 text-xs font-semibold text-white/85">{reminder.title}</p>
-                <p className="mt-0.5 text-[10px] text-white/40">{reminder.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function EmailPreview() {
-  return (
-    <div className={previewFrame}>
-      <WindowHeader title="Email preview" />
-      <div className="p-4">
-        <div className="border-b border-white/[0.08] pb-3">
-          <p className="text-[9px] uppercase tracking-[0.14em] text-white/35">Subject</p>
-          <p className="mt-1 text-xs font-semibold text-white/90">A quick reminder about INV-1042</p>
-          <p className="mt-2 text-[10px] text-white/40">To: accounts@example.com</p>
-        </div>
-        <div className="py-3">
-          <p className="text-xs text-white/75">Hello Acme Studio,</p>
-          <p className="mt-2 text-[10px] leading-5 text-white/50">
-            This is a friendly reminder that invoice INV-1042 is due. Please let us know if you have any questions.
-          </p>
-          <div className="mt-3 inline-flex rounded-lg bg-violet-500/20 px-3 py-2 text-[10px] font-semibold text-violet-100">
-            View invoice details
-          </div>
-        </div>
-        <div className="flex items-center justify-between border-t border-white/[0.08] pt-3">
-          <span className="text-[9px] text-white/35">BillChaser reminder preview</span>
-          <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[9px] text-emerald-200">Ready</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const features = [
-  {
-    number: "01",
-    label: "INVOICE VISIBILITY",
-    title: "Know what needs attention.",
-    description: "See outstanding, upcoming and overdue invoices in one organised view.",
-    visual: <InvoicePreview />,
-  },
-  {
-    number: "02",
-    label: "AUTOMATED FOLLOW-UPS",
-    title: "Keep reminders on schedule.",
-    description: "Set a reminder sequence and let BillChaser handle the follow-up routine.",
-    visual: <SchedulePreview />,
-  },
-  {
-    number: "03",
-    label: "PROFESSIONAL EMAILS",
-    title: "Make every message clear.",
-    description: "Preview polite payment reminders before they reach your customers.",
-    visual: <EmailPreview />,
-  },
+const activities = [
+  { dot: "green", title: "Payment recorded for INV-2044", time: "2h ago" },
+  { dot: "blue", title: "Reminder queued for Northstar Labs", time: "4h ago" },
+  { dot: "amber", title: "Invoice INV-2042 viewed", time: "Yesterday" },
+  { dot: "green", title: "Payment received for INV-2041", time: "Dec 10" },
 ];
 
 export default function ProductVisuals() {
+  const [appearance, setAppearance] = useState<"light" | "dark">("light");
+
   return (
-    <div className="mt-14 grid gap-5 lg:grid-cols-3">
-      {features.map((feature) => (
-        <article
-          key={feature.number}
-          className="rounded-2xl border border-white/10 bg-[#151022] p-4 transition duration-300 hover:-translate-y-1 hover:border-violet-400/35 sm:p-5"
-        >
-          <div className="flex items-center justify-between gap-3 px-1 pb-4">
-            <span className="text-[10px] font-bold tracking-[0.16em] text-violet-300">
-              {feature.number} / {feature.label}
-            </span>
-            <span className="rounded-full border border-white/10 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-white/35">
-              Product preview
-            </span>
+    <section id="product" className="bc2-product-section">
+      <div className="bc2-section-heading bc2-product-heading">
+        <div>
+          <p className="bc2-eyebrow">YOUR RECEIVABLES, AT A GLANCE</p>
+          <h2>Effortless invoicing, at a glance.</h2>
+          <p className="bc2-section-description">
+            Keep invoices, payment status and customer follow-ups together in one clear workspace.
+          </p>
+        </div>
+        <div className="bc2-preview-controls" aria-label="Preview appearance">
+          <button type="button" className={appearance === "light" ? "is-selected" : ""} onClick={() => setAppearance("light")} aria-pressed={appearance === "light"}>Light</button>
+          <button type="button" className={appearance === "dark" ? "is-selected" : ""} onClick={() => setAppearance("dark")} aria-pressed={appearance === "dark"}>Dark</button>
+        </div>
+      </div>
+
+      <div className={`bc2-app-window ${appearance === "dark" ? "is-dark" : ""}`}>
+        <div className="bc2-window-topbar">
+          <div className="bc2-window-dots" aria-hidden="true"><i /><i /><i /></div>
+          <div className="bc2-window-title">BillChaser <span>/</span> Overview</div>
+          <div className="bc2-window-search">⌕ <span>Search invoices...</span></div>
+        </div>
+
+        <div className="bc2-window-body">
+          <aside className="bc2-window-sidebar">
+            <div className="bc2-window-brand">
+              <span className="bc2-mini-mark">B.</span>
+              <span><strong>BillChaser</strong><small>Smart Workspace</small></span>
+            </div>
+            <div className="bc2-window-side-links">
+              <span className="is-active">▦ <b>Overview</b></span>
+              <span>▤ <b>Invoices</b><em>2</em></span>
+              <span>⌁ <b>Follow-ups</b></span>
+              <span>♧ <b>Clients</b></span>
+              <span>⚙ <b>Settings</b></span>
+            </div>
+            <div className="bc2-window-account">
+              <span className="bc2-avatar">BC</span>
+              <span><strong>Your workspace</strong><small>BillChaser account</small></span>
+            </div>
+          </aside>
+
+          <div className="bc2-window-main">
+            <div className="bc2-window-main-heading">
+              <div><h3>Overview</h3><p>Your invoice and payment activity.</p></div>
+              <span className="bc2-live-pill"><i /> Workspace preview</span>
+            </div>
+
+            <div className="bc2-metric-grid">
+              <article><small>Collected</small><strong>$33,200</strong><em className="positive">Payments received</em></article>
+              <article><small>Outstanding</small><strong>$42,050</strong><em className="warning">4 open invoices</em></article>
+              <article><small>Overdue</small><strong>$19,250</strong><em className="negative">2 need attention</em></article>
+              <article><small>Avg. days to pay</small><strong>11.4d</strong><em className="blue">Collection metric</em></article>
+            </div>
+
+            <div className="bc2-window-lower">
+              <article className="bc2-chart-card">
+                <div className="bc2-card-heading"><span><strong>Monthly collections</strong><small>Illustrative workspace data</small></span><span className="bc2-chart-legend"><i /> Collected</span></div>
+                <svg viewBox="0 0 680 220" role="img" aria-label="Illustrative upward trend in monthly collections">
+                  <defs><linearGradient id="bc2Area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#1683e8" stopOpacity=".2"/><stop offset="100%" stopColor="#1683e8" stopOpacity="0"/></linearGradient></defs>
+                  <path d="M28 166 L140 135 L252 146 L364 103 L476 83 L590 48 L650 38 L650 200 L28 200 Z" fill="url(#bc2Area)"/>
+                  <path d="M28 166 L140 135 L252 146 L364 103 L476 83 L590 48 L650 38" fill="none" stroke="#0878df" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+                  {[["28","166"],["140","135"],["252","146"],["364","103"],["476","83"],["590","48"],["650","38"]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="5.5" fill="#0878df" />)}
+                  {[50,100,150,200].map(y => <line key={y} x1="20" x2="660" y1={y} y2={y} stroke="currentColor" strokeOpacity=".08" strokeDasharray="4 7" />)}
+                </svg>
+                <div className="bc2-chart-months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+              </article>
+
+              <article className="bc2-activity-card">
+                <div className="bc2-card-heading"><strong>Recent activity</strong><span>Sample</span></div>
+                <div className="bc2-activity-list">
+                  {activities.map((item) => <div className="bc2-activity-item" key={item.title}><i className={item.dot} /><span><strong>{item.title}</strong><small>{item.time}</small></span></div>)}
+                </div>
+              </article>
+            </div>
+            <p className="bc2-sample-note">Illustrative interface preview · Sample figures, not customer data</p>
           </div>
-          {feature.visual}
-          <div className="px-1 pb-1 pt-5">
-            <h3 className="text-lg font-semibold tracking-tight text-white">{feature.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-white/50">{feature.description}</p>
-          </div>
-        </article>
-      ))}
-      <p className="text-center text-[10px] text-white/30 lg:col-span-3">
-        Illustrative previews with sample information. Your workspace shows your own invoices and customers.
-      </p>
-    </div>
+        </div>
+      </div>
+    </section>
   );
 }
