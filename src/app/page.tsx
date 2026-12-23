@@ -29,7 +29,7 @@ const navigation = [
 
 function Brand({ large = false }: { large?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-3">
+    <Link href="/" className="bc-marketing-brand flex items-center gap-3">
       <BrandMark size={large ? "md" : "sm"} />
       <span className={`font-bold tracking-tight text-white ${large ? "text-2xl" : "text-lg"}`}>
         BillChaser<span className="text-violet-400">.</span>
@@ -91,7 +91,6 @@ export default function Home() {
 
             <nav className="bc-marketing-nav hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
               <a href="#overview" className="bc-marketing-nav-link is-active">Overview</a>
-              <a href="#product" className="bc-marketing-nav-link">App UI</a>
               <a href="#how-it-works" className="bc-marketing-nav-link">Automation</a>
               <button
                 type="button"
@@ -106,9 +105,6 @@ export default function Home() {
 
             <div className="bc-marketing-actions ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <div className="hidden xl:block"><ReachCounter /></div>
-              <a href="#product" className="bc-marketing-demo hidden rounded-full px-5 py-3 text-sm font-medium sm:inline-flex">
-                Launch Demo
-              </a>
               <a href="#pricing" className="bc-marketing-price rounded-full px-5 py-3 text-sm font-semibold">
                 $9/month
               </a>
@@ -130,7 +126,6 @@ export default function Home() {
 
           <nav className="bc-marketing-mobile-nav flex items-center gap-1 overflow-x-auto px-4 pb-3 lg:hidden" aria-label="Mobile navigation">
             <a href="#overview" className="bc-marketing-nav-link is-active">Overview</a>
-            <a href="#product" className="bc-marketing-nav-link">App UI</a>
             <a href="#how-it-works" className="bc-marketing-nav-link">Automation</a>
             <button
               type="button"
