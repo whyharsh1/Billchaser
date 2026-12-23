@@ -32,7 +32,8 @@ export default {
   // Keep the regular Next.js / OpenNext request handler unchanged.
   fetch: app.fetch,
 
-  // Cloudflare invokes this handler every 15 minutes in Production.
+  // Cloudflare Cron Triggers enter here. Dispatch the existing authenticated
+  // reminder processor through OpenNext so the exact same API logic is used.
   async scheduled(
     controller: ScheduledControllerLike,
     env: WorkerEnvironment,
@@ -48,9 +49,12 @@ export default {
       return;
     }
 
-    // Preview runs must remain limited to the designated test invoice.
+    // Preview Workers must be explicitly restricted to one test invoice.
+    // This prevents a Preview cron from emailing every staging customer.
     if (env.BILLCHASER_ENV === "preview" && !env.TEST_INVOICE_ID) {
-      console.warn("Reminder cron skipped: TEST_INVOICE_ID is not configured for Preview.");
+      console.warn(
+        "Reminder cron skipped: set TEST_INVOICE_ID to a test invoice before enabling Preview email tests."
+      );
       return;
     }
 
@@ -65,20 +69,27 @@ export default {
       }
     );
 
-    const task = app.fetch(request, env, ctx).then(async (response) => {
-      const result = await response.text();
-      if (!response.ok) {
-        throw new Error(
-          `Reminder processor returned HTTP ${response.status}: ${result.slice(0, 1000)}`
+    const task = app
+      .fetch(request, env, ctx)
+      .then(async (response) => {
+        const result = await response.text();
+
+        if (!response.ok) {
+          throw new Error(
+            `Reminder processor returned HTTP ${response.status}: ${result.slice(0, 1000)}`
+          );
+        }
+
+        console.log(
+          `Reminder cron ${controller.cron} completed: ${result.slice(0, 1000)}`
         );
-      }
-      console.log(`Reminder cron ${controller.cron} completed: ${result.slice(0, 1000)}`);
-    }).catch((error: unknown) => {
-      console.error(
-        "Reminder cron failed:",
-        error instanceof Error ? error.message : "Unknown error"
-      );
-    });
+      })
+      .catch((error: unknown) => {
+        console.error(
+          "Reminder cron failed:",
+          error instanceof Error ? error.message : "Unknown error"
+        );
+      });
 
     ctx.waitUntil(task);
   },

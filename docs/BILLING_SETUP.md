@@ -1,8 +1,8 @@
 # BillChaser billing setup (Dodo Payments)
 
 This branch implements a one-time 7-day free trial followed by recurring billing:
-- Monthly: USD $5 every month.
-- Annual: USD $50 every year.
+- Monthly: USD $9 every month.
+- Annual: USD $89 every year.
 - Trial: 7 days, once per BillChaser account, normalized payer email and Dodo customer.
 - A payment method is collected at hosted checkout. Dodo starts the first recurring charge at the end of the trial unless the customer cancels before then.
 - No grandfathering: existing and new accounts follow the same subscription policy.
@@ -28,8 +28,8 @@ The unique index on `billing_subscriptions(user_id)` assumes there is one subscr
 ## 2. Create recurring TEST products in Dodo
 
 In the Dodo Payments **Test Mode** dashboard, create two products:
-1. Monthly subscription product: USD $5, recurring every 1 month.
-2. Annual subscription product: USD $50, recurring every 1 year.
+1. Monthly subscription product: USD $9, recurring every 1 month.
+2. Annual subscription product: USD $89, recurring every 1 year.
 
 Make each product a **Subscription** product, not a one-time product. Use a long subscription period / no near-term fixed end so the subscription continues renewing. Dodo's guidance recommends a long subscription period for ongoing SaaS plans.
 

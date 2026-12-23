@@ -223,7 +223,7 @@ function EditInvoiceContent() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
         <div className="rounded-2xl border border-violet-300/15 bg-[#240b42] px-8 py-6">
           Loading your invoice...
         </div>
@@ -232,7 +232,7 @@ function EditInvoiceContent() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
       {/* Background glow */}
       <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
       <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
@@ -486,7 +486,7 @@ export default function EditInvoicePage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+        <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
           Loading edit page...
         </main>
       }

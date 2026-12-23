@@ -31,6 +31,7 @@ type Invoice = {
   due_date: string;
   notes: string | null;
   status: string;
+  source_pdf_path?: string | null;
 };
 
 type Payment = {
@@ -42,6 +43,20 @@ type Payment = {
   reference: string | null;
   notes: string | null;
   created_at: string;
+};
+
+type ReminderLog = {
+  id: string;
+  invoice_id: string;
+  reminder_type: string;
+  recipient_email: string | null;
+  status: string;
+  sent_at: string | null;
+  created_at: string;
+  resend_email_id: string | null;
+  error_message: string | null;
+  email_subject: string | null;
+  email_body: string | null;
 };
 
 const card =
@@ -65,6 +80,22 @@ function formatDate(date: string | null) {
     month: "long",
     day: "numeric",
   });
+}
+
+function formatDateTime(value: string | null) {
+  if (!value) return "Time unavailable";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+function formatReminderType(value: string) {
+  if (value.startsWith("manual_")) return "Manual reminder";
+  if (value === "on_due_date") return "Due-date reminder";
+  const before = value.match(/^before_(\d+)_days$/);
+  if (before) return before[1] + " day(s) before due date";
+  const after = value.match(/^after_(\d+)_days$/);
+  if (after) return after[1] + " day(s) overdue reminder";
+  return value.replace(/_/g, " ");
 }
 
 function formatAmount(amount: number, currency: string) {
@@ -125,7 +156,7 @@ export default function InvoiceDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+        <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
           Loading invoice details...
         </main>
       }
@@ -153,6 +184,13 @@ function InvoiceDetailsContent() {
   const [paymentMethod, setPaymentMethod] = useState("Bank Transfer");
   const [reference, setReference] = useState("");
   const [paymentNotes, setPaymentNotes] = useState("");
+  const [originalPdfUrl, setOriginalPdfUrl] = useState<string | null>(null);
+  const [creatingPaymentLink, setCreatingPaymentLink] = useState(false);
+  const [paymentLinkUrl, setPaymentLinkUrl] = useState("");
+  const [paymentLinkError, setPaymentLinkError] = useState("");
+  const [reminderLogs, setReminderLogs] = useState<ReminderLog[]>([]);
+  const [reminderLogsLoading, setReminderLogsLoading] = useState(true);
+  const [reminderLogsError, setReminderLogsError] = useState("");
 
   const loadInvoice = useCallback(async () => {
     if (!invoiceId) {
@@ -186,6 +224,21 @@ function InvoiceDetailsContent() {
       }
 
       setInvoice(invoiceData as Invoice);
+
+      if (invoiceData.source_pdf_path) {
+        const { data: pdfData, error: pdfError } = await supabase.storage
+          .from("invoice-pdfs")
+          .createSignedUrl(invoiceData.source_pdf_path, 5 * 60);
+
+        if (pdfError) {
+          console.error("Could not create invoice PDF link:", pdfError);
+          setOriginalPdfUrl(null);
+        } else {
+          setOriginalPdfUrl(pdfData.signedUrl);
+        }
+      } else {
+        setOriginalPdfUrl(null);
+      }
 
       const { data: paymentData, error: paymentError } = await supabase
         .from("payments")
@@ -221,6 +274,49 @@ function InvoiceDetailsContent() {
     loadInvoice();
   }, [loadInvoice]);
 
+  const loadReminderLogs = useCallback(async () => {
+    if (!invoiceId) return;
+
+    setReminderLogsLoading(true);
+    setReminderLogsError("");
+
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+      if (!session?.access_token) throw new Error("Please log in again.");
+
+      const response = await fetch(
+        `/api/reminder-history?invoiceId=${encodeURIComponent(invoiceId)}`,
+        {
+          headers: { Authorization: "Bearer " + session.access_token },
+          cache: "no-store",
+        }
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to load reminder history.");
+      }
+
+      setReminderLogs(Array.isArray(result.history) ? result.history : []);
+    } catch (err) {
+      setReminderLogsError(
+        err instanceof Error ? err.message : "Unable to load reminder history."
+      );
+      setReminderLogs([]);
+    } finally {
+      setReminderLogsLoading(false);
+    }
+  }, [invoiceId, supabase]);
+
+  useEffect(() => {
+    void loadReminderLogs();
+  }, [loadReminderLogs]);
+
   const totalAmount = Number(invoice?.amount || 0);
 
   const totalPaid = payments.reduce(
@@ -255,6 +351,38 @@ function InvoiceDetailsContent() {
       : isPartiallyPaid
         ? "border-amber-400/25 bg-amber-400/10 text-amber-300"
         : "border-violet-400/25 bg-violet-400/10 text-violet-200";
+
+  async function createRazorpayPaymentLink() {
+    setCreatingPaymentLink(true);
+    setPaymentLinkError("");
+    setPaymentLinkUrl("");
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Please log in again.");
+
+      const response = await fetch("/api/payment-gateway/payment-link", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ invoiceId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create payment link.");
+      if (!result.paymentUrl) throw new Error("Razorpay did not return a payment link.");
+
+      setPaymentLinkUrl(result.paymentUrl);
+      setMessage("Razorpay payment link created. You can send it to your customer.");
+    } catch (error) {
+      setPaymentLinkError(
+        error instanceof Error ? error.message : "Unable to create payment link."
+      );
+    } finally {
+      setCreatingPaymentLink(false);
+    }
+  }
 
   async function recordPayment(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -336,7 +464,7 @@ function InvoiceDetailsContent() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
         Loading invoice details...
       </main>
     );
@@ -344,7 +472,7 @@ function InvoiceDetailsContent() {
 
   if (!invoice) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#17042d] px-4 text-white">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] px-4 text-white">
         <div className="max-w-md rounded-3xl border border-violet-300/15 bg-[#240b42] p-8 text-center">
           <h1 className="text-2xl font-bold">Invoice unavailable</h1>
           <p className="mt-3 text-sm text-violet-200/60">
@@ -362,7 +490,7 @@ function InvoiceDetailsContent() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
       <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
       <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
 
@@ -389,6 +517,12 @@ function InvoiceDetailsContent() {
               My Invoices
             </Link>
             <Link
+              href="/reminder-history"
+              className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
+            >
+              Email Reminder History
+            </Link>
+            <Link
               href="/pricing"
               className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
             >
@@ -408,6 +542,12 @@ function InvoiceDetailsContent() {
           </Link>
 
           <div className="flex flex-wrap gap-3">
+            <a
+              href="#email-reminder-history"
+              className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
+            >
+              Email History
+            </a>
             <Link
               href={`/invoices/${invoice.id}`}
               className="rounded-xl border border-violet-300/20 px-5 py-3 text-sm font-semibold"
@@ -511,6 +651,25 @@ function InvoiceDetailsContent() {
             </div>
           </section>
 
+          {originalPdfUrl ? (
+            <section className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-bold text-white">Original invoice PDF</p>
+                  <p className="mt-1 text-xs text-violet-100/50">Private file stored in your workspace.</p>
+                </div>
+                <a
+                  href={originalPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-violet-300/25 bg-violet-500/15 px-4 py-2.5 text-sm font-semibold text-violet-100 hover:bg-violet-500/25"
+                >
+                  View original PDF ↗
+                </a>
+              </div>
+            </section>
+          ) : null}
+
           <section className={card}>
             <SectionHeading
               number="02"
@@ -543,6 +702,47 @@ function InvoiceDetailsContent() {
               title="Payment Summary"
               description="Invoice amount, payments received and outstanding balance."
             />
+            {!isPaid ? (
+              <div className="mb-6 rounded-2xl border border-violet-300/15 bg-[#1b0833]/70 p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-white">Customer payment link</p>
+                    <p className="mt-1 text-xs leading-5 text-violet-100/50">
+                      Create a Razorpay link that accepts partial payments. Captured payments update this invoice automatically.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void createRazorpayPaymentLink()}
+                    disabled={creatingPaymentLink}
+                    className="rounded-xl bg-violet-600 px-4 py-3 text-xs font-bold text-white transition hover:bg-violet-500 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {creatingPaymentLink ? "Creating link…" : "Create Razorpay link"}
+                  </button>
+                </div>
+                {paymentLinkUrl ? (
+                  <div className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-400/10 p-3">
+                    <p className="break-all text-xs text-emerald-200">{paymentLinkUrl}</p>
+                    <a
+                      href={paymentLinkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block text-xs font-bold text-emerald-100 underline underline-offset-4"
+                    >
+                      Open payment link ↗
+                    </a>
+                  </div>
+                ) : null}
+                {paymentLinkError ? (
+                  <div className="mt-3 text-xs text-rose-300">
+                    {paymentLinkError}{" "}
+                    <Link href="/settings/payments" className="font-bold underline underline-offset-4">
+                      Connect Razorpay
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-violet-300/10 bg-[#1b0833]/70 p-5">
                 <p className="text-xs font-bold uppercase text-violet-200/45">
@@ -678,6 +878,118 @@ function InvoiceDetailsContent() {
             </p>
           </section>
         </div>
+
+        <section id="email-reminder-history" className={`${card} no-print mt-7 scroll-mt-8`}>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <SectionHeading
+              number="05"
+              title="Email Reminder History"
+              description="See when reminders were sent and which customer received them."
+            />
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/reminder-history"
+                className="rounded-xl border border-violet-300/20 px-4 py-2.5 text-xs font-semibold text-violet-100 hover:bg-white/[0.05]"
+              >
+                All reminder history
+              </Link>
+              <button
+                type="button"
+                onClick={() => void loadReminderLogs()}
+                disabled={reminderLogsLoading}
+                className="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-violet-500 disabled:opacity-50"
+              >
+                {reminderLogsLoading ? "Refreshing..." : "Refresh"}
+              </button>
+            </div>
+          </div>
+
+          {reminderLogsError ? (
+            <div className="mb-4 rounded-xl border border-rose-400/20 bg-rose-500/10 p-4 text-sm text-rose-200">
+              {reminderLogsError}
+            </div>
+          ) : null}
+
+          {reminderLogsLoading ? (
+            <div className="rounded-2xl border border-violet-300/10 bg-[#1b0833]/60 p-6 text-sm text-violet-100/55">
+              Loading reminder history...
+            </div>
+          ) : reminderLogs.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-violet-300/20 bg-[#1b0833]/50 p-7 text-center">
+              <p className="font-semibold text-white">No reminder emails recorded yet</p>
+              <p className="mt-2 text-sm text-violet-100/45">
+                Manual and scheduled reminder attempts for this invoice will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {reminderLogs.map((log) => (
+                <article
+                  key={log.id}
+                  className="rounded-2xl border border-violet-300/10 bg-[#1b0833]/65 p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-wider text-violet-200/45">
+                        {formatReminderType(log.reminder_type)}
+                      </p>
+                      <p className="mt-2 break-all text-sm font-semibold text-white">
+                        To: {log.recipient_email || "Recipient unavailable"}
+                      </p>
+                      <p className="mt-1 text-xs text-violet-100/45">
+                        {formatDateTime(log.sent_at || log.created_at)}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
+                        log.status === "sent"
+                          ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
+                          : log.status === "failed"
+                            ? "border-rose-400/25 bg-rose-400/10 text-rose-300"
+                            : "border-amber-400/25 bg-amber-400/10 text-amber-200"
+                      }`}
+                    >
+                      {log.status === "sent"
+                        ? "Sent to Resend"
+                        : log.status === "failed"
+                          ? "Failed"
+                          : log.status.replace(/_/g, " ")}
+                    </span>
+                  </div>
+
+                  {log.email_subject ? (
+                    <p className="mt-4 text-sm font-semibold text-violet-100">
+                      Subject: {log.email_subject}
+                    </p>
+                  ) : null}
+
+                  {log.error_message ? (
+                    <p className="mt-3 rounded-xl border border-rose-400/20 bg-rose-500/10 p-3 text-xs text-rose-200">
+                      Failure reason: {log.error_message}
+                    </p>
+                  ) : null}
+
+                  {log.email_body ? (
+                    <details className="mt-4 rounded-xl border border-violet-300/15 bg-[#17042d]/60 p-4">
+                      <summary className="cursor-pointer text-sm font-semibold text-violet-100">
+                        View email content
+                      </summary>
+                      <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm leading-6 text-violet-100/70">
+                        {log.email_body}
+                      </pre>
+                    </details>
+                  ) : null}
+
+                  {log.resend_email_id ? (
+                    <p className="mt-3 break-all text-[11px] text-violet-100/35">
+                      Resend message ID: {log.resend_email_id}
+                    </p>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
         {!isPaid && (
           <section className={`${card} no-print mt-7`}>

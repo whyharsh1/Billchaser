@@ -60,7 +60,8 @@ function getSupabaseAdmin() {
   return cachedSupabaseAdmin;
 }
 
-// Defer client creation until the API route runs inside the Worker request context.
+// Defer client construction until an API handler actually uses Supabase.
+// Next.js imports route modules during build-time page-data collection.
 export const supabaseAdmin = new Proxy({} as SupabaseClient, {
   get(_target, property) {
     const client = getSupabaseAdmin();

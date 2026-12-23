@@ -3,14 +3,15 @@ import { Suspense } from "react";
 import "./globals.css";
 import PageViewTracker from "./components/PageViewTracker";
 import SubscriptionGate from "./components/SubscriptionGate";
+import WorkspaceChrome from "./components/WorkspaceChrome";
 
 const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "BillChaser | Invoice Tracking & Payment Reminders from $5/month",
+  title: "BillChaser | Invoice Tracking & Payment Reminders from $9/month",
   description:
-    "Manage invoices, track overdue balances and schedule payment reminders with BillChaser. Plans start at $5 per month or $50 per year.",
+    "Manage invoices, track overdue balances and schedule payment reminders with BillChaser. Plans start at $9 per month or $89 per year.",
   applicationName: "BillChaser",
   verification: {
     google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     siteName: "BillChaser",
     title: "BillChaser | Invoice Tracking & Payment Reminders",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Choose $5/month or $50/year.",
+      "Manage invoices, track payments and schedule customer reminders. Choose $9/month or $89/year.",
     images: [
       {
         url: "/billchaser-mascot.webp",
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "BillChaser | Invoice Tracking & Payment Reminders",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Plans from $5/month.",
+      "Manage invoices, track payments and schedule customer reminders. Plans from $9/month.",
     images: ["/billchaser-mascot.webp"],
   },
   icons: {
@@ -50,7 +51,7 @@ const organizationStructuredData = {
   url: siteUrl,
   logo: `${siteUrl}/billchaser-mascot.webp`,
   description:
-    "BillChaser provides invoice tracking and payment reminder tools for businesses, with plans from $5 per month.",
+    "BillChaser provides invoice tracking and payment reminder tools for businesses, with plans from $9 per month.",
 };
 
 export default function RootLayout({
@@ -75,7 +76,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PageViewTracker />
         </Suspense>
-        <SubscriptionGate>{children}</SubscriptionGate>
+        <SubscriptionGate><WorkspaceChrome>{children}</WorkspaceChrome></SubscriptionGate>
       </body>
     </html>
   );

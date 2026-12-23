@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#080f20] px-5 py-12 text-white">
+    <main className="bc-auth flex min-h-screen items-center justify-center bg-[#080f20] px-5 py-12 text-white">
       <div className="w-full max-w-md">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center justify-center gap-3">

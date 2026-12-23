@@ -116,7 +116,7 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#100827] px-5 py-12 text-white">
+    <main className="bc-auth relative flex min-h-screen items-center justify-center overflow-hidden bg-[#100827] px-5 py-12 text-white">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-1/2 top-1/2 h-[650px] w-[850px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5b21b6]/25 blur-[150px]" />
         <div className="absolute -left-48 top-[-100px] h-[500px] w-[500px] rounded-full bg-[#7c3aed]/30 blur-[140px]" />

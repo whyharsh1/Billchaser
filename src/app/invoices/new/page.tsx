@@ -60,10 +60,329 @@ function SectionHeading({
   );
 }
 
+
+type PdfJsTextItem = {
+  str?: string;
+  hasEOL?: boolean;
+  transform?: number[];
+};
+
+type PdfJsDocument = {
+  numPages: number;
+  getPage(pageNumber: number): Promise<{
+    getTextContent(): Promise<{ items: PdfJsTextItem[] }>;
+  }>;
+};
+
+type PdfJsLoadingTask = {
+  promise: Promise<PdfJsDocument>;
+  destroy(): Promise<void>;
+};
+
+type PdfJsModule = {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument(options: {
+    data: Uint8Array;
+    isEvalSupported: boolean;
+  }): PdfJsLoadingTask;
+};
+
+type ExtractedPdfInvoice = {
+   issuerName: string;
+  issuerEmail: string;
+  customerName: string;
+  customerEmail: string;
+  invoiceNumber: string;
+  amount: string;
+  currency: string;
+  issueDate: string;
+  dueDate: string;
+};
+
+async function readInvoicePdf(file: File): Promise<ExtractedPdfInvoice> {
+  // Load a pinned PDF.js browser build. The PDF itself is parsed locally in
+  // the browser and is not uploaded to the CDN.
+  const pdfjs = (await import(
+    "pdfjs-dist/legacy/build/pdf.mjs"
+  )) as unknown as PdfJsModule;
+
+  // Next emits the worker as a same-origin asset from the installed package.
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/legacy/build/pdf.worker.mjs",
+    import.meta.url
+  ).toString();
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+ const loadingTask = pdfjs.getDocument({
+  data: bytes,
+  isEvalSupported: false,
+});
+
+try {
+  const document = await loadingTask.promise;
+    const pageTexts: string[] = [];
+    const pageLimit = Math.min(document.numPages, 12);
+
+    for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const textContent = await page.getTextContent();
+      let currentLine = "";
+      let previousY: number | null = null;
+      const lines: string[] = [];
+
+      for (const item of textContent.items) {
+        const value = item.str?.trim();
+        if (!value) continue;
+
+        const y = Array.isArray(item.transform)
+          ? Number(item.transform[5])
+          : null;
+
+        if (
+          currentLine &&
+          (item.hasEOL ||
+            (y !== null && previousY !== null && Math.abs(y - previousY) > 2))
+        ) {
+          lines.push(currentLine);
+          currentLine = "";
+        } else if (currentLine) {
+          currentLine += " ";
+        }
+
+        currentLine += value;
+        if (y !== null) previousY = y;
+      }
+
+      if (currentLine) lines.push(currentLine);
+      pageTexts.push(lines.join("\n"));
+    }
+
+    const text = pageTexts.join("\n");
+    if (text.replace(/\s/g, "").length < 30) {
+      throw new Error(
+        "This PDF does not contain selectable text. It may be a scanned image; please use a text-based PDF or enter the details manually for now."
+      );
+    }
+
+    const lines = text
+      .split(/\r?\n/)
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+
+    function findValue(labelPattern: string): string {
+      const pattern = new RegExp(
+        "^(?:" + labelPattern + ")\\s*[:#-]?\\s*(.*)$",
+        "i"
+      );
+
+      for (let index = 0; index < lines.length; index += 1) {
+        const match = lines[index].match(pattern);
+        if (!match) continue;
+
+        const inlineValue = match[1].trim();
+        if (inlineValue) return inlineValue;
+
+        const nextLine = lines[index + 1] || "";
+        if (
+          nextLine &&
+          !/^(invoice|date|due date|bill to|ship to|subtotal|tax|total)\b/i.test(
+            nextLine
+          )
+        ) {
+          return nextLine;
+        }
+      }
+
+      return "";
+    }
+
+    function normalizeDate(value: string): string {
+      const candidate = value.match(
+        /(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/
+      )?.[0];
+
+      if (!candidate) return "";
+
+      const iso = candidate.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (iso) {
+        return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
+      }
+
+      const numeric = candidate.match(
+        /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/
+      );
+      if (numeric) {
+        const first = Number(numeric[1]);
+        const second = Number(numeric[2]);
+        let month: number;
+        let day: number;
+
+        if (first > 12 && second <= 12) {
+          day = first;
+          month = second;
+        } else if (second > 12 && first <= 12) {
+          month = first;
+          day = second;
+        } else {
+          // Ambiguous numeric dates are left for the user to confirm.
+          return "";
+        }
+
+        const yearValue = Number(numeric[3]);
+        const year = yearValue < 100 ? 2000 + yearValue : yearValue;
+        return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+
+      const parsed = new Date(candidate);
+      if (Number.isNaN(parsed.getTime())) return "";
+      return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+    }
+
+   const emailRegex =
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+
+const fromIndex = lines.findIndex((line) =>
+  /^from\b/i.test(line)
+);
+
+const issuerBlock =
+  fromIndex >= 0
+    ? lines.slice(fromIndex + 1, fromIndex + 9)
+    : [];
+
+const issuerEmail =
+  issuerBlock.join(" ").match(emailRegex)?.[0] || "";
+
+const issuerName =
+  issuerBlock.find(
+    (line) =>
+      line &&
+      !/^email\b/i.test(line) &&
+      !emailRegex.test(line)
+  ) || "";
+    const invoiceNumber =
+      findValue("(?:invoice\\s*(?:number|no\\.?|#|id)|inv\\s*#?)").match(
+        /[A-Za-z0-9][A-Za-z0-9/_-]*/
+      )?.[0] || "";
+
+  const invoiceAmountIndex = lines.findIndex((line) =>
+  /^invoice\s+amount$/i.test(line)
+);
+
+const amountLabelRegex =
+  /\b(?:invoice\s+amount|amount\s+due|balance\s+due|total\s+due|grand\s+total|invoice\s+total|total\s+amount)\b/i;
+
+const amountLabelIndex = lines.findIndex((line) =>
+  amountLabelRegex.test(line)
+);
+
+const fallbackAmountIndex = lines.findIndex((line) =>
+  /^(?:total|grand total)\b/i.test(line)
+);
+
+const amountIndex =
+  invoiceAmountIndex >= 0
+    ? invoiceAmountIndex
+    : amountLabelIndex >= 0
+      ? amountLabelIndex
+      : fallbackAmountIndex;
+
+const amountContext =
+  amountIndex >= 0
+    ? [
+        lines[amountIndex],
+        ...lines.slice(amountIndex + 1, amountIndex + 4),
+      ].join(" ")
+    : "";
+
+const currencyAmountMatch = amountContext.match(
+  /(?:USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED|[$€£₹])\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i
+);
+
+const decimalAmountMatch = amountContext.match(
+  /\b([0-9][0-9,]*\.\d{2})\b/
+);
+
+const amount =
+  (currencyAmountMatch?.[1] || decimalAmountMatch?.[1] || "")
+    .replace(/,/g, "");
+
+const currencyMatch =
+  amountContext.match(/\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\b/i) ||
+  text.match(/\b(USD|INR|EUR|GBP|CAD|AUD|JPY|SGD|CHF|AED)\b/i);
+
+const currencySymbol = amountContext.match(/[$€£₹]/)?.[0];
+
+const currency =
+  currencyMatch?.[1]?.toUpperCase() ||
+  (currencySymbol === "₹"
+    ? "INR"
+    : currencySymbol === "€"
+      ? "EUR"
+      : currencySymbol === "£"
+        ? "GBP"
+        : "USD");
+
+    const billToIndex = lines.findIndex((line) =>
+      /^(?:bill to|billed to|customer|client)\b/i.test(line)
+    );
+    const customerBlock = billToIndex >= 0
+      ? lines.slice(billToIndex, billToIndex + 8).join(" ")
+      : "";
+    // Never use the first email in the document: that is often the freelancer's
+    // own address in the invoice header. Only use an address in the customer block.
+    const emailMatch = customerBlock.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    let customerName = "";
+    if (billToIndex >= 0) {
+      const heading = lines[billToIndex].replace(
+        /^(?:bill to|billed to|customer|client)(?:\s+name)?\s*[:#-]?\s*/i,
+        ""
+      );
+      customerName =
+        heading ||
+        lines[billToIndex + 1] ||
+        "";
+    }
+    if (
+      customerName &&
+      /^(?:address|email|phone|tax|gst|vat)\b/i.test(customerName)
+    ) {
+      customerName = "";
+    }
+
+  return {
+  issuerName,
+  issuerEmail,
+  customerName,
+  customerEmail: emailMatch?.[0] || "",
+  invoiceNumber,
+  amount,
+  currency,
+  issueDate: normalizeDate(
+    findValue("(?:invoice\\s+date|issue\\s+date|date\\s+issued|issued)")
+  ),
+  dueDate: normalizeDate(
+    findValue("(?:payment\\s+due\\s+date|due\\s+date|payment\\s+due|due\\s+by|due)")
+  ),
+};
+} finally {
+  await loadingTask.destroy();
+}
+}
+
 export default function NewInvoice() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [sourcePdf, setSourcePdf] = useState<File | null>(null);
+  const [pdfProcessing, setPdfProcessing] = useState(false);
+  const [pdfStatus, setPdfStatus] = useState("");
+  const [invoiceNumber, setInvoiceNumber] = useState("");
+  const [invoiceAmount, setInvoiceAmount] = useState("");
+  const [currency, setCurrency] = useState("USD");
+  const [issueDate, setIssueDate] = useState("");
+  const [dueDate, setDueDate] = useState("");
+
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [customersLoading, setCustomersLoading] = useState(true);
@@ -174,6 +493,69 @@ export default function NewInvoice() {
     }
   }
 
+
+  async function handlePdfSelected(file: File | null) {
+    if (!file) return;
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setMessage("Please choose a PDF invoice.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage("PDF files must be 10 MB or smaller.");
+      return;
+    }
+
+    setMessage("");
+    setPdfStatus("Reading invoice PDF…");
+    setPdfProcessing(true);
+    setSourcePdf(file);
+
+    try {
+      const extracted = await readInvoicePdf(file);
+      if (extracted.issuerName || extracted.issuerEmail) {
+  setIssuer((previous) => ({
+    ...previous,
+    business_name: extracted.issuerName || previous.business_name,
+    business_email: extracted.issuerEmail || previous.business_email,
+  }));
+}
+
+      if (extracted.customerName) setCustomerName(extracted.customerName);
+      if (extracted.customerEmail) setCustomerEmail(extracted.customerEmail);
+      if (extracted.invoiceNumber) setInvoiceNumber(extracted.invoiceNumber);
+      if (extracted.amount) setInvoiceAmount(extracted.amount);
+      if (extracted.currency) setCurrency(extracted.currency);
+      if (extracted.issueDate) setIssueDate(extracted.issueDate);
+      if (extracted.dueDate) setDueDate(extracted.dueDate);
+
+      const found = [
+        extracted.customerName,
+        extracted.customerEmail,
+        extracted.invoiceNumber,
+        extracted.amount,
+        extracted.issueDate,
+        extracted.dueDate,
+      ].filter(Boolean).length;
+
+      setPdfStatus(
+        `PDF read successfully. ${found} of 6 key details detected. Review every field before saving.`
+      );
+    } catch (error) {
+      console.error("Invoice PDF extraction error:", error);
+      setSourcePdf(null);
+      setPdfStatus("");
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to read this PDF. Please try another invoice file."
+      );
+    } finally {
+      setPdfProcessing(false);
+    }
+  }
+
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -186,14 +568,11 @@ export default function NewInvoice() {
     try {
       const formData = new FormData(form);
 
-      const invoiceNumber = String(
-        formData.get("invoiceNumber") || ""
-      ).trim();
-
-      const amount = Number(formData.get("amount"));
-      const currency = String(formData.get("currency"));
-      const issueDate = String(formData.get("issueDate") || "");
-      const dueDate = String(formData.get("dueDate") || "");
+      const invoiceNumberValue = invoiceNumber.trim();
+      const amount = Number(invoiceAmount);
+      const currencyValue = currency;
+      const issueDateValue = issueDate;
+      const dueDateValue = dueDate;
       const notes = String(formData.get("notes") || "");
 
       if (!issuer.business_name.trim()) {
@@ -206,7 +585,7 @@ export default function NewInvoice() {
         return;
       }
 
-      if (!invoiceNumber) {
+      if (!invoiceNumberValue) {
         setMessage("Please enter an invoice number.");
         return;
       }
@@ -216,12 +595,12 @@ export default function NewInvoice() {
         return;
       }
 
-      if (!issueDate || !dueDate) {
+      if (!issueDateValue || !dueDateValue) {
         setMessage("Please select both invoice dates.");
         return;
       }
 
-      if (dueDate < issueDate) {
+      if (dueDateValue < issueDateValue) {
         setMessage("Due date cannot be before issue date.");
         return;
       }
@@ -238,9 +617,46 @@ export default function NewInvoice() {
         return;
       }
 
+      const { data: duplicateInvoice, error: duplicateInvoiceError } = await supabase
+        .from("invoices")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("invoice_number", invoiceNumberValue)
+        .limit(1)
+        .maybeSingle();
+
+      if (duplicateInvoiceError) throw duplicateInvoiceError;
+      if (duplicateInvoice) {
+        setMessage("An invoice with this invoice number already exists in your workspace. Open it instead of importing it again.");
+        return;
+      }
+
+      const newInvoiceId = crypto.randomUUID();
+      const safePdfName = sourcePdf
+        ? sourcePdf.name.replace(/[^a-zA-Z0-9._-]/g, "_")
+        : "";
+      const pdfPath = sourcePdf
+        ? `${user.id}/${newInvoiceId}/${safePdfName || "source-invoice.pdf"}`
+        : null;
+
+      if (sourcePdf && pdfPath) {
+        const { error: uploadError } = await supabase.storage
+          .from("invoice-pdfs")
+          .upload(pdfPath, sourcePdf, {
+            contentType: "application/pdf",
+            upsert: false,
+          });
+
+        if (uploadError) {
+          throw new Error("Could not save the original invoice PDF: " + uploadError.message);
+        }
+      }
+
       const { error } = await supabase.from("invoices").insert({
+        id: newInvoiceId,
         user_id: user.id,
 
+        source_pdf_path: pdfPath,
         issuer_name: issuer.business_name.trim(),
         issuer_email: issuer.business_email.trim() || null,
         issuer_phone: issuer.business_phone.trim() || null,
@@ -254,15 +670,18 @@ export default function NewInvoice() {
         customer_address: customerAddress.trim() || null,
         customer_tax_id: customerTaxId.trim() || null,
 
-        invoice_number: invoiceNumber,
+        invoice_number: invoiceNumberValue,
         amount,
-        currency,
-        issue_date: issueDate,
-        due_date: dueDate,
+        currency: currencyValue,
+        issue_date: issueDateValue,
+        due_date: dueDateValue,
         notes,
       });
 
       if (error) {
+        if (pdfPath) {
+          await supabase.storage.from("invoice-pdfs").remove([pdfPath]);
+        }
         setMessage("Database error: " + error.message);
         return;
       }
@@ -278,6 +697,13 @@ export default function NewInvoice() {
       setCustomerPhone("");
       setCustomerAddress("");
       setCustomerTaxId("");
+      setInvoiceNumber("");
+      setInvoiceAmount("");
+      setCurrency("USD");
+      setIssueDate("");
+      setDueDate("");
+      setSourcePdf(null);
+      setPdfStatus("");
     } catch (error) {
       console.error("Invoice save error:", error);
       setMessage("Something went wrong. Please try again.");
@@ -290,7 +716,7 @@ export default function NewInvoice() {
     "rounded-3xl border border-violet-300/15 bg-gradient-to-br from-[#2b1048]/95 to-[#1c0734]/95 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-8";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
       {/* Background glow */}
       <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
       <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
@@ -355,6 +781,41 @@ export default function NewInvoice() {
         </section>
 
         <form onSubmit={handleSave} className="space-y-6">
+          <section className={cardClass}>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-bold text-white">Import an existing invoice PDF</p>
+                <p className="mt-1 max-w-xl text-xs leading-5 text-violet-100/55">
+                  Upload a text-based PDF to prefill customer and invoice details. Check the extracted fields before saving.
+                </p>
+              </div>
+              <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-violet-300/25 bg-violet-500/15 px-5 py-3 text-sm font-semibold text-violet-100 transition hover:bg-violet-500/25">
+                {pdfProcessing ? "Reading PDF…" : "Choose PDF invoice"}
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="sr-only"
+                  disabled={pdfProcessing || loading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0] || null;
+                    void handlePdfSelected(file);
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </label>
+            </div>
+            {sourcePdf ? (
+              <p className="mt-3 text-xs text-violet-100/75">Attached: {sourcePdf.name}</p>
+            ) : null}
+            {pdfStatus ? (
+              <p className="mt-3 rounded-xl border border-emerald-300/20 bg-emerald-400/10 px-4 py-3 text-xs text-emerald-200">
+                {pdfStatus}
+              </p>
+            ) : null}
+            <p className="mt-3 text-[11px] leading-5 text-violet-100/40">
+              For privacy, PDF text extraction runs in your browser. Image-only scanned PDFs need OCR and are not supported by this first version.
+            </p>
+          </section>
           {/* Business details */}
           <section className={cardClass}>
             <SectionHeading
@@ -562,6 +1023,8 @@ export default function NewInvoice() {
                 <input
                   name="invoiceNumber"
                   type="text"
+                  value={invoiceNumber}
+                  onChange={(e) => setInvoiceNumber(e.target.value)}
                   placeholder="INV-001"
                   required
                   className={inputClass}
@@ -575,6 +1038,8 @@ export default function NewInvoice() {
                   type="number"
                   min="0.01"
                   step="0.01"
+                  value={invoiceAmount}
+                  onChange={(e) => setInvoiceAmount(e.target.value)}
                   placeholder="Enter amount"
                   required
                   className={inputClass}
@@ -585,7 +1050,8 @@ export default function NewInvoice() {
                 <label className={labelClass}>Currency</label>
                 <select
                   name="currency"
-                  defaultValue="USD"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value)}
                   className={inputClass}
                 >
                   <option value="USD">USD - US Dollar</option>
@@ -606,6 +1072,8 @@ export default function NewInvoice() {
                 <input
                   name="issueDate"
                   type="date"
+                  value={issueDate}
+                  onChange={(e) => setIssueDate(e.target.value)}
                   required
                   className={inputClass}
                 />
@@ -616,6 +1084,8 @@ export default function NewInvoice() {
                 <input
                   name="dueDate"
                   type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
                   required
                   className={inputClass}
                 />

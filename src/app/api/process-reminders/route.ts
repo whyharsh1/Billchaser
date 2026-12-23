@@ -16,12 +16,11 @@ function getReminderRuntimeEnv(): ReminderRuntimeEnv {
   try {
     return getCloudflareContext().env as unknown as ReminderRuntimeEnv;
   } catch {
-    // Keep local Next.js development compatible outside a Cloudflare Worker.
+    // Keep local Next.js development compatible when no Worker context exists.
     return {
       CRON_SECRET: process.env.CRON_SECRET,
       RESEND_API_KEY: process.env.RESEND_API_KEY,
       TEST_INVOICE_ID: process.env.TEST_INVOICE_ID,
-      BILLCHASER_ENV: process.env.BILLCHASER_ENV,
     };
   }
 }
@@ -102,6 +101,13 @@ function renderSubject(template: string, values: Record<string, string>) {
   return template.replace(/\{\{([a-z_]+)\}\}/gi, (match, key: string) => {
     const value = values[key.toLowerCase()];
     return value === undefined ? match : value.replace(/[\r\n]/g, " ");
+  });
+}
+
+function renderHistoryBody(template: string, values: Record<string, string>) {
+  return template.replace(/\{\{([a-z_]+)\}\}/gi, (match, key: string) => {
+    const value = values[key.toLowerCase()];
+    return value === undefined ? match : value;
   });
 }
 
@@ -316,6 +322,32 @@ export async function GET(request: Request) {
           continue;
         }
 
+        // Recalculate the balance before claiming a reminder. A fully-paid invoice
+        // must not create another reminder log or enter the email-sending path.
+        const { data: payments, error: paymentsError } = await supabaseAdmin
+          .from("payments")
+          .select("amount")
+          .eq("invoice_id", invoice.id)
+          .eq("user_id", invoice.user_id);
+
+        if (paymentsError) {
+          console.error("Payment balance check failed:", paymentsError);
+          failed++;
+          continue;
+        }
+
+        const totalPaid = (payments ?? []).reduce(
+          (sum, payment) => sum + Number(payment.amount || 0),
+          0
+        );
+        const totalAmount = Number(latestInvoice.amount || 0);
+        const remainingBalance = Math.max(0, totalAmount - totalPaid);
+
+        if (remainingBalance <= 0.000001) {
+          skipped++;
+          continue;
+        }
+
         const { data: logId, error: claimError } =
           await supabaseAdmin.rpc("claim_reminder_log", {
             p_invoice_id: invoice.id,
@@ -337,35 +369,17 @@ export async function GET(request: Request) {
         }
 
         try {
-          const { data: payments, error: paymentsError } =
-            await supabaseAdmin
-              .from("payments")
-              .select("amount")
-              .eq("invoice_id", invoice.id)
-              .eq("user_id", invoice.user_id);
+          const { data: activePaymentLink, error: paymentLinkError } = await supabaseAdmin
+            .from("invoice_payment_links")
+            .select("short_url")
+            .eq("user_id", invoice.user_id)
+            .eq("invoice_id", invoice.id)
+            .in("status", ["created", "partially_paid"])
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
 
-          if (paymentsError) throw paymentsError;
-
-          const totalPaid = (payments ?? []).reduce(
-            (sum, payment) => sum + Number(payment.amount || 0),
-            0
-          );
-
-          const totalAmount = Number(latestInvoice.amount || 0);
-          const remainingBalance = Math.max(0, totalAmount - totalPaid);
-
-          if (remainingBalance <= 0) {
-            skipped++;
-            await supabaseAdmin
-              .from("reminder_logs")
-              .update({
-                status: "skipped",
-                error_message: "No outstanding balance remains.",
-                claimed_at: null,
-              })
-              .eq("id", logId);
-            continue;
-          }
+          if (paymentLinkError) throw paymentLinkError;
 
           const values: Record<string, string> = {
             customer_name: String(invoice.customer_name ?? "Customer"),
@@ -373,7 +387,8 @@ export async function GET(request: Request) {
             due_date: String(invoice.due_date),
             currency: String(latestInvoice.currency ?? invoice.currency ?? ""),
             remaining_balance: remainingBalance.toFixed(2),
-            amount: totalAmount.toFixed(2),
+            amount: remainingBalance.toFixed(2),
+            invoice_amount: totalAmount.toFixed(2),
             business_name: String(settings.business_name || "BillChaser"),
           };
 
@@ -382,10 +397,28 @@ export async function GET(request: Request) {
             values
           );
 
-          const body = renderBody(
-            String(template.body || "Please arrange payment for your outstanding balance."),
-            values
+          const templateBody = String(
+            template.body || "Please arrange payment for your outstanding balance."
           );
+          const body = renderBody(templateBody, values);
+          const historyBody = renderHistoryBody(templateBody, values);
+          const emailHistoryBody = [
+            historyBody,
+            activePaymentLink?.short_url
+              ? `Pay invoice securely: ${activePaymentLink.short_url}`
+              : "",
+          ].filter(Boolean).join("\n\n");
+
+          const { error: historyContentError } = await supabaseAdmin
+            .from("reminder_logs")
+            .update({
+              email_subject: subject,
+              email_body: emailHistoryBody,
+            })
+            .eq("id", logId)
+            .eq("user_id", invoice.user_id);
+
+          if (historyContentError) throw historyContentError;
 
           const { data, error } = await resend.emails.send({
             from: "BillChaser Reminders <reminders@mail.billchaser.net>",
@@ -394,6 +427,13 @@ export async function GET(request: Request) {
             html: `
               <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;line-height:1.6;white-space:normal;">
                 ${body}
+                ${activePaymentLink?.short_url ? `
+                  <p style="margin:24px 0;">
+                    <a href="${escapeHtml(activePaymentLink.short_url)}" style="display:inline-block;background:#1b48e8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;">
+                      Pay invoice securely
+                    </a>
+                  </p>
+                ` : ""}
               </div>
             `,
           });
@@ -447,16 +487,39 @@ export async function GET(request: Request) {
       message: "Reminder processing completed.",
     });
   } catch (error) {
-    console.error("Automatic reminder error:", error);
+    const errorObject =
+      error && typeof error === "object"
+        ? (error as {
+            name?: string;
+            message?: string;
+            code?: string;
+            details?: string;
+            hint?: string;
+          })
+        : null;
+
+    const diagnostic = {
+      name: errorObject?.name ?? (error instanceof Error ? error.name : "UnknownError"),
+      message:
+        errorObject?.message ??
+        (error instanceof Error ? error.message : String(error)),
+      code: errorObject?.code ?? null,
+      details: errorObject?.details ?? null,
+      hint: errorObject?.hint ?? null,
+    };
+
+    console.error("Automatic reminder error details:", JSON.stringify(diagnostic));
+
+    const isPreview =
+      runtimeEnv.BILLCHASER_ENV === "preview" ||
+      process.env.BILLCHASER_ENV === "preview";
 
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unexpected reminder processing error.",
+        error: "Automatic reminder processing failed.",
+        ...(isPreview ? { diagnostic } : {}),
       },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
