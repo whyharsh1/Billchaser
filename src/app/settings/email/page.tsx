@@ -243,7 +243,7 @@ export default function EmailManagementPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-8 text-white sm:px-6 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-8 text-white sm:px-6 lg:px-10">
       <div className="pointer-events-none absolute -left-40 -top-32 h-[500px] w-[500px] rounded-full bg-violet-600/20 blur-[150px]" />
       <div className="pointer-events-none absolute -right-40 top-40 h-[450px] w-[450px] rounded-full bg-fuchsia-600/15 blur-[150px]" />
 
