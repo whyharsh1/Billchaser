@@ -780,3 +780,44 @@ main.bc-marketing-dark footer {
     font-size: 12px !important;
   }
 }
+
+
+
+/* BillChaser Silver Mist navigation colours — retain our blue identity. */
+.bc-marketing-nav-link.is-active {
+  background: #eaf3ff !important;
+  color: #0066cc !important;
+}
+
+.bc-marketing-nav-link:hover {
+  background: #f1f6fc !important;
+  color: #005bb5 !important;
+}
+
+.bc-marketing-price {
+  border-color: #0071e3 !important;
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 14px rgba(0, 113, 227, 0.16);
+}
+
+.bc-marketing-price:hover {
+  background: #0077ed !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 18px rgba(0, 113, 227, 0.22);
+}
+
+main.bc-marketing-dark .bc-marketing-nav-link.is-active {
+  background: rgba(0, 113, 227, 0.18) !important;
+  color: #8fc5ff !important;
+}
+
+main.bc-marketing-dark .bc-marketing-price {
+  border-color: #0a84ff !important;
+  background: #0a84ff !important;
+  color: #ffffff !important;
+}
+
+main.bc-marketing-dark .bc-marketing-price:hover {
+  background: #2997ff !important;
+}
