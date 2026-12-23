@@ -510,3 +510,273 @@ main.min-h-screen[class*="bg-[#17042d]"] footer {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+
+/* --------------------------------------------------------------------------
+   Homepage navigation — compact pill treatment from the RemJobs reference.
+   Keep the BillChaser information architecture and real $9/month pricing.
+   -------------------------------------------------------------------------- */
+.bc-marketing-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.075) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1d1d1f !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.025);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+
+.bc-marketing-header-inner {
+  min-height: 68px;
+}
+
+.bc-marketing-header .bc-marketing-brand {
+  min-width: max-content;
+  text-decoration: none;
+}
+
+.bc-marketing-header .bc-marketing-brand span {
+  color: #1d1d1f !important;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.bc-marketing-header .bc-marketing-brand span span {
+  color: #0071e3 !important;
+}
+
+.bc-marketing-brand-divider {
+  width: 1px;
+  height: 30px;
+  background: rgba(0, 0, 0, 0.11);
+}
+
+.bc-marketing-nav {
+  white-space: nowrap;
+}
+
+.bc-marketing-nav-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  padding: 9px 14px !important;
+  color: #35353a !important;
+  font-size: 13px !important;
+  font-weight: 550 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.bc-marketing-nav-link:hover {
+  background: #f4f4f6 !important;
+  color: #111114 !important;
+}
+
+.bc-marketing-nav-link.is-active {
+  background: #fff0e8 !important;
+  color: #c94f0b !important;
+  font-weight: 650 !important;
+}
+
+.bc-marketing-actions {
+  white-space: nowrap;
+}
+
+.bc-marketing-demo {
+  border: 1px solid transparent !important;
+  background: #f1f1f3 !important;
+  color: #242428 !important;
+  text-decoration: none !important;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.bc-marketing-demo:hover {
+  background: #e8e8eb !important;
+  transform: translateY(-1px);
+}
+
+.bc-marketing-price {
+  border: 1px solid #f46b16 !important;
+  background: #ff6a0a !important;
+  color: #17120e !important;
+  box-shadow: 0 5px 14px rgba(255, 106, 10, 0.15);
+  text-decoration: none !important;
+  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.bc-marketing-price:hover {
+  background: #f45e00 !important;
+  box-shadow: 0 7px 18px rgba(255, 106, 10, 0.22);
+  transform: translateY(-1px);
+}
+
+.bc-marketing-theme {
+  border: 1px solid #e7e7eb !important;
+  background: #ffffff !important;
+  color: #333339 !important;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.bc-marketing-theme:hover {
+  border-color: #cfcfd5 !important;
+  background: #f6f6f8 !important;
+}
+
+.bc-marketing-signin {
+  color: #29292e !important;
+  text-decoration: none !important;
+  transition: color 150ms ease;
+}
+
+.bc-marketing-signin:hover {
+  color: #0071e3 !important;
+}
+
+.bc-marketing-mobile-nav {
+  border-top: 1px solid rgba(0, 0, 0, 0.055);
+  scrollbar-width: none;
+}
+
+.bc-marketing-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.bc-marketing-mobile-nav .bc-marketing-nav-link {
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding-inline: 13px !important;
+}
+
+/* The landing-page Dark Mode control switches the complete public page. */
+main.bc-marketing-dark {
+  --bc-canvas: #111113;
+  --bc-surface: #1c1c1e;
+  --bc-ink: #f5f5f7;
+  --bc-muted: #a1a1a6;
+  --bc-line: rgba(255, 255, 255, 0.12);
+  background: #111113 !important;
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark > section {
+  background: #111113 !important;
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark > section h1,
+main.bc-marketing-dark > section h2,
+main.bc-marketing-dark > section h3 {
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark > section p {
+  color: #a1a1a6 !important;
+}
+
+main.bc-marketing-dark .bc-marketing-header {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(28, 28, 30, 0.92) !important;
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark .bc-marketing-header .bc-marketing-brand span,
+main.bc-marketing-dark .bc-marketing-nav-link,
+main.bc-marketing-dark .bc-marketing-signin {
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark .bc-marketing-nav-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+main.bc-marketing-dark .bc-marketing-nav-link.is-active {
+  background: rgba(0, 113, 227, 0.18) !important;
+  color: #8fc5ff !important;
+}
+
+main.bc-marketing-dark .bc-marketing-brand-divider,
+main.bc-marketing-dark .bc-marketing-mobile-nav {
+  border-color: rgba(255, 255, 255, 0.11);
+  background-color: transparent;
+}
+
+main.bc-marketing-dark .bc-marketing-brand-divider {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+main.bc-marketing-dark .bc-marketing-demo,
+main.bc-marketing-dark .bc-marketing-theme {
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  background: #29292d !important;
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark .bc-marketing-price {
+  background: #ff6a0a !important;
+  color: #17120e !important;
+}
+
+main.bc-marketing-dark [class*="rounded-2xl"][class*="border"],
+main.bc-marketing-dark [class*="rounded-3xl"][class*="border"] {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: #1c1c1e !important;
+  background-image: none !important;
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark [class*="rounded-2xl"][class*="border"] [class*="text-white"],
+main.bc-marketing-dark [class*="rounded-3xl"][class*="border"] [class*="text-white"] {
+  color: #f5f5f7 !important;
+}
+
+main.bc-marketing-dark table,
+main.bc-marketing-dark thead {
+  color: #f5f5f7 !important;
+  background: #1c1c1e !important;
+}
+
+main.bc-marketing-dark footer {
+  background: #0b0b0d !important;
+  color: #a1a1a6 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+@media (max-width: 1023px) {
+  .bc-marketing-header-inner {
+    min-height: 62px;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .bc-marketing-header-inner {
+    gap: 8px;
+    padding-inline: 13px !important;
+  }
+
+  .bc-marketing-header .bc-marketing-brand {
+    gap: 7px;
+  }
+
+  .bc-marketing-header .bc-marketing-brand > span:last-child {
+    font-size: 18px !important;
+  }
+
+  .bc-marketing-price {
+    padding: 10px 13px !important;
+    font-size: 12px !important;
+  }
+
+  .bc-marketing-signin {
+    font-size: 12px !important;
+  }
+}
