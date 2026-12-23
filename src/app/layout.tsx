@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import PageViewTracker from "./components/PageViewTracker";
 import SubscriptionGate from "./components/SubscriptionGate";
+import WorkspaceChrome from "./components/WorkspaceChrome";
 
 const siteUrl = "https://www.billchaser.net";
 
@@ -75,7 +76,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <PageViewTracker />
         </Suspense>
-        <SubscriptionGate>{children}</SubscriptionGate>
+        <SubscriptionGate><WorkspaceChrome>{children}</WorkspaceChrome></SubscriptionGate>
       </body>
     </html>
   );
