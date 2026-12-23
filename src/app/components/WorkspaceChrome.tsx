@@ -238,6 +238,7 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
     setTheme(value);
     try {
       window.localStorage.setItem("billchaser_theme_mode", value);
+      window.dispatchEvent(new Event("billchaser-theme-change"));
     } catch {
       // Keep the selection for this session when storage is blocked.
     }
