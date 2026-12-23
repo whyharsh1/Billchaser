@@ -9,10 +9,25 @@ const siteUrl = "https://www.billchaser.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "BillChaser | Invoice Tracking & Payment Reminders from $9/month",
+  title: "BillChaser | Invoice Tracking & Automated Payment Reminders",
   description:
-    "Manage invoices, track overdue balances and schedule payment reminders with BillChaser. Plans start at $9 per month or $89 per year.",
+    "Track invoices, reconcile payments and automate polite customer reminders with BillChaser. Plans are $9/month or $89/year.",
   applicationName: "BillChaser",
+  authors: [{ name: "Harsh Chaurasia", url: "https://x.com/whyharshh" }],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
   verification: {
     google: "pJsyTm5y-ozcuM7vDn4sxJPiZ6jgql0SC9ttnobRVzM",
   },
@@ -20,9 +35,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "BillChaser",
-    title: "BillChaser | Invoice Tracking & Payment Reminders",
+    title: "BillChaser | Invoice Tracking & Automated Payment Reminders",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Choose $9/month or $89/year.",
+      "Track invoices, reconcile payments and automate polite customer reminders. Plans: $9/month or $89/year.",
     images: [
       {
         url: "/billchaser-mascot.webp",
@@ -32,9 +47,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "BillChaser | Invoice Tracking & Payment Reminders",
+    creator: "@whyharshh",
+    title: "BillChaser | Invoice Tracking & Automated Payment Reminders",
     description:
-      "Manage invoices, track payments and schedule customer reminders. Plans from $9/month.",
+      "Track invoices, reconcile payments and automate polite customer reminders. Plans from $9/month.",
     images: ["/billchaser-mascot.webp"],
   },
   icons: {
@@ -50,8 +66,21 @@ const organizationStructuredData = {
   name: "BillChaser",
   url: siteUrl,
   logo: `${siteUrl}/billchaser-mascot.webp`,
+  email: "harshchaurasia076@gmail.com",
   description:
-    "BillChaser provides invoice tracking and payment reminder tools for businesses, with plans from $9 per month.",
+    "BillChaser helps businesses track invoices, reconcile payments and automate polite payment reminders. Plans are $9/month or $89/year.",
+  founder: {
+    "@type": "Person",
+    name: "Harsh Chaurasia",
+    email: "harshchaurasia076@gmail.com",
+    url: "https://x.com/whyharshh",
+    sameAs: ["https://x.com/whyharshh"],
+  },
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "Founder contact",
+    email: "harshchaurasia076@gmail.com",
+  },
 };
 
 export default function RootLayout({
