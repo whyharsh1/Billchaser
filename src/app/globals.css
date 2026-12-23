@@ -3409,3 +3409,11 @@ main.bc-marketing-dark .bc-marketing-price:hover {
     background: #fff !important;
   }
 }
+
+
+
+/* Keep the wordmark legible on the light application header. */
+.bc-workspace > div[class*="mx-auto"] > header > a:first-child span[class*="text-white"],
+.bc-workspace > div[class*="mx-auto"] > header > div:first-child > a:first-child span[class*="text-white"] {
+  color: #202025 !important;
+}
