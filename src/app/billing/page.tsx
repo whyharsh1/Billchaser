@@ -134,14 +134,14 @@ export default function BillingPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#16072f] text-violet-200">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#16072f] text-violet-200">
         Loading billing details...
       </main>
     );
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-8 text-white sm:px-7 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-8 text-white sm:px-7 lg:px-10">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
         <div className="absolute top-[10%] left-[-20%] h-[700px] w-[650px] rounded-full bg-purple-600/25 blur-[160px]" />
