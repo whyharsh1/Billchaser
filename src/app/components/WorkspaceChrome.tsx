@@ -348,7 +348,7 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
             </div>
             <div className="bc-guide-grid">
               {guide.steps.map(([title, description, href], index) => (
-                <Link href={href} className="bc-guide-card" key={title}>
+                <Link href={href || "/dashboard"} className="bc-guide-card" key={title}>
                   <span className="bc-guide-number">0{index + 1}</span>
                   <strong>{title}</strong>
                   <p>{description}</p>
