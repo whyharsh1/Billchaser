@@ -143,7 +143,7 @@ export default function PaymentIntegrationsPage() {
       : "";
 
   return (
-    <main className="min-h-screen bg-[#17042d] px-4 py-7 text-white sm:px-7 lg:px-10">
+    <main className="bc-workspace min-h-screen bg-[#17042d] px-4 py-7 text-white sm:px-7 lg:px-10">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-violet-300/15 pb-6">
           <div>

@@ -261,26 +261,31 @@ export default function Dashboard() {
     {
       label: "Total invoices",
       value: invoices.length,
+      tone: "total",
       color: "text-white",
     },
     {
       label: "Paid invoices",
       value: paidInvoices.length,
+      tone: "paid",
       color: "text-emerald-300",
     },
     {
       label: "Due soon",
       value: dueSoonInvoices.length,
+      tone: "due",
       color: "text-amber-300",
     },
     {
       label: "Overdue invoices",
       value: overdueInvoices.length,
+      tone: "overdue",
       color: "text-rose-300",
     },
     {
       label: "Partially paid",
       value: invoices.filter((invoice) => getInvoiceStatus(invoice).startsWith("Partially Paid")).length,
+      tone: "partial",
       color: "text-amber-300",
     },
   ];
@@ -289,7 +294,7 @@ export default function Dashboard() {
     "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
 
       {/* Homepage-matching purple lighting */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -431,7 +436,8 @@ export default function Dashboard() {
               {countCards.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-2xl border border-violet-200/15 bg-[#25113e]/65 p-6 shadow-lg shadow-black/10 backdrop-blur-xl transition hover:border-violet-300/30"
+                  data-kpi={item.tone}
+                  className="bc-kpi-card rounded-2xl border border-violet-200/15 bg-[#25113e]/65 p-6 shadow-lg shadow-black/10 backdrop-blur-xl transition hover:border-violet-300/30"
                 >
                   <p className="text-sm text-violet-100/60">
                     {item.label}

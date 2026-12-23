@@ -392,6 +392,7 @@ export default function InvoicesPage() {
       label: "Total invoices",
       value: invoices.length,
       detail: "All recorded invoices",
+      tone: "total",
       icon: "▤",
       color: "text-white",
       glow: "from-violet-500/25",
@@ -400,6 +401,7 @@ export default function InvoicesPage() {
       label: "Paid invoices",
       value: paidCount,
       detail: "Payments received",
+      tone: "paid",
       icon: "✓",
       color: "text-white",
     },
@@ -407,6 +409,7 @@ export default function InvoicesPage() {
       label: "Due soon",
       value: dueSoonCount,
       detail: "Due within 3 days",
+      tone: "due",
       icon: "◷",
       color: "text-white",
     },
@@ -414,6 +417,7 @@ export default function InvoicesPage() {
       label: "Partially paid",
       value: partiallyPaidCount,
       detail: "Outstanding balance remains",
+      tone: "partial",
       icon: "◒",
       color: "text-white",
     },
@@ -421,6 +425,7 @@ export default function InvoicesPage() {
       label: "Overdue invoices",
       value: overdueCount,
       detail: "Payment is late",
+      tone: "overdue",
       icon: "!",
       color: "text-white",
     },
@@ -430,7 +435,7 @@ export default function InvoicesPage() {
     "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
       {/* Homepage-style violet background lighting */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
@@ -522,7 +527,8 @@ export default function InvoicesPage() {
           {summaryCards.map((card) => (
             <div
               key={card.label}
-              className={`relative overflow-hidden rounded-2xl border border-violet-200/15 bg-gradient-to-br ${card.glow} to-[#170d29]/90 p-6 shadow-xl shadow-black/20 backdrop-blur-xl transition hover:-translate-y-1 hover:border-violet-300/35`}
+              data-kpi={card.tone}
+              className={`bc-kpi-card relative overflow-hidden rounded-2xl border border-violet-200/15 bg-gradient-to-br ${card.glow || "from-violet-500/15"} to-[#170d29]/90 p-6 shadow-xl shadow-black/20 backdrop-blur-xl transition hover:-translate-y-1 hover:border-violet-300/35` }
             >
               <div className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-violet-400/15 blur-3xl" />
 

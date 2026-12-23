@@ -25,6 +25,41 @@ export default function Home() {
     if (savedChoice) setCookieVisible(false);
   }, []);
 
+  useEffect(() => {
+    const applySavedTheme = () => {
+      const saved = window.localStorage.getItem("billchaser_theme_mode");
+      const dark = saved === "dark" || (
+        saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches
+      );
+      setIsDarkMode(dark);
+    };
+
+    applySavedTheme();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemChange = () => {
+      if (window.localStorage.getItem("billchaser_theme_mode") === "system" ||
+          !window.localStorage.getItem("billchaser_theme_mode")) {
+        applySavedTheme();
+      }
+    };
+
+    window.addEventListener("billchaser-theme-change", applySavedTheme);
+    window.addEventListener("storage", applySavedTheme);
+    media.addEventListener?.("change", onSystemChange);
+    return () => {
+      window.removeEventListener("billchaser-theme-change", applySavedTheme);
+      window.removeEventListener("storage", applySavedTheme);
+      media.removeEventListener?.("change", onSystemChange);
+    };
+  }, []);
+
+  function toggleSiteTheme() {
+    const next = !isDarkMode;
+    setIsDarkMode(next);
+    window.localStorage.setItem("billchaser_theme_mode", next ? "dark" : "light");
+    window.dispatchEvent(new Event("billchaser-theme-change"));
+  }
+
   function chooseCookiePreference(choice: "accepted" | "essential") {
     window.localStorage.setItem("billchaser_cookie_choice", choice);
     window.dispatchEvent(new Event("billchaser-consent-changed"));
@@ -51,7 +86,7 @@ export default function Home() {
           <nav className="bc2-main-nav" aria-label="Main navigation">
             <a className="is-active" href="#overview">Overview</a>
             <a href="#automation">Automation</a>
-            <button type="button" onClick={() => setIsDarkMode((value) => !value)} aria-pressed={isDarkMode}>
+            <button type="button" onClick={toggleSiteTheme} aria-pressed={isDarkMode}>
               {isDarkMode ? "Light Mode" : "Dark Mode"}
             </button>
             <a href="#pricing">Pricing</a>
@@ -64,7 +99,7 @@ export default function Home() {
         <nav className="bc2-mobile-nav" aria-label="Mobile navigation">
           <a className="is-active" href="#overview">Overview</a>
           <a href="#automation">Automation</a>
-          <button type="button" onClick={() => setIsDarkMode((value) => !value)}>{isDarkMode ? "Light" : "Dark"}</button>
+          <button type="button" onClick={toggleSiteTheme}>{isDarkMode ? "Light" : "Dark"}</button>
           <a href="#pricing">Pricing</a>
         </nav>
       </header>

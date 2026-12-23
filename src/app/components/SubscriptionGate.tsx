@@ -89,7 +89,7 @@ export default function SubscriptionGate({ children }: { children: ReactNode }) 
 
   if (requiresSubscription(pathname) && state !== "allowed") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#16072f] px-5 text-white">
+      <main className="bc-auth flex min-h-screen items-center justify-center bg-[#16072f] px-5 text-white">
         <section className="w-full max-w-md rounded-3xl border border-violet-300/20 bg-white/[0.05] p-8 text-center">
           <h1 className="text-2xl font-bold">
             {state === "error"

@@ -2744,3 +2744,2051 @@ main.bc-marketing-dark .bc-marketing-price:hover {
     order: 3;
   }
 }
+
+
+
+/* ==========================================================================
+   BILLCHASER 2.0 — SILVER MIST WORKSPACE
+   Shared application and authentication skin. Scoped so the public marketing
+   homepage keeps its separately authored layout. Functional React components,
+   form handlers and data flows remain in the page files.
+   ========================================================================== */
+
+.bc-workspace {
+  --bcw-bg: #f5f5f7;
+  --bcw-surface: #ffffff;
+  --bcw-surface-subtle: #fafafd;
+  --bcw-ink: #1d1d1f;
+  --bcw-muted: #6e6e73;
+  --bcw-faint: #929299;
+  --bcw-line: #e6e6eb;
+  --bcw-blue: #0071e3;
+  --bcw-blue-hover: #0077ed;
+  min-height: 100vh;
+  overflow-x: clip !important;
+  padding: 0 !important;
+  background: var(--bcw-bg) !important;
+  color: var(--bcw-ink) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bc-workspace *,
+.bc-workspace *::before,
+.bc-workspace *::after {
+  box-sizing: border-box;
+}
+
+.bc-workspace > .pointer-events-none {
+  display: none !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] {
+  width: min(100%, 1480px);
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 26px 32px 64px !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  min-height: 78px;
+  margin-bottom: 30px;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(29, 29, 31, 0.09) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  padding: 10px 18px 14px !important;
+  box-shadow: 0 6px 18px rgba(29, 29, 31, 0.025);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+
+.bc-workspace > div[class*="mx-auto"] > header > a:first-child,
+.bc-workspace > div[class*="mx-auto"] > header > div:first-child > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #202025 !important;
+  text-decoration: none !important;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header img {
+  filter: none !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header nav a,
+.bc-workspace > div[class*="mx-auto"] > header nav button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  padding: 8px 13px !important;
+  color: #55555d !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header nav a:hover,
+.bc-workspace > div[class*="mx-auto"] > header nav button:hover {
+  border-color: #e0e8f2 !important;
+  background: #f2f6fc !important;
+  color: #0066cc !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header nav a[class*="bg-violet"],
+.bc-workspace > div[class*="mx-auto"] > header nav a[class*="border-violet-400"],
+.bc-workspace > div[class*="mx-auto"] > header nav button[class*="bg-violet"] {
+  border-color: #dceafa !important;
+  background: #eaf3ff !important;
+  color: #0066cc !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header nav a[href="/invoices/new"],
+.bc-workspace > div[class*="mx-auto"] > header nav a[href="/signup"] {
+  border-color: #0071e3 !important;
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 13px rgba(0, 113, 227, 0.14) !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header nav a[href="/invoices/new"]:hover,
+.bc-workspace > div[class*="mx-auto"] > header nav a[href="/signup"]:hover {
+  background: #0077ed !important;
+  color: #fff !important;
+}
+
+.bc-workspace h1 {
+  color: #1d1d1f !important;
+  font-size: clamp(30px, 3.2vw, 43px) !important;
+  font-weight: 680 !important;
+  letter-spacing: -0.055em !important;
+  line-height: 1.08 !important;
+}
+
+.bc-workspace h2 {
+  color: #25252a !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.035em !important;
+}
+
+.bc-workspace h3 {
+  color: #29292f !important;
+  font-weight: 630 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.bc-workspace p[class*="text-violet-100"],
+.bc-workspace p[class*="text-violet-200"],
+.bc-workspace p[class*="text-violet-300"],
+.bc-workspace small[class*="text-violet"],
+.bc-workspace label[class*="text-violet"],
+.bc-workspace span[class*="text-violet-100"],
+.bc-workspace span[class*="text-violet-200"],
+.bc-workspace div[class*="text-violet-100"],
+.bc-workspace div[class*="text-violet-200"] {
+  color: #73737b !important;
+}
+
+.bc-workspace :is(h1, h2, h3, p, label, small, td, th, li, strong)[class*="text-white"],
+.bc-workspace :is(h1, h2, h3, p, label, small, td, th, li, strong)[class*="text-violet-50"],
+.bc-workspace :is(h1, h2, h3, p, label, small, td, th, li, strong)[class*="text-violet-100"],
+.bc-workspace :is(h1, h2, h3, p, label, small, td, th, li, strong)[class*="text-violet-200"] {
+  color: #242429 !important;
+}
+
+.bc-workspace :is(h1, h2, h3, p, label, small, td, th, li, strong)[class*="text-violet-300"] {
+  color: #006edb !important;
+}
+
+.bc-workspace :is(section, article, div)[class*="rounded-2xl"][class*="border"],
+.bc-workspace :is(section, article, div)[class*="rounded-3xl"][class*="border"],
+.bc-workspace :is(section, article, div)[class*="rounded-[28px]"][class*="border"] {
+  border-color: #e6e6eb !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 8px 24px rgba(25, 25, 35, 0.035) !important;
+  color: #25252a !important;
+  backdrop-filter: none !important;
+}
+
+.bc-workspace [class*="bg-[#"],
+.bc-workspace [class*="bg-violet-950"],
+.bc-workspace [class*="bg-violet-900"],
+.bc-workspace [class*="bg-purple-"],
+.bc-workspace [class*="bg-fuchsia-"],
+.bc-workspace [class*="bg-indigo-"] {
+  background-color: #ffffff;
+}
+
+.bc-workspace [class*="from-violet-"],
+.bc-workspace [class*="to-violet-"],
+.bc-workspace [class*="from-fuchsia-"],
+.bc-workspace [class*="to-fuchsia-"],
+.bc-workspace [class*="from-purple-"],
+.bc-workspace [class*="to-purple-"],
+.bc-workspace [class*="from-indigo-"],
+.bc-workspace [class*="to-indigo-"] {
+  --tw-gradient-from: #ffffff !important;
+  --tw-gradient-to: #ffffff !important;
+  background-image: none !important;
+}
+
+.bc-workspace [class*="border-violet-"],
+.bc-workspace [class*="border-white/"] {
+  border-color: #e6e6eb !important;
+}
+
+.bc-workspace [class*="bg-white/"] {
+  background-color: #fafafd !important;
+}
+
+.bc-workspace [class*="text-violet-50"],
+.bc-workspace [class*="text-violet-100"],
+.bc-workspace [class*="text-violet-200"] {
+  color: #606069 !important;
+}
+
+.bc-workspace [class*="shadow-violet-"],
+.bc-workspace [class*="shadow-black/"] {
+  box-shadow: 0 8px 24px rgba(25, 25, 35, 0.045) !important;
+}
+
+.bc-workspace button,
+.bc-workspace a[class*="rounded-xl"],
+.bc-workspace a[class*="rounded-2xl"] {
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.bc-workspace button[class*="bg-gradient-to-r"],
+.bc-workspace button[class*="bg-violet-600"],
+.bc-workspace button[class*="bg-violet-500"]:not([class*="/10"]):not([class*="/15"]):not([class*="/20"]),
+.bc-workspace a[class*="bg-gradient-to-r"],
+.bc-workspace a[class*="bg-violet-600"] {
+  border-color: #0071e3 !important;
+  background: #0071e3 !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(0, 113, 227, 0.14) !important;
+}
+
+.bc-workspace button[class*="bg-gradient-to-r"]:hover,
+.bc-workspace button[class*="bg-violet-600"]:hover,
+.bc-workspace a[class*="bg-gradient-to-r"]:hover,
+.bc-workspace a[class*="bg-violet-600"]:hover {
+  background: #0077ed !important;
+  color: #fff !important;
+}
+
+.bc-workspace button[class*="border-violet"],
+.bc-workspace a[class*="border-violet"] {
+  border-color: #dfe1e6 !important;
+}
+
+.bc-workspace button[class*="text-violet"],
+.bc-workspace a[class*="text-violet"] {
+  color: #3f5874 !important;
+}
+
+.bc-workspace button[class*="bg-violet-500/"],
+.bc-workspace a[class*="bg-violet-500/"] {
+  border-color: #dceafa !important;
+  background: #eaf3ff !important;
+  color: #0066cc !important;
+  box-shadow: none !important;
+}
+
+.bc-workspace button[class*="bg-violet-500/"]:hover,
+.bc-workspace a[class*="bg-violet-500/"]:hover {
+  background: #dcecff !important;
+}
+
+.bc-workspace button[class*="bg-rose"],
+.bc-workspace button[class*="bg-red"],
+.bc-workspace a[class*="bg-rose"],
+.bc-workspace a[class*="bg-red"] {
+  border-color: #f1d4d7 !important;
+  background: #fff1f2 !important;
+  color: #b42332 !important;
+  box-shadow: none !important;
+}
+
+.bc-workspace button[class*="bg-emerald"],
+.bc-workspace a[class*="bg-emerald"] {
+  border-color: #d5eadb !important;
+  background: #eff9f1 !important;
+  color: #207544 !important;
+  box-shadow: none !important;
+}
+
+.bc-workspace input:not([type="checkbox"]):not([type="radio"]),
+.bc-workspace select,
+.bc-workspace textarea {
+  min-height: 44px;
+  border: 1px solid #dfe1e6 !important;
+  border-radius: 11px !important;
+  background: #ffffff !important;
+  color: #242429 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+.bc-workspace input::placeholder,
+.bc-workspace textarea::placeholder {
+  color: #a0a0a8 !important;
+  opacity: 1;
+}
+
+.bc-workspace input:focus,
+.bc-workspace select:focus,
+.bc-workspace textarea:focus {
+  border-color: #65a9ed !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.10) !important;
+}
+
+.bc-workspace input[type="checkbox"],
+.bc-workspace input[type="radio"] {
+  accent-color: #0071e3;
+}
+
+.bc-workspace table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #28282e !important;
+  background: #fff !important;
+  font-size: 13px;
+}
+
+.bc-workspace thead,
+.bc-workspace thead tr {
+  background: #f5f6f8 !important;
+  color: #777780 !important;
+}
+
+.bc-workspace th {
+  padding: 14px 16px !important;
+  color: #696972 !important;
+  font-size: 10px;
+  font-weight: 700 !important;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bc-workspace td {
+  padding: 16px !important;
+  color: #484850 !important;
+  border-top: 1px solid #eeeeF1;
+}
+
+.bc-workspace tbody tr:hover {
+  background: #fafcff !important;
+}
+
+.bc-workspace hr,
+.bc-workspace [class*="bg-white/10"][class*="h-px"] {
+  border-color: #e9e9ed !important;
+  background: #e9e9ed !important;
+}
+
+.bc-workspace details {
+  border-color: #e6e6eb !important;
+  background: #fafafd !important;
+}
+
+.bc-workspace summary {
+  color: #34343a !important;
+}
+
+.bc-workspace [role="alert"] {
+  border-color: #f0d5d8 !important;
+  background: #fff5f5 !important;
+  color: #a92b39 !important;
+}
+
+.bc-workspace [role="status"] {
+  border-color: #d9e8f8 !important;
+  background: #f2f8ff !important;
+  color: #235a91 !important;
+}
+
+.bc-workspace :is(.text-emerald-100, .text-emerald-200, .text-emerald-300) {
+  color: #247a49 !important;
+}
+
+.bc-workspace :is(.text-rose-100, .text-rose-200, .text-rose-300, .text-red-300) {
+  color: #b42332 !important;
+}
+
+.bc-workspace :is(.text-amber-100, .text-amber-200, .text-amber-300) {
+  color: #9a650e !important;
+}
+
+.bc-workspace :is(.text-blue-100, .text-blue-200, .text-blue-300) {
+  color: #0066cc !important;
+}
+
+.bc-workspace .no-print {
+  color: inherit;
+}
+
+.bc-workspace a {
+  text-underline-offset: 3px;
+}
+
+.bc-workspace a:not([class*="rounded"]):not([class*="bg-"]) {
+  color: #006edb;
+}
+
+.bc-workspace [class*="rounded-full"][class*="border"] {
+  border-color: #e2e5eb !important;
+}
+
+.bc-workspace .sponsor-marquee,
+.bc-workspace [class*="sponsor"] {
+  color: #72727a;
+}
+
+.bc-workspace .bc2-visitors {
+  border-color: #e6e6eb !important;
+  background: #fafafd !important;
+  color: #777780 !important;
+}
+
+/* Authentication and password recovery use the same Silver Mist surfaces. */
+.bc-auth {
+  --bca-bg: #f5f5f7;
+  min-height: 100vh;
+  padding: 36px 20px !important;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(219, 239, 255, 0.72), transparent 48%),
+    #f5f5f7 !important;
+  color: #1d1d1f !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bc-auth > .pointer-events-none {
+  display: none !important;
+}
+
+.bc-auth > div[class*="max-w"] {
+  position: relative;
+  z-index: 1;
+}
+
+.bc-auth a {
+  color: #006edb;
+}
+
+.bc-auth img {
+  filter: none !important;
+}
+
+.bc-auth section,
+.bc-auth > div > div[class*="rounded-3xl"] {
+  border: 1px solid #e5e6eb !important;
+  border-radius: 25px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  padding: 34px !important;
+  color: #242429 !important;
+  box-shadow: 0 18px 50px rgba(25, 35, 50, 0.075) !important;
+  backdrop-filter: blur(16px);
+}
+
+.bc-auth h1,
+.bc-auth h2,
+.bc-auth h3 {
+  color: #1d1d1f !important;
+  font-weight: 680 !important;
+  letter-spacing: -0.045em !important;
+}
+
+.bc-auth p[class*="text-violet"],
+.bc-auth p[class*="text-slate"],
+.bc-auth label[class*="text-violet"],
+.bc-auth label[class*="text-slate"] {
+  color: #696970 !important;
+}
+
+.bc-auth span[class*="text-violet"],
+.bc-auth a[class*="text-violet"] {
+  color: #006edb !important;
+}
+
+.bc-auth input:not([type="checkbox"]),
+.bc-auth select,
+.bc-auth textarea {
+  min-height: 48px;
+  border: 1px solid #dfe1e6 !important;
+  border-radius: 11px !important;
+  background: #fff !important;
+  color: #222228 !important;
+  box-shadow: none !important;
+}
+
+.bc-auth input::placeholder {
+  color: #a0a0a8 !important;
+}
+
+.bc-auth input:focus,
+.bc-auth select:focus,
+.bc-auth textarea:focus {
+  border-color: #65a9ed !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.10) !important;
+}
+
+.bc-auth button[type="submit"] {
+  border: 1px solid #0071e3 !important;
+  border-radius: 12px !important;
+  background: #0071e3 !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: 0 7px 16px rgba(0, 113, 227, 0.16) !important;
+}
+
+.bc-auth button[type="submit"]:hover {
+  background: #0077ed !important;
+}
+
+.bc-auth [role="alert"] {
+  border-color: #f0d5d8 !important;
+  background: #fff5f5 !important;
+  color: #a92b39 !important;
+}
+
+.bc-auth [role="status"] {
+  border-color: #d9e8f8 !important;
+  background: #f2f8ff !important;
+  color: #235a91 !important;
+}
+
+.bc-auth [class*="bg-violet"],
+.bc-auth [class*="bg-purple"],
+.bc-auth [class*="bg-fuchsia"] {
+  background-color: #eaf3ff !important;
+}
+
+.bc-auth [class*="border-violet"] {
+  border-color: #dceafa !important;
+}
+
+.bc-auth :is(.text-violet-100, .text-violet-200, .text-violet-300, .text-violet-400) {
+  color: #006edb !important;
+}
+
+.bc-auth .text-white {
+  color: #242429 !important;
+}
+
+@media (max-width: 900px) {
+  .bc-workspace > div[class*="mx-auto"] {
+    padding: 18px 20px 48px !important;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header {
+    gap: 12px;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header nav {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .bc-workspace > div[class*="mx-auto"] {
+    padding: 12px 13px 38px !important;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header {
+    position: relative;
+    min-height: auto;
+    gap: 12px;
+    margin-bottom: 23px;
+    padding: 10px 5px 13px !important;
+    box-shadow: none;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header nav {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0 5px;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header nav a,
+  .bc-workspace > div[class*="mx-auto"] > header nav button {
+    min-height: 35px;
+    flex: 0 0 auto;
+    padding: 7px 11px !important;
+    font-size: 11px !important;
+  }
+
+  .bc-workspace h1 {
+    font-size: 31px !important;
+  }
+
+  .bc-workspace table {
+    font-size: 12px;
+  }
+
+  .bc-workspace th,
+  .bc-workspace td {
+    padding: 12px !important;
+  }
+
+  .bc-auth {
+    padding: 22px 14px !important;
+  }
+
+  .bc-auth section,
+  .bc-auth > div > div[class*="rounded-3xl"] {
+    padding: 24px 19px !important;
+    border-radius: 20px !important;
+  }
+}
+
+@media print {
+  .bc-workspace {
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] > header,
+  .bc-workspace .no-print {
+    display: none !important;
+  }
+
+  .bc-workspace :is(section, article, div)[class*="rounded-2xl"][class*="border"],
+  .bc-workspace :is(section, article, div)[class*="rounded-3xl"][class*="border"] {
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+}
+
+
+
+/* Keep the wordmark legible on the light application header. */
+.bc-workspace > div[class*="mx-auto"] > header > a:first-child span[class*="text-white"],
+.bc-workspace > div[class*="mx-auto"] > header > div:first-child > a:first-child span[class*="text-white"] {
+  color: #202025 !important;
+}
+
+
+
+/* Re-anchor legacy violet accent tokens to BillChaser's blue identity. */
+.bc-workspace [class*="text-violet-300"],
+.bc-workspace [class*="text-violet-400"] {
+  color: #0071e3 !important;
+}
+
+
+
+/* ==========================================================================
+   BILLCHASER WORKSPACE SHELL — compact main navigation + secondary sidebar
+   ==========================================================================
+   All authenticated product routes share this frame. Legacy per-page headers
+   are hidden so a route cannot lose links or push the navigation off-screen.
+*/
+
+html,
+body {
+  min-height: 100%;
+}
+
+body:has(.bc-app-shell) {
+  display: block !important;
+  background: #f5f5f7;
+}
+
+.bc-app-shell {
+  --bc-bg: #f5f5f7;
+  --bc-panel: #ffffff;
+  --bc-panel-soft: #fafafd;
+  --bc-ink: #1d1d1f;
+  --bc-muted: #777780;
+  --bc-line: #e6e6eb;
+  --bc-blue: #0071e3;
+  --bc-blue-soft: #eaf3ff;
+  min-height: 100vh;
+  background: var(--bc-bg);
+  color: var(--bc-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bc-global-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: minmax(245px, 1fr) auto minmax(265px, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 76px;
+  padding: 9px 26px;
+  border-bottom: 1px solid rgba(25, 30, 40, 0.09);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 5px 22px rgba(25, 35, 50, 0.035);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.bc-global-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.bc-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #1d1d1f;
+  text-decoration: none;
+}
+
+.bc-brand-link > span:first-child {
+  width: 43px !important;
+  height: 43px !important;
+}
+
+.bc-brand-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.bc-brand-copy strong {
+  color: #18181b;
+  font-size: 24px;
+  font-weight: 790;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.bc-brand-copy strong span {
+  color: #0071e3;
+}
+
+.bc-brand-copy small {
+  color: #74747c;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.bc-primary-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bc-primary-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #45454d;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.bc-primary-nav a:hover {
+  border-color: #e0e8f2;
+  background: #f5f8fc;
+  color: #0066cc;
+}
+
+.bc-primary-nav a.is-active {
+  border-color: #d9e9fb;
+  background: #eaf3ff;
+  color: #005ebd;
+}
+
+.bc-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 11px;
+  min-width: 0;
+}
+
+.bc-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e4e5ea;
+  border-radius: 999px;
+  background: #f5f6f8;
+}
+
+.bc-theme-switcher button {
+  min-height: 29px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #696970;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.bc-theme-switcher button.is-selected {
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 1px 4px rgba(20, 30, 45, 0.12);
+}
+
+.bc-create-invoice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  padding: 10px 17px;
+  border: 1px solid #0071e3;
+  border-radius: 999px;
+  background: #0071e3;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 6px 15px rgba(0, 113, 227, 0.16);
+  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.bc-create-invoice:hover {
+  transform: translateY(-1px);
+  background: #0077ed;
+  box-shadow: 0 8px 20px rgba(0, 113, 227, 0.21);
+}
+
+.bc-mobile-menu-button {
+  display: none;
+}
+
+.bc-sidebar {
+  position: fixed;
+  z-index: 65;
+  inset: 76px auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 246px;
+  border-right: 1px solid #e7e8ed;
+  background: #fbfbfc;
+}
+
+.bc-sidebar-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 25px 15px 16px;
+  scrollbar-width: thin;
+}
+
+.bc-sidebar-heading {
+  margin: 0 10px 9px;
+  color: #9999a1;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.bc-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  margin: 2px 0;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #55555e;
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.bc-sidebar-link:hover {
+  background: #f0f5fb;
+  color: #005ebd;
+}
+
+.bc-sidebar-link.is-active {
+  border-color: #dceafb;
+  background: #eaf3ff;
+  color: #005ebd;
+  font-weight: 680;
+}
+
+.bc-nav-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  flex: 0 0 18px;
+  color: #8b8b94;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.bc-sidebar-link.is-active .bc-nav-glyph {
+  color: #0071e3;
+}
+
+.bc-sidebar-group {
+  margin-top: 23px;
+}
+
+.bc-sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 72px;
+  padding: 12px 18px;
+  border-top: 1px solid #e8e8ed;
+  background: #ffffff;
+}
+
+.bc-sidebar-footer > span:first-of-type {
+  display: block;
+}
+
+.bc-sidebar-footer strong,
+.bc-sidebar-footer small {
+  display: block;
+}
+
+.bc-sidebar-footer strong {
+  color: #28282d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bc-sidebar-footer small {
+  margin-top: 3px;
+  color: #85858d;
+  font-size: 10px;
+}
+
+.bc-main-content {
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 246px;
+  padding-top: 76px;
+  background: var(--bc-bg);
+}
+
+.bc-page-content {
+  min-height: 300px;
+}
+
+.bc-workspace {
+  min-height: calc(100vh - 76px) !important;
+  overflow-x: clip !important;
+  padding: 0 !important;
+  background: var(--bc-bg) !important;
+  color: var(--bc-ink) !important;
+}
+
+.bc-workspace > .pointer-events-none {
+  display: none !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] {
+  width: min(100%, 1480px);
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 31px 33px 25px !important;
+}
+
+.bc-workspace > div[class*="mx-auto"] > header {
+  display: none !important;
+}
+
+.bc-workspace-guide {
+  width: min(100% - 66px, 1414px);
+  margin: 0 auto 28px;
+  padding: 25px 27px 27px;
+  border: 1px solid #e5e7eb;
+  border-radius: 19px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(25, 35, 50, 0.035);
+}
+
+.bc-guide-heading > span {
+  color: #0071e3;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.bc-guide-heading h2 {
+  margin: 8px 0 0;
+  color: #202025;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+
+.bc-guide-heading p {
+  max-width: 850px;
+  margin: 8px 0 0;
+  color: #73737b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.bc-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.bc-guide-card {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px 16px;
+  border: 1px solid #e8e9ee;
+  border-radius: 13px;
+  background: #fbfcfe;
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.bc-guide-card:hover {
+  transform: translateY(-2px);
+  border-color: #c9ddf4;
+  background: #f7faff;
+}
+
+.bc-guide-number {
+  color: #0071e3;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.bc-guide-card strong {
+  margin-top: 8px;
+  color: #25252a;
+  font-size: 13px;
+  font-weight: 680;
+}
+
+.bc-guide-card p {
+  margin: 5px 0 12px;
+  color: #797982;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.bc-guide-link {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: auto;
+  color: #006edb;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.bc-app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100% - 66px, 1414px);
+  margin: 0 auto;
+  padding: 0 0 22px;
+  color: #96969e;
+  font-size: 10px;
+}
+
+/* Keep the old page-level navigation out of the way now that it is centralised. */
+.bc-workspace > div[class*="mx-auto"] > header {
+  display: none !important;
+}
+
+.bc-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  .bc-global-header {
+    grid-template-columns: minmax(210px, 0.85fr) auto minmax(210px, 0.85fr);
+    gap: 8px;
+    padding-right: 17px;
+    padding-left: 17px;
+  }
+
+  .bc-brand-copy strong {
+    font-size: 21px;
+  }
+
+  .bc-brand-copy small {
+    font-size: 10px;
+  }
+
+  .bc-primary-nav a {
+    padding-right: 10px;
+    padding-left: 10px;
+    font-size: 12px;
+  }
+
+  .bc-header-actions {
+    gap: 7px;
+  }
+
+  .bc-theme-switcher button {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .bc-create-invoice {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .bc-global-header {
+    grid-template-columns: minmax(190px, 0.8fr) auto minmax(195px, 0.8fr);
+  }
+
+  .bc-primary-nav a {
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 11px;
+  }
+
+  .bc-sidebar {
+    width: 220px;
+  }
+
+  .bc-main-content {
+    margin-left: 220px;
+  }
+}
+
+@media (max-width: 820px) {
+  .bc-global-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 68px;
+    padding: 8px 14px;
+  }
+
+  .bc-mobile-menu-button {
+    display: inline-flex;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 35px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  .bc-mobile-menu-button span {
+    display: block;
+    width: 15px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: #383840;
+  }
+
+  .bc-global-brand {
+    gap: 8px;
+  }
+
+  .bc-brand-link > span:first-child {
+    width: 37px !important;
+    height: 37px !important;
+  }
+
+  .bc-brand-copy strong {
+    font-size: 19px;
+  }
+
+  .bc-brand-copy small {
+    display: none;
+  }
+
+  .bc-primary-nav {
+    display: none;
+  }
+
+  .bc-header-actions {
+    gap: 7px;
+  }
+
+  .bc-theme-switcher button {
+    min-height: 28px;
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+
+  .bc-theme-switcher button:last-child {
+    display: none;
+  }
+
+  .bc-create-invoice {
+    min-height: 36px;
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+
+  .bc-sidebar {
+    z-index: 75;
+    top: 68px;
+    bottom: 0;
+    left: 0;
+    width: min(300px, calc(100vw - 48px));
+    transform: translateX(-105%);
+    transition: transform 200ms ease;
+    box-shadow: none;
+  }
+
+  .bc-sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: 18px 0 45px rgba(20, 28, 40, 0.14);
+  }
+
+  .bc-sidebar-backdrop {
+    position: fixed;
+    z-index: 70;
+    inset: 68px 0 0;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: rgba(20, 25, 35, 0.28);
+  }
+
+  .bc-main-content {
+    margin-left: 0;
+    padding-top: 68px;
+  }
+
+  .bc-workspace {
+    min-height: calc(100vh - 68px) !important;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] {
+    padding: 25px 22px 20px !important;
+  }
+
+  .bc-workspace-guide,
+  .bc-app-footer {
+    width: calc(100% - 44px);
+  }
+}
+
+@media (max-width: 600px) {
+  .bc-global-header {
+    min-height: 64px;
+    padding: 7px 10px;
+  }
+
+  .bc-mobile-menu-button {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .bc-brand-link {
+    gap: 6px;
+  }
+
+  .bc-brand-link > span:first-child {
+    width: 33px !important;
+    height: 33px !important;
+  }
+
+  .bc-brand-copy strong {
+    font-size: 17px;
+  }
+
+  .bc-theme-switcher {
+    gap: 0;
+    padding: 2px;
+  }
+
+  .bc-theme-switcher button {
+    min-height: 26px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .bc-create-invoice {
+    min-height: 33px;
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+
+  .bc-sidebar {
+    top: 64px;
+  }
+
+  .bc-sidebar-backdrop {
+    top: 64px;
+  }
+
+  .bc-main-content {
+    padding-top: 64px;
+  }
+
+  .bc-workspace {
+    min-height: calc(100vh - 64px) !important;
+  }
+
+  .bc-workspace > div[class*="mx-auto"] {
+    padding: 22px 14px 18px !important;
+  }
+
+  .bc-workspace h1 {
+    font-size: 30px !important;
+  }
+
+  .bc-workspace-guide {
+    width: calc(100% - 28px);
+    margin-bottom: 18px;
+    padding: 19px 16px;
+    border-radius: 16px;
+  }
+
+  .bc-guide-heading h2 {
+    font-size: 19px;
+  }
+
+  .bc-guide-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 15px;
+  }
+
+  .bc-guide-card {
+    min-height: 112px;
+  }
+
+  .bc-app-footer {
+    width: calc(100% - 28px);
+    flex-direction: column;
+    padding-bottom: 18px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-sidebar,
+  .bc-guide-card,
+  .bc-primary-nav a,
+  .bc-create-invoice {
+    transition: none !important;
+  }
+}
+
+/* Persistent dark theme for every product route. */
+html[data-bc-theme="dark"] body:has(.bc-app-shell),
+html[data-bc-theme="dark"] .bc-app-shell {
+  background: #111318 !important;
+  color: #eef0f4 !important;
+}
+
+html[data-bc-theme="dark"] .bc-global-header {
+  border-bottom-color: #292d35;
+  background: rgba(23, 26, 33, 0.94);
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.2);
+}
+
+html[data-bc-theme="dark"] .bc-brand-copy strong,
+html[data-bc-theme="dark"] .bc-global-header .bc-brand-link {
+  color: #f2f3f6;
+}
+
+html[data-bc-theme="dark"] .bc-brand-copy small {
+  color: #a1a7b2;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a {
+  color: #c1c6d0;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a:hover {
+  border-color: #384253;
+  background: #242b37;
+  color: #9bc9ff;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a.is-active {
+  border-color: #31577e;
+  background: #1e3349;
+  color: #a9d2ff;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher {
+  border-color: #343943;
+  background: #20242c;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher button {
+  color: #b3bac5;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher button.is-selected {
+  background: #3b424e;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar {
+  border-right-color: #292d35;
+  background: #181b22;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-heading {
+  color: #858d9a;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link {
+  color: #c1c6d0;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link:hover {
+  background: #242b37;
+  color: #a9d2ff;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link.is-active {
+  border-color: #31577e;
+  background: #1e3349;
+  color: #a9d2ff;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-footer {
+  border-top-color: #292d35;
+  background: #181b22;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-footer strong {
+  color: #eef0f4;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-footer small {
+  color: #949ca9;
+}
+
+html[data-bc-theme="dark"] .bc-main-content {
+  background: #111318;
+}
+
+html[data-bc-theme="dark"] .bc-workspace {
+  background: #111318 !important;
+  color: #e9ecf1 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace h1,
+html[data-bc-theme="dark"] .bc-workspace h2,
+html[data-bc-theme="dark"] .bc-workspace h3,
+html[data-bc-theme="dark"] .bc-workspace :is(p, label, small, td, th, li, strong)[class*="text-white"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, label, small, td, th, li, strong)[class*="text-violet-50"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, label, small, td, th, li, strong)[class*="text-violet-100"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, label, small, td, th, li, strong)[class*="text-violet-200"] {
+  color: #e8ebf0 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace p[class*="text-violet-100"],
+html[data-bc-theme="dark"] .bc-workspace p[class*="text-violet-200"],
+html[data-bc-theme="dark"] .bc-workspace p[class*="text-violet-300"],
+html[data-bc-theme="dark"] .bc-workspace small[class*="text-violet"],
+html[data-bc-theme="dark"] .bc-workspace label[class*="text-violet"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="text-violet-100"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="text-violet-200"],
+html[data-bc-theme="dark"] .bc-workspace div[class*="text-violet-100"],
+html[data-bc-theme="dark"] .bc-workspace div[class*="text-violet-200"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, label, small, td, li)[class*="text-slate"] {
+  color: #adb5c2 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-2xl"][class*="border"],
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-3xl"][class*="border"],
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-[28px]"][class*="border"] {
+  border-color: #303641 !important;
+  background-color: #1b1f27 !important;
+  background-image: none !important;
+  color: #e9ecf1 !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16) !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-white/"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-[#"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-violet-950"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-violet-900"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-purple-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-fuchsia-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-indigo-"] {
+  background-color: #20252e !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [class*="border-violet-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="border-white/"] {
+  border-color: #363d49 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace input:not([type="checkbox"]):not([type="radio"]),
+html[data-bc-theme="dark"] .bc-workspace select,
+html[data-bc-theme="dark"] .bc-workspace textarea {
+  border-color: #414957 !important;
+  background: #141820 !important;
+  color: #f0f2f6 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace input::placeholder,
+html[data-bc-theme="dark"] .bc-workspace textarea::placeholder {
+  color: #7f8998 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace table {
+  background: #1b1f27 !important;
+  color: #e9ecf1 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace thead,
+html[data-bc-theme="dark"] .bc-workspace thead tr {
+  background: #252b35 !important;
+  color: #c0c7d2 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace th,
+html[data-bc-theme="dark"] .bc-workspace td {
+  border-color: #303641 !important;
+  color: #d9dee7 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace tbody tr:hover {
+  background: #252b35 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace details {
+  border-color: #363d49 !important;
+  background: #20252e !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace summary {
+  color: #e8ebf0 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [role="alert"] {
+  border-color: #63333a !important;
+  background: #321f24 !important;
+  color: #ffc4c8 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [role="status"] {
+  border-color: #314a65 !important;
+  background: #1d2d40 !important;
+  color: #b6d8ff !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [class*="text-emerald-"],
+html[data-bc-theme="dark"] .bc-workspace .text-emerald-100,
+html[data-bc-theme="dark"] .bc-workspace .text-emerald-200,
+html[data-bc-theme="dark"] .bc-workspace .text-emerald-300 {
+  color: #8bd5a7 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(.text-rose-100, .text-rose-200, .text-rose-300, .text-red-300) {
+  color: #ffb6bd !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(.text-amber-100, .text-amber-200, .text-amber-300) {
+  color: #f2cf8c !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace .bc2-visitors {
+  border-color: #363d49 !important;
+  background: #20252e !important;
+  color: #adb5c2 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace-guide {
+  border-color: #303641;
+  background: #1b1f27;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
+}
+
+html[data-bc-theme="dark"] .bc-guide-heading h2,
+html[data-bc-theme="dark"] .bc-guide-card strong {
+  color: #e9ecf1;
+}
+
+html[data-bc-theme="dark"] .bc-guide-heading p,
+html[data-bc-theme="dark"] .bc-guide-card p {
+  color: #aeb6c3;
+}
+
+html[data-bc-theme="dark"] .bc-guide-card {
+  border-color: #343c48;
+  background: #20252e;
+}
+
+html[data-bc-theme="dark"] .bc-guide-card:hover {
+  border-color: #496c92;
+  background: #252f3d;
+}
+
+html[data-bc-theme="dark"] .bc-app-footer {
+  color: #818a98;
+}
+
+html[data-bc-theme="dark"] .bc-auth {
+  background: #111318 !important;
+  color: #eef0f4 !important;
+}
+
+html[data-bc-theme="dark"] .bc-auth section,
+html[data-bc-theme="dark"] .bc-auth > div > div[class*="rounded-3xl"] {
+  border-color: #303641 !important;
+  background: #1b1f27 !important;
+  color: #e9ecf1 !important;
+}
+
+html[data-bc-theme="dark"] .bc-auth h1,
+html[data-bc-theme="dark"] .bc-auth h2,
+html[data-bc-theme="dark"] .bc-auth h3,
+html[data-bc-theme="dark"] .bc-auth .text-white {
+  color: #f1f3f6 !important;
+}
+
+html[data-bc-theme="dark"] .bc-auth p,
+html[data-bc-theme="dark"] .bc-auth label {
+  color: #adb5c2 !important;
+}
+
+html[data-bc-theme="dark"] .bc-auth input:not([type="checkbox"]),
+html[data-bc-theme="dark"] .bc-auth select,
+html[data-bc-theme="dark"] .bc-auth textarea {
+  border-color: #414957 !important;
+  background: #141820 !important;
+  color: #f0f2f6 !important;
+}
+
+@media print {
+  .bc-global-header,
+  .bc-sidebar,
+  .bc-workspace-guide,
+  .bc-app-footer {
+    display: none !important;
+  }
+  .bc-main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .bc-workspace {
+    min-height: 0 !important;
+  }
+}
+
+
+@media (max-width: 820px) {
+  .bc-theme-switcher button:last-child {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 390px) {
+  .bc-global-header {
+    gap: 5px;
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+  .bc-brand-copy strong {
+    font-size: 15px;
+  }
+  .bc-theme-switcher button {
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 8px;
+  }
+  .bc-create-invoice {
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 8px;
+  }
+}
+
+
+
+/* ==========================================================================
+   DARK MODE REFINEMENT — TRUE BLACK + LEGIBLE COLLECTION STATUS SURFACES
+   ==========================================================================
+   Replace the earlier blue/navy cast with a neutral near-black foundation.
+   KPI fills deliberately use low-saturation semantic colors, not neon blocks.
+*/
+
+html[data-bc-theme="dark"] body:has(.bc-app-shell),
+html[data-bc-theme="dark"] .bc-app-shell,
+html[data-bc-theme="dark"] .bc-main-content,
+html[data-bc-theme="dark"] .bc-workspace {
+  background: #08090b !important;
+  color: #f4f5f7 !important;
+}
+
+html[data-bc-theme="dark"] .bc-global-header {
+  background: rgba(12, 13, 15, 0.97) !important;
+  border-bottom-color: #24262a !important;
+  box-shadow: 0 5px 24px rgba(0, 0, 0, 0.34) !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar {
+  background: #0d0e10 !important;
+  border-right-color: #25272b !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-footer {
+  background: #0d0e10 !important;
+  border-top-color: #25272b !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link:hover {
+  background: #1b1d21 !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link.is-active {
+  background: #202329 !important;
+  border-color: #3b414a !important;
+  color: #eaf2ff !important;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a:hover {
+  background: #1c1e22 !important;
+  border-color: #34373d !important;
+  color: #f2f4f7 !important;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a.is-active {
+  background: #202329 !important;
+  border-color: #414650 !important;
+  color: #f5f7fa !important;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher {
+  background: #17191d !important;
+  border-color: #34373d !important;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher button.is-selected {
+  background: #3a3d43 !important;
+  color: #ffffff !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-2xl"][class*="border"],
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-3xl"][class*="border"],
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-[28px]"][class*="border"] {
+  background-color: #141619 !important;
+  border-color: #303338 !important;
+  box-shadow: 0 9px 28px rgba(0, 0, 0, 0.23) !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-white/"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-[#"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-violet-950"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-violet-900"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-purple-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-fuchsia-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-indigo-"] {
+  background-color: #17191d !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace-guide {
+  background: #121417 !important;
+  border-color: #2c2f34 !important;
+}
+
+/* Collection summary tiles: semantic fills for quick scanning. */
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="total"] {
+  background: linear-gradient(145deg, #20242b 0%, #15181d 100%) !important;
+  border-color: #3b424d !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="paid"] {
+  background: linear-gradient(145deg, #153323 0%, #102219 100%) !important;
+  border-color: #2c704a !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="due"] {
+  background: linear-gradient(145deg, #3b2b12 0%, #261d0e 100%) !important;
+  border-color: #765b27 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="overdue"] {
+  background: linear-gradient(145deg, #3c1c22 0%, #291419 100%) !important;
+  border-color: #75404a !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="partial"] {
+  background: linear-gradient(145deg, #392a13 0%, #251c10 100%) !important;
+  border-color: #70552a !important;
+}
+
+/* Stronger labels and numerals within the colored KPI surfaces. */
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="total"] > p {
+  color: #f0f2f5 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="paid"] > p {
+  color: #a4edbd !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="due"] > p {
+  color: #ffe09a !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="overdue"] > p {
+  color: #ffb0b8 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="partial"] > p {
+  color: #f4d08e !important;
+}
+
+/* Filled status pills on dashboard tables, invoice register and details. */
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-emerald-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-emerald-500/10"] {
+  background: #17452b !important;
+  border-color: #347d51 !important;
+  color: #b6f0c9 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-amber-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-amber-500/10"] {
+  background: #503910 !important;
+  border-color: #896824 !important;
+  color: #ffe4a1 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-rose-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-rose-500/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-red-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-red-500/10"] {
+  background: #4a2028 !important;
+  border-color: #85424e !important;
+  color: #ffc0c6 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-violet-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-violet-500/10"] {
+  background: #35234b !important;
+  border-color: #64458a !important;
+  color: #e2cbff !important;
+}
+
+/* Keep the dashboard's small icon tiles coordinated with each KPI fill. */
+html[data-bc-theme="dark"] .bc-workspace [data-kpi] > div > span {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+
+
+/* ==========================================================================
+   READABILITY PASS — STRONG EDITORIAL CONTRAST THROUGHOUT THE WORKSPACE
+   Light: ink-black text with clearly legible secondary copy.
+   Dark: crisp white primary text and bright, readable secondary copy.
+   Semantic success / warning / overdue colors remain unchanged.
+   ========================================================================== */
+
+/* LIGHT MODE */
+html:not([data-bc-theme="dark"]) .bc-workspace {
+  color: #17181b !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace h1,
+html:not([data-bc-theme="dark"]) .bc-workspace h2,
+html:not([data-bc-theme="dark"]) .bc-workspace h3,
+html:not([data-bc-theme="dark"]) .bc-workspace h4 {
+  color: #111214 !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-violet-50"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-violet-100"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-violet-200"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-slate-"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-gray-"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-zinc-"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(p, span, small, label, td, th, li, strong, div)[class*="text-neutral-"] {
+  color: #3b3e44 !important;
+}
+
+/* Keep emphasized numerical / invoice content crisp on white surfaces. */
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-white"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-violet-50"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-violet-100"],
+html:not([data-bc-theme="dark"]) .bc-workspace :is(td, th, strong, b)[class*="text-violet-200"] {
+  color: #17191d !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace table {
+  color: #202226 !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace th {
+  color: #33373e !important;
+}
+
+html:not([data-bc-theme="dark"]) .bc-workspace td {
+  color: #292d33 !important;
+}
+
+/* DARK MODE */
+html[data-bc-theme="dark"] .bc-workspace {
+  color: #f5f6f8 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace h1,
+html[data-bc-theme="dark"] .bc-workspace h2,
+html[data-bc-theme="dark"] .bc-workspace h3,
+html[data-bc-theme="dark"] .bc-workspace h4,
+html[data-bc-theme="dark"] .bc-workspace strong,
+html[data-bc-theme="dark"] .bc-workspace b {
+  color: #f7f8fa !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-violet-50"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-violet-100"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-violet-200"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-slate-"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-gray-"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-zinc-"],
+html[data-bc-theme="dark"] .bc-workspace :is(p, span, small, label, td, th, li, div)[class*="text-neutral-"] {
+  color: #d0d4dc !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace table {
+  color: #f0f2f5 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace th,
+html[data-bc-theme="dark"] .bc-workspace td {
+  color: #e5e8ed !important;
+}
+
+/* Retain high-contrast semantic states in both themes. */
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-emerald-"] {
+  color: #18733e !important;
+}
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-rose-"],
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-red-"] {
+  color: #b42332 !important;
+}
+html:not([data-bc-theme="dark"]) .bc-workspace [class*="text-amber-"] {
+  color: #8b5b08 !important;
+}
+html[data-bc-theme="dark"] .bc-workspace [class*="text-emerald-"] {
+  color: #a5edbd !important;
+}
+html[data-bc-theme="dark"] .bc-workspace [class*="text-rose-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="text-red-"] {
+  color: #ffbdc4 !important;
+}
+html[data-bc-theme="dark"] .bc-workspace [class*="text-amber-"] {
+  color: #ffe0a0 !important;
+}
+
+/* Shared navigation and account helper text also receive readable contrast. */
+html:not([data-bc-theme="dark"]) .bc-sidebar-heading,
+html:not([data-bc-theme="dark"]) .bc-sidebar-footer small {
+  color: #50545c !important;
+}
+html[data-bc-theme="dark"] .bc-sidebar-heading,
+html[data-bc-theme="dark"] .bc-sidebar-footer small {
+  color: #c2c7d0 !important;
+}
+
+
+/* Authentication pages use the same foreground contrast as the workspace. */
+html:not([data-bc-theme="dark"]) .bc-auth :is(p, label, small, li, span) {
+  color: #34383e !important;
+}
+html:not([data-bc-theme="dark"]) .bc-auth h1,
+html:not([data-bc-theme="dark"]) .bc-auth h2,
+html:not([data-bc-theme="dark"]) .bc-auth h3 {
+  color: #111214 !important;
+}
+html[data-bc-theme="dark"] .bc-auth :is(p, label, small, li, span) {
+  color: #d0d4dc !important;
+}
+html[data-bc-theme="dark"] .bc-auth h1,
+html[data-bc-theme="dark"] .bc-auth h2,
+html[data-bc-theme="dark"] .bc-auth h3 {
+  color: #f7f8fa !important;
+}

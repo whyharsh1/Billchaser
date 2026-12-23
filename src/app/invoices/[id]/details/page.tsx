@@ -156,7 +156,7 @@ export default function InvoiceDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+        <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
           Loading invoice details...
         </main>
       }
@@ -464,7 +464,7 @@ function InvoiceDetailsContent() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
         Loading invoice details...
       </main>
     );
@@ -472,7 +472,7 @@ function InvoiceDetailsContent() {
 
   if (!invoice) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#17042d] px-4 text-white">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] px-4 text-white">
         <div className="max-w-md rounded-3xl border border-violet-300/15 bg-[#240b42] p-8 text-center">
           <h1 className="text-2xl font-bold">Invoice unavailable</h1>
           <p className="mt-3 text-sm text-violet-200/60">
@@ -490,7 +490,7 @@ function InvoiceDetailsContent() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#17042d] px-4 py-7 text-white sm:px-6 lg:px-10">
       <div className="pointer-events-none absolute -left-48 -top-32 h-[550px] w-[550px] rounded-full bg-violet-600/25 blur-[150px]" />
       <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-fuchsia-600/20 blur-[150px]" />
 
