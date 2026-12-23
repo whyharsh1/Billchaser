@@ -46,7 +46,7 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
+      <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#17042d] text-violet-200">
         Loading your account...
       </main>
     );
@@ -56,7 +56,7 @@ export default function AccountPage() {
     "rounded-xl border border-violet-300/15 bg-white/[0.045] px-4 py-3 text-sm font-semibold text-violet-100/80 transition hover:border-violet-300/40 hover:bg-violet-500/15 hover:text-white";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
+    <main className="bc-workspace relative min-h-screen overflow-hidden bg-[#16072f] px-4 py-7 text-white sm:px-7 lg:px-10">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-72 left-[10%] h-[650px] w-[850px] rounded-full bg-violet-600/30 blur-[150px]" />
         <div className="absolute top-[10%] left-[-20%] h-[700px] w-[650px] rounded-full bg-purple-600/25 blur-[160px]" />
@@ -114,7 +114,7 @@ export default function AccountPage() {
           ) : null}
           <div className="mt-8 rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-4">
             <p className="font-semibold text-violet-200">BillChaser subscription plans</p>
-            <p className="mt-1 text-sm text-violet-100/65">Start with a 7-day free trial, then choose $5 per month or $50 per year. Your payment method is charged after the trial unless you cancel before it ends. Manage your plan or cancellation from Billing.</p>
+            <p className="mt-1 text-sm text-violet-100/65">Start with a 7-day free trial, then choose $9 per month or $89 per year. Your payment method is charged after the trial unless you cancel before it ends. Manage your plan or cancellation from Billing.</p>
             <Link href="/billing" className="mt-3 inline-flex text-sm font-semibold text-violet-200 underline underline-offset-4">Manage billing →</Link>
           </div>
         </section>
