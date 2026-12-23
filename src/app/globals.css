@@ -4485,3 +4485,175 @@ html[data-bc-theme="dark"] .bc-auth textarea {
     font-size: 8px;
   }
 }
+
+
+
+/* ==========================================================================
+   DARK MODE REFINEMENT — TRUE BLACK + LEGIBLE COLLECTION STATUS SURFACES
+   ==========================================================================
+   Replace the earlier blue/navy cast with a neutral near-black foundation.
+   KPI fills deliberately use low-saturation semantic colors, not neon blocks.
+*/
+
+html[data-bc-theme="dark"] body:has(.bc-app-shell),
+html[data-bc-theme="dark"] .bc-app-shell,
+html[data-bc-theme="dark"] .bc-main-content,
+html[data-bc-theme="dark"] .bc-workspace {
+  background: #08090b !important;
+  color: #f4f5f7 !important;
+}
+
+html[data-bc-theme="dark"] .bc-global-header {
+  background: rgba(12, 13, 15, 0.97) !important;
+  border-bottom-color: #24262a !important;
+  box-shadow: 0 5px 24px rgba(0, 0, 0, 0.34) !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar {
+  background: #0d0e10 !important;
+  border-right-color: #25272b !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-footer {
+  background: #0d0e10 !important;
+  border-top-color: #25272b !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link:hover {
+  background: #1b1d21 !important;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-link.is-active {
+  background: #202329 !important;
+  border-color: #3b414a !important;
+  color: #eaf2ff !important;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a:hover {
+  background: #1c1e22 !important;
+  border-color: #34373d !important;
+  color: #f2f4f7 !important;
+}
+
+html[data-bc-theme="dark"] .bc-primary-nav a.is-active {
+  background: #202329 !important;
+  border-color: #414650 !important;
+  color: #f5f7fa !important;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher {
+  background: #17191d !important;
+  border-color: #34373d !important;
+}
+
+html[data-bc-theme="dark"] .bc-theme-switcher button.is-selected {
+  background: #3a3d43 !important;
+  color: #ffffff !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-2xl"][class*="border"],
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-3xl"][class*="border"],
+html[data-bc-theme="dark"] .bc-workspace :is(section, article, div)[class*="rounded-[28px]"][class*="border"] {
+  background-color: #141619 !important;
+  border-color: #303338 !important;
+  box-shadow: 0 9px 28px rgba(0, 0, 0, 0.23) !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-white/"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-[#"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-violet-950"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-violet-900"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-purple-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-fuchsia-"],
+html[data-bc-theme="dark"] .bc-workspace [class*="bg-indigo-"] {
+  background-color: #17191d !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace-guide {
+  background: #121417 !important;
+  border-color: #2c2f34 !important;
+}
+
+/* Collection summary tiles: semantic fills for quick scanning. */
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="total"] {
+  background: linear-gradient(145deg, #20242b 0%, #15181d 100%) !important;
+  border-color: #3b424d !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="paid"] {
+  background: linear-gradient(145deg, #153323 0%, #102219 100%) !important;
+  border-color: #2c704a !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="due"] {
+  background: linear-gradient(145deg, #3b2b12 0%, #261d0e 100%) !important;
+  border-color: #765b27 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="overdue"] {
+  background: linear-gradient(145deg, #3c1c22 0%, #291419 100%) !important;
+  border-color: #75404a !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="partial"] {
+  background: linear-gradient(145deg, #392a13 0%, #251c10 100%) !important;
+  border-color: #70552a !important;
+}
+
+/* Stronger labels and numerals within the colored KPI surfaces. */
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="total"] > p {
+  color: #f0f2f5 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="paid"] > p {
+  color: #a4edbd !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="due"] > p {
+  color: #ffe09a !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="overdue"] > p {
+  color: #ffb0b8 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace [data-kpi="partial"] > p {
+  color: #f4d08e !important;
+}
+
+/* Filled status pills on dashboard tables, invoice register and details. */
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-emerald-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-emerald-500/10"] {
+  background: #17452b !important;
+  border-color: #347d51 !important;
+  color: #b6f0c9 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-amber-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-amber-500/10"] {
+  background: #503910 !important;
+  border-color: #896824 !important;
+  color: #ffe4a1 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-rose-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-rose-500/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-red-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-red-500/10"] {
+  background: #4a2028 !important;
+  border-color: #85424e !important;
+  color: #ffc0c6 !important;
+}
+
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-violet-400/10"],
+html[data-bc-theme="dark"] .bc-workspace span[class*="bg-violet-500/10"] {
+  background: #35234b !important;
+  border-color: #64458a !important;
+  color: #e2cbff !important;
+}
+
+/* Keep the dashboard's small icon tiles coordinated with each KPI fill. */
+html[data-bc-theme="dark"] .bc-workspace [data-kpi] > div > span {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
