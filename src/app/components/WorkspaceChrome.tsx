@@ -211,12 +211,24 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
   const guide = showWorkspace ? getPageGuide(pathname) : null;
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("billchaser_theme_mode");
-      if (saved === "light" || saved === "dark" || saved === "system") setTheme(saved);
-    } catch {
-      // Use the system theme if storage is unavailable.
-    }
+    const loadSavedTheme = () => {
+      try {
+        const saved = window.localStorage.getItem("billchaser_theme_mode");
+        if (saved === "light" || saved === "dark" || saved === "system") {
+          setTheme(saved);
+        }
+      } catch {
+        // Use the system theme if storage is unavailable.
+      }
+    };
+
+    loadSavedTheme();
+    window.addEventListener("billchaser-theme-change", loadSavedTheme);
+    window.addEventListener("storage", loadSavedTheme);
+    return () => {
+      window.removeEventListener("billchaser-theme-change", loadSavedTheme);
+      window.removeEventListener("storage", loadSavedTheme);
+    };
   }, []);
 
   useEffect(() => {
