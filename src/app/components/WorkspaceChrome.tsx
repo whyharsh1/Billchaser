@@ -376,6 +376,7 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
           <nav aria-label="Legal links" className="flex flex-wrap items-center gap-4 text-xs">
             <Link href="/terms" className="transition hover:underline">Terms of Service</Link>
             <Link href="/privacy" className="transition hover:underline">Privacy Policy</Link>
+            <Link href="/refunds" className="transition hover:underline">Refunds &amp; Cancellations</Link>
           </nav>
         </footer>
       </div>
