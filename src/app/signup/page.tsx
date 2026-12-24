@@ -246,6 +246,13 @@ export default function SignupPage() {
               Sign in
             </Link>
           </p>
+          <p className="mt-5 text-center text-xs leading-6 text-violet-100/55">
+            By creating an account, you agree to our{" "}
+            <Link href="/terms" className="font-semibold text-violet-200 underline underline-offset-2 hover:text-white">Terms of Service</Link>
+            {" "}and acknowledge our{" "}
+            <Link href="/privacy" className="font-semibold text-violet-200 underline underline-offset-2 hover:text-white">Privacy Policy</Link>.
+            {" "}<Link href="/refunds" className="font-semibold text-violet-200 underline underline-offset-2 hover:text-white">Refunds &amp; Cancellations</Link>.
+          </p>
         </section>
 
         <p className="mt-7 text-center text-xs text-violet-200/40">
