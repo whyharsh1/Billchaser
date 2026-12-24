@@ -5,6 +5,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { getUserBillingAccess } from "../../lib/billing-access";
+import { renderBillChaserEmail } from "../../lib/email-branding";
 
 function getResendApiKey() {
   try {
@@ -255,8 +256,7 @@ if (!hasAccess) {
       from: "BillChaser Reminders <reminders@mail.billchaser.net>",
       to: [invoice.customer_email],
       subject,
-      html: `
-        <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;line-height:1.6;">
+      html: renderBillChaserEmail(`
           ${emailBody}
           ${activePaymentLink?.short_url ? `
             <p style="margin:24px 0;">
@@ -265,8 +265,7 @@ if (!hasAccess) {
               </a>
             </p>
           ` : ""}
-        </div>
-      `,
+      `),
     });
 
     if (error) throw new Error(error.message);
