@@ -251,6 +251,7 @@ export default function SignupPage() {
             <Link href="/terms" className="font-semibold text-violet-200 underline underline-offset-2 hover:text-white">Terms of Service</Link>
             {" "}and acknowledge our{" "}
             <Link href="/privacy" className="font-semibold text-violet-200 underline underline-offset-2 hover:text-white">Privacy Policy</Link>.
+            {" "}<Link href="/refunds" className="font-semibold text-violet-200 underline underline-offset-2 hover:text-white">Refunds &amp; Cancellations</Link>.
           </p>
         </section>
 
