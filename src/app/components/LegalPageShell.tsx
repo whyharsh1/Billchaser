@@ -60,6 +60,7 @@ export default function LegalPageShell({
           <nav className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
             <Link href="/terms" className="text-[#374151] hover:text-[#0877df]">Terms of Service</Link>
             <Link href="/privacy" className="text-[#374151] hover:text-[#0877df]">Privacy Policy</Link>
+            <Link href="/refunds" className="text-[#374151] hover:text-[#0877df]">Refunds &amp; Cancellations</Link>
             <Link href="/" className="text-[#374151] hover:text-[#0877df]">Home</Link>
           </nav>
         </footer>
