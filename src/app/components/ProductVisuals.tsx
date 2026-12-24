@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BrandMark from "./BrandMark";
 
 const activities = [
   { dot: "green", title: "Payment recorded for INV-2044", time: "2h ago" },
@@ -38,7 +39,7 @@ export default function ProductVisuals() {
         <div className="bc2-window-body">
           <aside className="bc2-window-sidebar">
             <div className="bc2-window-brand">
-              <span className="bc2-mini-mark">B.</span>
+              <BrandMark size="sm" className="bc2-window-brand-mark" />
               <span><strong>BillChaser</strong><small>Smart Workspace</small></span>
             </div>
             <div className="bc2-window-side-links">

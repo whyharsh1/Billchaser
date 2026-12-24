@@ -1271,16 +1271,10 @@ main.bc-marketing-dark .bc-marketing-price:hover {
   padding: 0 4px 21px;
 }
 
-.bc2-mini-mark {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: #eaf3ff;
-  color: #0071e3;
-  font-size: 17px;
-  font-weight: 800;
+.bc2-window-brand-mark {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px;
 }
 
 .bc2-window-brand strong,
