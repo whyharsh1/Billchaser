@@ -1,4 +1,4 @@
-const BILLCHASER_LOGO_URL = "https://www.billchaser.net/billchaser-mascot.webp";
+const BILLCHASER_LOGO_URL = "https://www.billchaser.net/billchaser-email-logo.jpg";
 const BILLCHASER_HOME_URL = "https://www.billchaser.net";
 
 /**
@@ -24,7 +24,7 @@ export function renderBillChaserEmail(content: string) {
                   <tr>
                     <td valign="middle" style="padding-right:12px;">
                       <a href="${BILLCHASER_HOME_URL}" style="text-decoration:none;">
-                        <img src="${BILLCHASER_LOGO_URL}" width="52" height="52" alt="BillChaser" style="display:block;width:52px;height:52px;object-fit:contain;border:0;outline:none;text-decoration:none;">
+                        <img src="${BILLCHASER_LOGO_URL}" width="112" height="86" alt="BillChaser" style="display:block;width:112px;height:86px;object-fit:contain;border:0;outline:none;text-decoration:none;">
                       </a>
                     </td>
                     <td valign="middle">
