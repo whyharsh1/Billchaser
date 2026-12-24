@@ -50,7 +50,7 @@ export default function ProductVisuals() {
               <span>⚙ <b>Settings</b></span>
             </div>
             <div className="bc2-window-account">
-              <span className="bc2-avatar">BC</span>
+              <BrandMark size="sm" className="bc2-avatar-brand" />
               <span><strong>Your workspace</strong><small>BillChaser account</small></span>
             </div>
           </aside>
