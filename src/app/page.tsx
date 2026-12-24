@@ -248,7 +248,7 @@ export default function Home() {
           <div className="bc2-footer-brand"><Brand /><p>Quietly automating invoice follow-ups for modern businesses.</p></div>
           <div><strong>Product</strong><a href="#overview">Overview</a><a href="#product">Workspace preview</a><a href="#automation">Automation</a></div>
           <div><strong>Design</strong><a href="#appearance">Light &amp; Dark</a><a href="#pricing">Pricing</a></div>
-          <div><strong>Company</strong><Link href="/login">Sign in</Link><a href="mailto:harshchaurasia076@gmail.com">Contact</a><Link href="/terms">Terms of Service</Link><Link href="/privacy">Privacy Policy</Link><button type="button" onClick={openCookieSettings}>Cookie settings</button></div>
+          <div><strong>Company</strong><Link href="/login">Sign in</Link><a href="mailto:harshchaurasia076@gmail.com">Contact</a><Link href="/terms">Terms of Service</Link><Link href="/privacy">Privacy Policy</Link><Link href="/refunds">Refunds &amp; Cancellations</Link><button type="button" onClick={openCookieSettings}>Cookie settings</button></div>
           <div className="bc2-founder-links">
             <strong>Founder</strong>
             <span>Harsh Chaurasia</span>
