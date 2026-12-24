@@ -31,6 +31,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     },
     {
+      url: `${siteUrl}/refunds`,
+      lastModified: updatedAt,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
       url: `${siteUrl}/sponsors`,
       lastModified: updatedAt,
       changeFrequency: "monthly",
