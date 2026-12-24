@@ -3658,6 +3658,48 @@ body:has(.bc-app-shell) {
   scrollbar-width: thin;
 }
 
+.bc-sidebar-brand-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  margin: 0 4px 22px;
+  padding: 11px 12px;
+  border: 1px solid #e7eaf0;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(25, 35, 50, 0.035);
+}
+
+.bc-sidebar-brand-card > span:first-child {
+  width: 42px;
+  height: 42px;
+}
+
+.bc-sidebar-brand-copy {
+  display: block;
+  min-width: 0;
+}
+
+.bc-sidebar-brand-copy strong,
+.bc-sidebar-brand-copy small {
+  display: block;
+}
+
+.bc-sidebar-brand-copy strong {
+  color: #202126;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.bc-sidebar-brand-copy small {
+  margin-top: 3px;
+  color: #68707d;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 .bc-sidebar-heading {
   margin: 0 10px 9px;
   color: #9999a1;
@@ -4229,6 +4271,20 @@ html[data-bc-theme="dark"] .bc-sidebar {
 
 html[data-bc-theme="dark"] .bc-sidebar-heading {
   color: #858d9a;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-brand-card {
+  border-color: #292d35;
+  background: #181b22;
+  box-shadow: none;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-brand-copy strong {
+  color: #f2f3f6;
+}
+
+html[data-bc-theme="dark"] .bc-sidebar-brand-copy small {
+  color: #a1a7b2;
 }
 
 html[data-bc-theme="dark"] .bc-sidebar-link {
