@@ -4,6 +4,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { Resend } from "resend";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { hasBillingAccess } from "../../lib/billing-access";
+import { renderBillChaserEmail } from "../../lib/email-branding";
 
 type ReminderRuntimeEnv = {
   CRON_SECRET?: string;
@@ -424,8 +425,7 @@ export async function GET(request: Request) {
             from: "BillChaser Reminders <reminders@mail.billchaser.net>",
             to: [invoice.customer_email],
             subject,
-            html: `
-              <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;line-height:1.6;white-space:normal;">
+            html: renderBillChaserEmail(`
                 ${body}
                 ${activePaymentLink?.short_url ? `
                   <p style="margin:24px 0;">
@@ -434,8 +434,7 @@ export async function GET(request: Request) {
                     </a>
                   </p>
                 ` : ""}
-              </div>
-            `,
+            `),
           });
 
           if (error) throw new Error(error.message);
