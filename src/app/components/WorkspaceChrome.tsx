@@ -314,6 +314,13 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
 
       <aside className={"bc-sidebar" + (mobileSidebarOpen ? " is-open" : "")} aria-label="Workspace tools">
         <div className="bc-sidebar-scroll">
+          <div className="bc-sidebar-brand-card" aria-label="BillChaser Smart Workspace">
+            <BrandMark size="sm" />
+            <span className="bc-sidebar-brand-copy">
+              <strong>BillChaser</strong>
+              <small>Smart Workspace</small>
+            </span>
+          </div>
           <p className="bc-sidebar-heading">Workspace</p>
           <Link href="/dashboard" className={pathname === "/dashboard" ? "bc-sidebar-link is-active" : "bc-sidebar-link"}>
             <span className="bc-nav-glyph" aria-hidden="true">⌂</span> Overview
@@ -338,10 +345,6 @@ export default function WorkspaceChrome({ children }: { children: ReactNode }) {
               })}
             </section>
           ))}
-        </div>
-        <div className="bc-sidebar-footer">
-          <BrandMark size="sm" />
-          <span><strong>BillChaser</strong><small>Collections workspace</small></span>
         </div>
       </aside>
 
