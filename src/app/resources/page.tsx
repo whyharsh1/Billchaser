@@ -18,6 +18,14 @@ const resources = [
     href: "/resources/how-to-automate-invoice-reminders",
     readTime: "Automation workflow guide",
   },
+  {
+    category: "SMALL BUSINESS COMPARISON",
+    title: "Manual vs Automated Invoice Reminders: Which Is Better?",
+    description:
+      "Compare the trade-offs, decide when automation makes sense and build a hybrid follow-up process that keeps people in control of exceptions.",
+    href: "/resources/manual-vs-automated-invoice-reminders",
+    readTime: "Practical comparison",
+  },
 ];
 
 const collectionStructuredData = {
