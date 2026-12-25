@@ -107,7 +107,7 @@ export default function Home() {
       <section id="overview" className="bc2-hero">
         <div className="bc2-hero-inner">
           <div className="bc2-hero-mascot"><BrandMark size="lg" /></div>
-          <h1>Invoice reminders, handled.<br /><span>Payments in view.</span></h1>
+          <h1>Invoice Reminder Software for Small Businesses<br /><span>Payments in view.</span></h1>
           <p className="bc2-hero-copy">
             BillChaser is invoice reminder software for freelancers and small businesses. Track invoices, monitor paid and partially paid balances, and schedule polite email follow-ups before and after due dates—all in one clear workspace.
           </p>
@@ -129,7 +129,7 @@ export default function Home() {
       <section id="automation" className="bc2-automation-section">
         <div className="bc2-section-heading centered">
           <p className="bc2-eyebrow">AUTOMATED FOLLOW-UPS</p>
-          <h2>Designed to feel invisible.</h2>
+          <h2>Automated invoice reminders, handled with care.</h2>
           <p className="bc2-section-description">
             A thoughtful reminder workflow that keeps you informed and your customers treated with respect.
           </p>
@@ -194,7 +194,7 @@ export default function Home() {
             A clearer way to manage invoice follow-ups
           </h2>
           <p className="mt-5 text-base leading-8 opacity-80">
-            Following up on unpaid invoices takes time, especially when due dates, partial payments and customer conversations are spread across spreadsheets and inboxes. BillChaser brings invoice records, payment status and scheduled email reminders into one workspace, so you can see what needs attention and keep a consistent process.
+            Following up on unpaid invoices takes time, especially when due dates, partial payments and customer conversations are spread across spreadsheets and inboxes. BillChaser brings invoice records, payment status and scheduled email reminders into one workspace, so you can see what needs attention and keep a consistent process. For overdue invoice follow-up, check the remaining balance, review the reminder history and use a clear next step before contacting the customer.
           </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             <div>
