@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "How to Remind Clients About Unpaid Invoices (Email Templates) | BillChaser",
+  title: "Overdue Invoice Follow-Up: Timeline and Email Templates | BillChaser",
   description:
-    "Learn when to follow up on an unpaid invoice, what to include in a polite payment reminder, and use practical email templates for due and overdue invoices.",
+    "Learn when to follow up on an overdue invoice, what to say at each stage and use practical email templates to request payment professionally.",
   alternates: {
     canonical: "/resources/how-to-remind-clients-about-unpaid-invoices",
   },
   openGraph: {
     type: "article",
-    title: "How to Remind Clients About Unpaid Invoices",
+    title: "Overdue Invoice Follow-Up: A Practical Timeline and Email Templates",
     description:
-      "A practical guide to polite invoice follow-ups, timing and ready-to-use payment reminder email templates.",
+      "A practical overdue invoice follow-up timeline, with professional email examples and advice for handling late, partial or disputed payments.",
   },
 };
 
