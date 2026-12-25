@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/pricing`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${siteUrl}/resources`, changeFrequency: "weekly", priority: 0.8 },
     {
       url: `${siteUrl}/resources/how-to-remind-clients-about-unpaid-invoices`,
       changeFrequency: "monthly",
