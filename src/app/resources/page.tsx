@@ -4,9 +4,9 @@ const siteUrl = "https://www.billchaser.net";
 const resources = [
   {
     category: "INVOICE FOLLOW-UP",
-    title: "How to Remind Clients About Unpaid Invoices",
+    title: "Overdue Invoice Follow-Up: Timing and Email Templates",
     description:
-      "Learn when to follow up, what to include in a payment reminder and how to keep the conversation professional with four editable email templates.",
+      "Use a practical overdue invoice follow-up timeline, learn what to include in each message and adapt four professional payment reminder email templates.",
     href: "/resources/how-to-remind-clients-about-unpaid-invoices",
     readTime: "Practical email examples",
   },
