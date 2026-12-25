@@ -107,9 +107,9 @@ export default function Home() {
       <section id="overview" className="bc2-hero">
         <div className="bc2-hero-inner">
           <div className="bc2-hero-mascot"><BrandMark size="lg" /></div>
-          <h1>Invoices, collected.<br /><span>Effortlessly.</span></h1>
+          <h1>Invoice reminders, handled.<br /><span>Payments in view.</span></h1>
           <p className="bc2-hero-copy">
-            Automated, polite follow-ups and a crystal-clear workspace for every dollar owed to you—crafted for calm, confident collections.
+            BillChaser is invoice reminder software for freelancers and small businesses. Track invoices, monitor paid and partially paid balances, and schedule polite email follow-ups before and after due dates—all in one clear workspace.
           </p>
           <div className="bc2-hero-actions">
             <a href="#product" className="bc2-primary-button">Explore Live <span aria-hidden="true">→</span></a>
@@ -187,6 +187,53 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="invoice-reminder-software-heading" className="mx-auto w-full max-w-6xl px-6 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl">
+          <p className="bc2-eyebrow">INVOICE REMINDER SOFTWARE</p>
+          <h2 id="invoice-reminder-software-heading" className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            A clearer way to manage invoice follow-ups
+          </h2>
+          <p className="mt-5 text-base leading-8 opacity-80">
+            Following up on unpaid invoices takes time, especially when due dates, partial payments and customer conversations are spread across spreadsheets and inboxes. BillChaser brings invoice records, payment status and scheduled email reminders into one workspace, so you can see what needs attention and keep a consistent process.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-bold">Keep every balance visible</h3>
+              <p className="mt-2 leading-7 opacity-80">Track outstanding, overdue, paid and partially paid invoices. Update payment records and review reminder activity instead of relying on scattered notes.</p>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold">Follow up at the right time</h3>
+              <p className="mt-2 leading-7 opacity-80">Set email reminders around invoice due dates and choose a delivery time that fits your time zone. Check payment status so follow-ups reflect what is still owed.</p>
+            </div>
+          </div>
+          <div className="mt-8 border-t border-current/10 pt-7">
+            <h3 className="text-xl font-bold">Invoice reminder questions</h3>
+            <div className="mt-4 space-y-4">
+              <details className="rounded-xl border border-current/10 p-4">
+                <summary className="cursor-pointer font-semibold">What is invoice reminder software?</summary>
+                <p className="mt-3 leading-7 opacity-80">Invoice reminder software helps businesses organize unpaid invoices and send payment follow-up emails on a schedule. Depending on the product, it may also track payment status, partial balances and reminder history.</p>
+              </details>
+              <details className="rounded-xl border border-current/10 p-4">
+                <summary className="cursor-pointer font-semibold">When should I send an invoice payment reminder?</summary>
+                <p className="mt-3 leading-7 opacity-80">A practical process may include a courteous note before the due date, a reminder on the due date and a follow-up after it becomes overdue. Adjust timing to your payment terms and customer relationship, and stop reminders when the balance is settled.</p>
+              </details>
+              <details className="rounded-xl border border-current/10 p-4">
+                <summary className="cursor-pointer font-semibold">Can BillChaser track partial payments?</summary>
+                <p className="mt-3 leading-7 opacity-80">Yes. BillChaser supports paid, partially paid and outstanding invoice statuses, helping you keep the remaining balance visible as payments are recorded.</p>
+              </details>
+              <details className="rounded-xl border border-current/10 p-4">
+                <summary className="cursor-pointer font-semibold">Who is BillChaser designed for?</summary>
+                <p className="mt-3 leading-7 opacity-80">BillChaser is designed for freelancers, consultants and small businesses that want a more organized way to track invoices and follow up with customers by email.</p>
+              </details>
+            </div>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/resources" className="bc2-text-link">Explore invoice follow-up guides <span aria-hidden="true">→</span></Link>
+            <Link href="/pricing" className="bc2-text-link">View plans <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>
+
       <section id="appearance" className="bc2-appearance-section">
         <div className="bc2-section-heading centered">
           <p className="bc2-eyebrow">APPEARANCE</p>
@@ -249,7 +296,7 @@ export default function Home() {
           <div><strong>Product</strong><a href="#overview">Overview</a><a href="#product">Workspace preview</a><a href="#automation">Automation</a></div>
           <div><strong>Design</strong><a href="#appearance">Light &amp; Dark</a><a href="#pricing">Pricing</a></div>
           <div><strong>Company</strong><Link href="/login">Sign in</Link><a href="mailto:harshchaurasia076@gmail.com">Contact</a><Link href="/terms">Terms of Service</Link><Link href="/privacy">Privacy Policy</Link><Link href="/refunds">Refunds &amp; Cancellations</Link><button type="button" onClick={openCookieSettings}>Cookie settings</button></div>
-          <div><strong>Resources</strong><Link href="/resources">All guides</Link><Link href="/resources/how-to-remind-clients-about-unpaid-invoices">Unpaid invoice email templates</Link><Link href="/resources/how-to-automate-invoice-reminders">Invoice reminder automation</Link></div>
+          <div><strong>Resources</strong><Link href="/resources">All guides</Link><Link href="/resources/how-to-remind-clients-about-unpaid-invoices">Unpaid invoice email templates</Link><Link href="/resources/how-to-automate-invoice-reminders">Invoice reminder automation</Link><Link href="/resources/manual-vs-automated-invoice-reminders">Manual vs automated reminders</Link></div>
           <div className="bc2-founder-links">
             <strong>Founder</strong>
             <span>Harsh Chaurasia</span>
