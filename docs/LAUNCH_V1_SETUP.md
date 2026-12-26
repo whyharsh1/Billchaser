@@ -11,6 +11,19 @@ This branch keeps BillChaser focused on invoice management and automated email r
 
 Create NEW Dodo TEST subscription products at $9/month and $89/year. The existing $5/$50 product IDs must not be reused. Update the monthly and annual product IDs in local and Cloudflare environment settings. Use separate LIVE product IDs and webhook secret for the eventual live cutover.
 
+## Supabase API keys (required for production authentication)
+
+BillChaser must use Supabase's new API key types:
+
+- Browser/client: `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, beginning with `sb_publishable_`.
+- Server/Worker: `SUPABASE_SECRET_KEY`, beginning with `sb_secret_`.
+
+Do not use the disabled legacy `anon` or `service_role` JWT keys (typically beginning with `eyJ`). Creating the new keys does not automatically update existing build variables.
+
+**Important for Cloudflare deployments:** Next.js embeds `NEXT_PUBLIC_*` values into browser assets at build time. Update `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the local build environment (normally `.env.local`) before running `npm.cmd run deploy`; changing only a Worker runtime secret does not rewrite an already-built browser bundle. Set the matching new `SUPABASE_SECRET_KEY` in Cloudflare Worker secrets as well.
+
+The `prebuild`, `prepreview`, `predeploy` and `preupload` checks now stop the command unless the local build has a valid `sb_publishable_` key. The check never prints the key value.
+
 ## 1. PDF invoice import
 
 The invoice creation page supports text-based PDF files up to 10 MB.
