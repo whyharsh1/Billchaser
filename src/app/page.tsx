@@ -305,6 +305,22 @@ export default function Home() {
           </div>
         </div>
         <div className="bc2-footer-bottom"><span>© 2026 BillChaser. All rights reserved.</span><span>Crafted with calm precision.</span><ReachCounter /></div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 24 }}>
+          <a
+            href="https://indieship.app/products/billchaser"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Featured on IndieShip"
+          >
+            <img
+              src="https://indieship.app/badges/billchaser.svg?theme=light"
+              alt="Featured on IndieShip"
+              width={260}
+              height={54}
+              loading="lazy"
+            />
+          </a>
+        </div>
       </footer>
 
       {cookieVisible && (
