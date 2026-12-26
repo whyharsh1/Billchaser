@@ -9,8 +9,6 @@ import { createClient } from "../lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
-  const supabase = createClient();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,24 +31,40 @@ export default function LoginPage() {
     setError("");
     setMessage("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = createClient();
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
+      if (loginError) {
+        if (/legacy api keys are disabled/i.test(loginError.message)) {
+          setError(
+            "BillChaser's sign-in configuration is outdated. The site is still sending a disabled Supabase legacy key. The site administrator must update the publishable key and redeploy. Your password is not the issue."
+          );
+        } else {
+          setError(loginError.message);
+        }
+        return;
+      }
+
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const safeNext =
+        requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//")
+          ? requestedNext
+          : "/dashboard";
+      router.push(safeNext);
+      router.refresh();
+    } catch (loginError) {
+      setError(
+        loginError instanceof Error
+          ? loginError.message
+          : "We couldn't sign you in. Please try again."
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const requestedNext = new URLSearchParams(window.location.search).get("next");
-    const safeNext =
-      requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//")
-        ? requestedNext
-        : "/dashboard";
-    router.push(safeNext);
-    router.refresh();
   }
 
   return (
