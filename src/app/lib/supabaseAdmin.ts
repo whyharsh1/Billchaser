@@ -35,6 +35,12 @@ function getSupabaseAdmin() {
     throw new Error("Supabase server environment variables are missing.");
   }
 
+  if (!supabaseSecretKey.startsWith("sb_secret_")) {
+    throw new Error(
+      "Supabase server key is outdated. Set SUPABASE_SECRET_KEY to the new sb_secret_ key in Cloudflare Worker secrets."
+    );
+  }
+
   let parsedUrl: URL;
   try {
     parsedUrl = new URL(supabaseUrl);
