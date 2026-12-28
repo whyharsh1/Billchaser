@@ -9,6 +9,41 @@ export default function PageViewTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (!["billchaser.net", "www.billchaser.net"].includes(window.location.hostname)) return;
+
+    const scriptId = "billchaser-seabird-analytics";
+    function syncAnalyticsConsent() {
+      let accepted = false;
+      try {
+        accepted = window.localStorage.getItem("billchaser_cookie_choice") === "accepted";
+      } catch {
+        // Fail closed when consent cannot be read.
+      }
+      const existing = document.getElementById(scriptId);
+      if (!accepted) {
+        // Removing a script cannot undo executed code; reload to stop tracking.
+        if (existing) window.location.reload();
+        return;
+      }
+      if (existing) return;
+      const script = document.createElement("script");
+      script.id = scriptId;
+      script.defer = true;
+      script.dataset.websiteId = "180v0a1e1w3r2h2a";
+      script.src = "https://tryseabird.com/js/script.js";
+      document.head.appendChild(script);
+    }
+
+    syncAnalyticsConsent();
+    window.addEventListener("billchaser-consent-changed", syncAnalyticsConsent);
+    window.addEventListener("storage", syncAnalyticsConsent);
+    return () => {
+      window.removeEventListener("billchaser-consent-changed", syncAnalyticsConsent);
+      window.removeEventListener("storage", syncAnalyticsConsent);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!pathname) return;
 
     // Count only once in this tab session. Refreshes and route changes are ignored.
