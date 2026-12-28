@@ -102,6 +102,8 @@ Before the first staging deploy:
 
 The staging checkout API permits TEST mode only when both the request hostname is `staging.billchaser.net` and the Worker has `BILLCHASER_ENV=staging`. Production hostnames require `live_mode`. Staging cron jobs are disabled so test reminders cannot be sent to customers.
 
+Copy `.env.staging.example` to `.env.staging` and fill it with the dedicated staging Supabase project credentials plus Dodo TEST credentials/product IDs. The deployment script loads this file for build-time public Supabase configuration, validates that Dodo is in TEST mode and that the staging URL is selected, then builds and deploys the separate Worker. The file is gitignored.
+
 Deploy the staging Worker from the repository root:
 
 ```powershell
