@@ -14,7 +14,8 @@
     "prebuild": "node scripts/verify-supabase-publishable-key.mjs",
     "prepreview": "node scripts/verify-supabase-publishable-key.mjs",
     "predeploy": "node scripts/verify-supabase-publishable-key.mjs",
-    "preupload": "node scripts/verify-supabase-publishable-key.mjs"
+    "preupload": "node scripts/verify-supabase-publishable-key.mjs",
+    "deploy:staging": "node scripts/deploy-staging.mjs"
   },
   "dependencies": {
     "@dodopayments/nextjs": "^0.3.10",

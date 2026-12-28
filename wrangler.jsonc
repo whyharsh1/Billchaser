@@ -27,6 +27,21 @@
 		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
 	},
+	"env": {
+		"staging": {
+			"name": "bill-chaser-staging",
+			"services": [
+				{
+					"binding": "WORKER_SELF_REFERENCE",
+					"service": "bill-chaser-staging"
+				}
+			],
+			"vars": {
+				"BILLCHASER_ENV": "staging",
+				"NEXT_PUBLIC_APP_URL": "https://staging.billchaser.net"
+			}
+		}
+	},
 	"previews": {
 		"vars": {
 			"BILLCHASER_ENV": "preview",

@@ -17,7 +17,7 @@ Prepare Dodo TEST products, webhook credentials, and the Cloudflare deployment b
 
 In Supabase Dashboard, open **SQL Editor** and run the complete migration:
 
-`supabase/migrations/20261211_dodo_trial_billing.sql`
+`supabase/migrations/20261211000100_dodo_trial_billing.sql`
 
 It adds trial claims, checkout attempts, webhook idempotency, Dodo subscription fields, a server-side entitlement function, and restrictive subscription-access policies for invoice/customer/reminder data.
 
@@ -41,7 +41,7 @@ Copy the two TEST product IDs. They are different from LIVE product IDs.
 
 Create a TEST-mode webhook endpoint:
 
-`https://www.billchaser.net/api/webhooks/dodo`
+`https://staging.billchaser.net/api/webhooks/dodo`
 
 Subscribe to these events:
 - `subscription.active`
@@ -62,7 +62,7 @@ Enable the Dodo Customer Portal and allow customers to manage/cancel subscriptio
 
 ## 4. Configure local and Cloudflare environment variables
 
-Add these variables to `.env.local`, `.dev.vars`, and `.env.cloudflare` (each file stays local and must never be committed):
+For local development, use `.env.local`. For staging builds, use `.env.staging` based on `.env.staging.example`. Add the Dodo TEST secrets and product IDs to the staging Worker in Cloudflare separately; do not add TEST credentials to the production Worker.
 
 ```dotenv
 DODO_PAYMENTS_API_KEY=YOUR_DODO_TEST_API_KEY
@@ -70,10 +70,10 @@ DODO_PAYMENTS_ENVIRONMENT=test_mode
 DODO_PAYMENTS_WEBHOOK_KEY=YOUR_DODO_TEST_WEBHOOK_SECRET
 DODO_PRODUCT_ID_MONTHLY=YOUR_DODO_TEST_MONTHLY_SUBSCRIPTION_PRODUCT_ID
 DODO_PRODUCT_ID_ANNUAL=YOUR_DODO_TEST_ANNUAL_SUBSCRIPTION_PRODUCT_ID
-NEXT_PUBLIC_APP_URL=https://www.billchaser.net
+NEXT_PUBLIC_APP_URL=https://staging.billchaser.net
 ```
 
-Do not paste secret values into GitHub, chat, screenshots, or source files. The repository's `.gitignore` excludes `.env*` files except `.env.example`.
+Do not paste secret values into GitHub, chat, screenshots, or source files. The repository's `.gitignore` excludes `.env*` files except the tracked example templates.
 
 ## 5. Test before enabling LIVE mode
 
@@ -87,22 +87,40 @@ Test in Dodo TEST mode only:
 
 Do not test with a real card while the environment is set to LIVE. Do not switch `DODO_PAYMENTS_ENVIRONMENT` to `live_mode` until test webhooks, trial cancellation, recurring renewal, and customer portal actions have all been verified.
 
-## 6. Deploy the test configuration to Cloudflare
+## 6. Isolated Cloudflare staging environment
 
-After updating the local files and applying the Supabase migration:
+Do not deploy Dodo TEST credentials to the production Worker. The repository now defines a separate Worker named `bill-chaser-staging` and a staging-only checkout guard.
+
+Before the first staging deploy:
+
+1. Create a **separate Supabase staging project**. Do not point the staging Worker at the production Supabase database.
+2. Apply the billing migration and the application's required schema migrations to that staging project only.
+3. Add the staging Supabase URL, publishable key, and service-role secret to the `bill-chaser-staging` Worker environment.
+4. Add Dodo TEST API key, TEST webhook secret, and TEST monthly/annual product IDs to the same staging Worker.
+5. In Cloudflare, attach the custom domain `staging.billchaser.net` to the `bill-chaser-staging` Worker. Do not attach it to the production Worker.
+6. Set the staging Worker variables `BILLCHASER_ENV=staging` and `NEXT_PUBLIC_APP_URL=https://staging.billchaser.net`.
+
+The staging checkout API permits TEST mode only when both the request hostname is `staging.billchaser.net` and the Worker has `BILLCHASER_ENV=staging`. Production hostnames require `live_mode`. Staging cron jobs are disabled so test reminders cannot be sent to customers.
+
+Copy `.env.staging.example` to `.env.staging` and fill it with the dedicated staging Supabase project credentials plus Dodo TEST credentials/product IDs. The deployment script loads this file for build-time public Supabase configuration, validates that Dodo is in TEST mode and that the staging URL is selected, then builds and deploys the separate Worker. The file is gitignored.
+
+Deploy the staging Worker from the repository root:
 
 ```powershell
-git pull --ff-only
-npm.cmd run preview
+npm.cmd run deploy:staging
 ```
 
-Test the billing flow locally with the Dodo TEST credentials. Then publish the same TEST configuration to Cloudflare:
+Configure a separate Dodo TEST webhook at:
 
-```powershell
-npm.cmd run deploy -- --secrets-file .env.cloudflare
-```
+`https://staging.billchaser.net/api/webhooks/dodo`
 
-For the eventual LIVE cutover, use LIVE API key, LIVE product IDs, and LIVE webhook signing secret in `.env.cloudflare`, set `DODO_PAYMENTS_ENVIRONMENT=live_mode`, and deploy. Keep TEST and LIVE credentials/products/webhook secrets separate.
+Do not reuse the production database or production Dodo webhook secret for staging.
+
+## 7. Local development and eventual LIVE cutover
+
+For local development, use Dodo TEST credentials in `.env.local` and run the app with the normal local development command. Do not point local or staging tests at the production Supabase project.
+
+Do not deploy Dodo TEST credentials to the production Worker. After staging checkout, webhook delivery, trial, cancellation, renewal and portal tests pass, prepare a separate production cutover with LIVE product IDs, LIVE API key and LIVE webhook secret. Only then set the production Worker's `DODO_PAYMENTS_ENVIRONMENT=live_mode`.
 
 ## Implementation notes
 

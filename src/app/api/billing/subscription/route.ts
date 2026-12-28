@@ -4,7 +4,7 @@ import { getDodoClient } from "../../../lib/dodo";
 import { BILLING_CONFIG, getPlanProductId, type BillingPlan } from "../../../lib/billing";
 import { hasBillingAccess } from "../../../lib/billing-access";
 
-function isDodoCheckoutEnabled() {
+function isDodoCheckoutEnabled(request: Request) {
   const configured = Boolean(
     process.env.DODO_PAYMENTS_API_KEY &&
       process.env.DODO_PAYMENTS_WEBHOOK_KEY &&
@@ -14,14 +14,27 @@ function isDodoCheckoutEnabled() {
 
   if (!configured) return false;
 
-  if (process.env.NODE_ENV === "production") {
-    return process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+  const hostname = new URL(request.url).hostname.toLowerCase();
+  const environment = process.env.DODO_PAYMENTS_ENVIRONMENT;
+  const appEnvironment = process.env.BILLCHASER_ENV;
+
+  // Staging is deliberately isolated: only the staging hostname, staging
+  // Worker, and Dodo TEST credentials may create test checkout sessions.
+  if (hostname === "staging.billchaser.net") {
+    return appEnvironment === "staging" && environment === "test_mode";
   }
 
-  return (
-    process.env.DODO_PAYMENTS_ENVIRONMENT === "test_mode" ||
-    process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode"
-  );
+  // Never permit Dodo TEST credentials or a staging Worker on production hosts.
+  if (hostname === "billchaser.net" || hostname === "www.billchaser.net") {
+    return appEnvironment !== "staging" && environment === "live_mode";
+  }
+
+  // Local development may use either provider mode for controlled testing.
+  if (process.env.NODE_ENV !== "production") {
+    return environment === "test_mode" || environment === "live_mode";
+  }
+
+  return false;
 }
 
 async function authenticateUser(request: Request) {
@@ -89,7 +102,7 @@ export async function GET(request: Request) {
         hasSubscription: Boolean(subscription),
         hasAccess,
         trialEligible: !trialAlreadyUsed,
-        checkoutEnabled: isDodoCheckoutEnabled(),
+        checkoutEnabled: isDodoCheckoutEnabled(request),
         subscription: subscription || null,
         trial: claimByUser || claimByEmail || null,
       },
@@ -123,7 +136,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your account must have a verified email address." }, { status: 400 });
   }
 
-  if (!isDodoCheckoutEnabled()) {
+  if (!isDodoCheckoutEnabled(request)) {
     return NextResponse.json(
       { error: "Subscriptions are temporarily unavailable while BillChaser completes payment-provider verification." },
       { status: 503 }

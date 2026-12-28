@@ -49,8 +49,14 @@ export default {
       return;
     }
 
+    // Staging Workers never run reminder cron jobs. Subscription testing must
+    // not send customer-facing reminder emails from the isolated test app.
+    if (env.BILLCHASER_ENV === "staging") {
+      console.warn("Reminder cron skipped: staging environments never process reminders.");
+      return;
+    }
+
     // Preview Workers must be explicitly restricted to one test invoice.
-    // This prevents a Preview cron from emailing every staging customer.
     if (env.BILLCHASER_ENV === "preview" && !env.TEST_INVOICE_ID) {
       console.warn(
         "Reminder cron skipped: set TEST_INVOICE_ID to a test invoice before enabling Preview email tests."
