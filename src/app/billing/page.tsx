@@ -167,7 +167,7 @@ export default function BillingPage() {
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">BILLING & SUBSCRIPTION</p>
           <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Your BillChaser plan</h1>
           <p className="mt-4 text-violet-100/60">
-            Review your plan details and subscription status. New subscriptions will open once payment-provider verification is complete.
+            Review your plan details and subscription status. {billing?.checkoutEnabled ? "Choose or manage your subscription securely." : "New subscriptions will open once payment-provider verification is complete."}
           </p>
         </section>
 
@@ -269,24 +269,28 @@ export default function BillingPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("monthly")}
-                  disabled={!billing?.checkoutEnabled}
+                  aria-pressed={selectedPlan === "monthly"}
+                  style={selectedPlan === "monthly" ? { border: "2px solid #0875df", boxShadow: "0 0 0 2px #0875df", backgroundColor: "rgba(8, 117, 223, 0.10)" } : { borderWidth: 2 }}
+                  disabled={working || !billing?.checkoutEnabled}
                   className={selectedPlan === "monthly"
                     ? "rounded-2xl border border-violet-300/60 bg-violet-500/20 p-5 text-left disabled:cursor-not-allowed disabled:opacity-60"
                     : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-60"}
                 >
-                  <span className="text-sm font-semibold text-violet-200">Monthly</span>
+                  <span className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-violet-200"><span>Monthly</span><span aria-hidden="true" style={{ color: selectedPlan === "monthly" ? "#0875df" : "inherit" }}>{selectedPlan === "monthly" ? "✓ Selected" : "○"}</span></span>
                   <span className="mt-2 block text-4xl font-black">$9</span>
                   <span className="text-xs text-violet-100/50">per month</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("annual")}
-                  disabled={!billing?.checkoutEnabled}
+                  aria-pressed={selectedPlan === "annual"}
+                  style={selectedPlan === "annual" ? { border: "2px solid #0875df", boxShadow: "0 0 0 2px #0875df", backgroundColor: "rgba(8, 117, 223, 0.10)" } : { borderWidth: 2 }}
+                  disabled={working || !billing?.checkoutEnabled}
                   className={selectedPlan === "annual"
                     ? "rounded-2xl border border-violet-300/60 bg-violet-500/20 p-5 text-left disabled:cursor-not-allowed disabled:opacity-60"
                     : "rounded-2xl border border-violet-300/15 bg-white/[0.025] p-5 text-left hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-60"}
                 >
-                  <span className="text-sm font-semibold text-violet-200">Annual · Best value</span>
+                  <span className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-violet-200"><span>Annual · Best value</span><span aria-hidden="true" style={{ color: selectedPlan === "annual" ? "#0875df" : "inherit" }}>{selectedPlan === "annual" ? "✓ Selected" : "○"}</span></span>
                   <span className="mt-2 block text-4xl font-black">$89</span>
                   <span className="text-xs text-violet-100/50">per year · save $19</span>
                 </button>
@@ -302,8 +306,8 @@ export default function BillingPage() {
                   : working
                     ? "Preparing secure checkout..."
                     : billing.trialEligible
-                      ? "Continue to 7-day free trial →"
-                      : "Continue to secure checkout →"}
+                      ? `Start 7-day free trial · ${selectedPlan === "annual" ? "Annual" : "Monthly"} →`
+                      : `Continue to checkout · ${selectedPlan === "annual" ? "Annual" : "Monthly"} →`}
               </button>
               <p className="mt-4 text-center text-xs leading-5 text-violet-100/40">
                 {billing?.checkoutEnabled
