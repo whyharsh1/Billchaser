@@ -15,8 +15,7 @@
     "prepreview": "node scripts/verify-supabase-publishable-key.mjs",
     "predeploy": "node scripts/verify-supabase-publishable-key.mjs",
     "preupload": "node scripts/verify-supabase-publishable-key.mjs",
-    "deploy:staging": "opennextjs-cloudflare build && wrangler deploy --env staging",
-    "cf-typegen:staging": "wrangler types --env-interface CloudflareEnv --env staging cloudflare-env.staging.d.ts"
+    "deploy:staging": "node scripts/deploy-staging.mjs"
   },
   "dependencies": {
     "@dodopayments/nextjs": "^0.3.10",
