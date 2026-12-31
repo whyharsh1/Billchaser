@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 import { decryptPaymentSecret, toProviderMinorUnits } from "../../../lib/payment-gateway";
+import { getUserBillingAccess } from "../../../lib/billing-access";
 
 async function getUser(request: Request) {
   const authorization = request.headers.get("authorization") || "";
@@ -29,6 +30,17 @@ export async function POST(request: Request) {
   }
 
   try {
+    const hasAccess = await getUserBillingAccess(user.id);
+
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error: "An active subscription or free trial is required to create payment links.",
+        },
+        { status: 403 }
+      );
+    }
+
     const [{ data: connection, error: connectionError }, { data: invoice, error: invoiceError }] =
       await Promise.all([
         supabaseAdmin

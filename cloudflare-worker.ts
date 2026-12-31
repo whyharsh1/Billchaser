@@ -7,6 +7,7 @@ type WorkerEnvironment = {
   RESEND_API_KEY?: string;
   TEST_INVOICE_ID?: string;
   BILLCHASER_ENV?: string;
+  BILLING_ALERT_EMAIL?: string;
 };
 
 type ScheduledControllerLike = {
@@ -48,6 +49,57 @@ export default {
       console.error("Reminder cron skipped: RESEND_API_KEY is not configured.");
       return;
     }
+
+         // Billing reconciliation alerts are separate
+    // from customer-facing invoice reminders.
+    if (
+      env.BILLING_ALERT_EMAIL &&
+      (
+        env.BILLCHASER_ENV === "production" ||
+        env.BILLCHASER_ENV === "staging"
+      )
+    ) {
+      const alertRequest = new Request(
+        "https://billchaser.internal/api/billing/reconciliation-alerts",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.CRON_SECRET}`,
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+
+      const alertTask = app
+        .fetch(alertRequest, env, ctx)
+        .then(async (response) => {
+          const result = await response.json() as {
+            success?: boolean;
+          };
+
+          if (!response.ok || result.success !== true) {
+            throw new Error(
+              `Billing alert processor requires attention: HTTP ${response.status}`
+            );
+          }
+
+          console.log(
+            "Billing reconciliation alert cron completed.",
+            result
+          );
+        })
+        .catch((error: unknown) => {
+          console.error(
+            "Billing reconciliation alert cron failed:",
+            error instanceof Error
+              ? error.message
+              : "Unknown error"
+          );
+        });
+
+      ctx.waitUntil(alertTask);
+    }
+
 
     // Staging Workers never run reminder cron jobs. Subscription testing must
     // not send customer-facing reminder emails from the isolated test app.

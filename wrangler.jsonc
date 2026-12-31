@@ -1,54 +1,67 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": "cloudflare-worker.ts",
-	"name": "bill-chaser",
-	"compatibility_date": "2026-12-08",
-	"compatibility_flags": [
-		"nodejs_compat",
-		"global_fetch_strictly_public"
-	],
-	"triggers": {
-		"crons": ["*/15 * * * *"]
-	},
-	"assets": {
-		"directory": ".open-next/assets",
-		"binding": "ASSETS"
-	},
-	"services": [
-		{
-			// Self-reference service binding, the service name must match the worker name
-			// see https://opennext.js.org/cloudflare/caching
-			"binding": "WORKER_SELF_REFERENCE",
-			"service": "bill-chaser"
-		}
-	],
-	"images": {
-		// Enable image optimization
-		// see https://opennext.js.org/cloudflare/howtos/image
-		"binding": "IMAGES"
-	},
-	"env": {
-		"staging": {
-			"name": "bill-chaser-staging",
-			"services": [
-				{
-					"binding": "WORKER_SELF_REFERENCE",
-					"service": "bill-chaser-staging"
-				}
-			],
-			"vars": {
-				"BILLCHASER_ENV": "staging",
-				"NEXT_PUBLIC_APP_URL": "https://staging.billchaser.net"
-			}
-		}
-	},
-	"previews": {
-		"vars": {
-			"BILLCHASER_ENV": "preview",
-			"NEXT_PUBLIC_SUPABASE_URL": "https://tdgnetetjbylcqrzgqvw.supabase.co"
-		},
-		"images": {
-			"binding": "IMAGES"
-		}
-	}
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "cloudflare-worker.ts",
+  "name": "bill-chaser",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "BILLCHASER_ENV": "production",
+    "BILLCHASER_LIVE_CHECKOUT_ENABLED": "false"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "bill-chaser"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "env": {
+    "staging": {
+      "name": "bill-chaser-staging",
+      "triggers": {
+        "crons": ["*/15 * * * *"]
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "bill-chaser-staging"
+        }
+      ],
+      "images": {
+        "binding": "IMAGES"
+      },
+      "vars": {
+        "BILLCHASER_ENV": "staging",
+        "BILLCHASER_LIVE_CHECKOUT_ENABLED": "false",
+        "NEXT_PUBLIC_APP_URL": "https://staging.billchaser.net",
+        "NEXT_PUBLIC_SUPABASE_URL": "https://tdgnetetjbylcqrzgqvw.supabase.co",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_QfBOhbTQTlD4i-hFQRFBcQ_wIZqGY52",
+        "DODO_PAYMENTS_ENVIRONMENT": "test_mode",
+        "DODO_PRODUCT_ID_MONTHLY": "pdt_0NtCMvI2DWl51ViqJOsha",
+        "DODO_PRODUCT_ID_ANNUAL": "pdt_0NtCOUTk7Hhc2G0c7StG6"
+      }
+    }
+  },
+  "previews": {
+    "vars": {
+      "BILLCHASER_ENV": "preview",
+      "BILLCHASER_LIVE_CHECKOUT_ENABLED": "false",
+      "NEXT_PUBLIC_SUPABASE_URL": "https://tdgnetetjbylcqrzgqvw.supabase.co"
+    },
+    "images": {
+      "binding": "IMAGES"
+    }
+  }
 }

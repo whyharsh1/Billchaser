@@ -47,14 +47,38 @@ if (env.NEXT_PUBLIC_APP_URL !== "https://staging.billchaser.net") {
   console.error("Refusing staging deploy: NEXT_PUBLIC_APP_URL must be https://staging.billchaser.net.");
   process.exit(1);
 }
-if (!env.NEXT_PUBLIC_SUPABASE_URL.includes("supabase.co")) {
+if (env.NEXT_PUBLIC_SUPABASE_URL !== "https://tdgnetetjbylcqrzgqvw.supabase.co") {
   console.error("Check NEXT_PUBLIC_SUPABASE_URL; staging must use a dedicated Supabase project.");
   process.exit(1);
 }
 
-const npm = process.platform === "win32" ? "npx.cmd" : "npx";
-for (const args of [["opennextjs-cloudflare", "build"], ["wrangler", "deploy", "--env", "staging"]]) {
-  const result = spawnSync(npm, args, { stdio: "inherit", env, shell: process.platform === "win32" });
+const commands = [
+  ["opennextjs/cloudflare", "dist/cli/index.js", "build"],
+  ["wrangler", "bin/wrangler.js", "deploy", "--env", "staging"],
+];
+
+for (const [packageName, entryPoint, ...args] of commands) {
+  const cliPath = resolve(
+    process.cwd(),
+    "node_modules",
+    packageName === "opennextjs/cloudflare"
+      ? "@opennextjs/cloudflare"
+      : packageName,
+    entryPoint
+  );
+
+  const result = spawnSync(
+    process.execPath,
+    [cliPath, ...args],
+    {
+      stdio: "inherit",
+      env,
+      shell: false,
+    }
+  );
+
   if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
+  }
 }
