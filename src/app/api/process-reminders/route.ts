@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { Resend } from "resend";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
-import { hasBillingAccess } from "../../lib/billing-access";
+import { hasBillingAccess, getPrelaunchUserIds } from "../../lib/billing-access";
 import { renderBillChaserEmail } from "../../lib/email-branding";
 
 type ReminderRuntimeEnv = {
@@ -155,11 +155,17 @@ export async function GET(request: Request) {
       .select("user_id, status, trial_ends_at, current_period_end, past_due_ends_at, cancel_at_period_end");
     if (subscriptionsError) throw subscriptionsError;
 
+    const prelaunchUserIds = await getPrelaunchUserIds();
+
     const entitledUserIds = new Set(
       (subscriptions || [])
         .filter((subscription) => hasBillingAccess(subscription))
         .map((subscription) => subscription.user_id)
     );
+
+    for (const userId of prelaunchUserIds) {
+      entitledUserIds.add(userId);
+    }
 
     let checked = 0;
     let sent = 0;

@@ -48,5 +48,39 @@ export async function getUserBillingAccess(userId: string): Promise<boolean> {
     .maybeSingle();
 
   if (error) throw error;
-  return hasBillingAccess(data);
+  if (hasBillingAccess(data)) return true;
+
+  return Boolean(await getPrelaunchAccess(userId));
+}
+
+
+type PrelaunchEntitlement = {
+  user_id: string;
+  expires_at: string;
+};
+
+export async function getPrelaunchAccess(
+  userId: string
+): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.rpc(
+    "billchaser_prelaunch_entitlements",
+    { p_user_id: userId }
+  );
+
+  if (error) throw error;
+
+  const rows = (data ?? []) as PrelaunchEntitlement[];
+  return rows[0]?.expires_at ?? null;
+}
+
+export async function getPrelaunchUserIds(): Promise<string[]> {
+  const { data, error } = await supabaseAdmin.rpc(
+    "billchaser_prelaunch_entitlements",
+    { p_user_id: null }
+  );
+
+  if (error) throw error;
+
+  return ((data ?? []) as PrelaunchEntitlement[])
+    .map((row) => row.user_id);
 }

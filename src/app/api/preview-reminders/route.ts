@@ -1,7 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
-import { hasBillingAccess } from "../../lib/billing-access";
+import { hasBillingAccess, getPrelaunchUserIds } from "../../lib/billing-access";
 
 function getLocalDateTime(timeZone: string) {
   const now = new Date();
@@ -57,11 +57,17 @@ export async function GET(request: Request) {
     if (error) throw error;
     if (subscriptionsError) throw subscriptionsError;
 
+    const prelaunchUserIds = await getPrelaunchUserIds();
+
     const entitledUserIds = new Set(
       (subscriptions || [])
         .filter((subscription) => hasBillingAccess(subscription))
         .map((subscription) => subscription.user_id)
     );
+
+    for (const userId of prelaunchUserIds) {
+      entitledUserIds.add(userId);
+    }
 
     const preview = [];
 

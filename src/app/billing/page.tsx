@@ -21,6 +21,9 @@ type SubscriptionData = {
 type BillingResponse = {
   hasSubscription: boolean;
   hasAccess: boolean;
+  hasSubscriptionAccess: boolean;
+  hasPrelaunchAccess: boolean;
+  prelaunchAccessUntil: string | null;
   trialEligible: boolean;
   checkoutEnabled: boolean;
   subscription: SubscriptionData | null;
@@ -178,7 +181,35 @@ export default function BillingPage() {
           <div role="alert" className="mb-6 rounded-2xl border border-rose-300/25 bg-rose-500/10 p-4 text-sm text-rose-200">{error}</div>
         ) : null}
 
-        {billing?.hasAccess && subscription ? (
+        {billing?.hasPrelaunchAccess && (
+          <section className="mb-6 rounded-3xl border border-emerald-300/20 bg-emerald-500/[0.08] p-7">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">
+              PRE-LAUNCH ACCESS
+            </p>
+            <h2 className="mt-3 text-2xl font-bold">
+              Your temporary access is active
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-violet-100/75">
+              You can continue using BillChaser during the
+              pre-launch period. Your temporary access expires on{" "}
+              <strong>
+                {formatDate(billing.prelaunchAccessUntil)}
+              </strong>.
+            </p>
+            <p className="mt-2 text-sm text-violet-100/65">
+              This is not a paid subscription and does not
+              consume your free trial.
+            </p>
+            <Link
+              href="/dashboard"
+              className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-[#180c35]"
+            >
+              Continue to dashboard
+            </Link>
+          </section>
+        )}
+
+        {billing?.hasSubscriptionAccess && subscription ? (
           <section className="rounded-3xl border border-emerald-300/20 bg-emerald-500/[0.08] p-7 sm:p-9">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>

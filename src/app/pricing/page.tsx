@@ -9,6 +9,9 @@ type BillingPlan = "monthly" | "annual";
 
 type PricingBillingStatus = {
   hasAccess: boolean;
+  hasSubscriptionAccess: boolean;
+  hasPrelaunchAccess: boolean;
+  prelaunchAccessUntil: string | null;
   checkoutEnabled: boolean;
   trialEligible: boolean;
   subscription: {
@@ -108,7 +111,11 @@ export default function PricingPage() {
     };
   }, [supabase]);
 
-  const hasAccess = billing?.hasAccess === true;
+  const hasAccess =
+    billing?.hasSubscriptionAccess === true;
+
+  const hasPrelaunchAccess =
+    billing?.hasPrelaunchAccess === true;
 
   const checkoutEnabled =
     billing?.checkoutEnabled === true;
@@ -327,6 +334,28 @@ export default function PricingPage() {
             {checkoutMessage}
           </p>
         </section>
+
+        {hasPrelaunchAccess && (
+          <section className="mb-6 rounded-3xl border border-emerald-300/20 bg-emerald-500/[0.08] p-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+              PRE-LAUNCH ACCESS
+            </p>
+            <h2 className="mt-3 text-xl font-bold">
+              Your temporary access is active
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-violet-100/75">
+              You can continue using BillChaser during
+              the pre-launch period. This is not a paid
+              membership and does not consume your free trial.
+            </p>
+            <Link
+              href="/dashboard"
+              className="mt-4 inline-flex rounded-xl bg-white px-5 py-3 font-bold text-[#180c35]"
+            >
+              Continue to dashboard
+            </Link>
+          </section>
+        )}
 
         <section className="mb-8 flex flex-col justify-between gap-5 rounded-3xl border border-violet-300/20 bg-violet-500/[0.08] p-6 sm:flex-row sm:items-center sm:p-7">
 

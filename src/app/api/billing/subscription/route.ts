@@ -8,7 +8,7 @@ import {
   isDodoCheckoutExpiredWithoutPayment,
 } from "../../../lib/dodo";
 import { BILLING_CONFIG, getPlanProductId, type BillingPlan } from "../../../lib/billing";
-import { hasBillingAccess } from "../../../lib/billing-access";
+import { hasBillingAccess, getPrelaunchAccess } from "../../../lib/billing-access";
 
 function isDodoCheckoutEnabled(request: Request) {
   const configured = Boolean(
@@ -98,7 +98,13 @@ export async function GET(request: Request) {
     if (claimByUserError) throw claimByUserError;
     if (claimByEmailError) throw claimByEmailError;
 
-    const hasAccess = hasBillingAccess(subscription);
+    const hasSubscriptionAccess = hasBillingAccess(subscription);
+    const prelaunchAccessUntil = hasSubscriptionAccess
+      ? null
+      : await getPrelaunchAccess(user.id);
+
+    const hasPrelaunchAccess = Boolean(prelaunchAccessUntil);
+    const hasAccess = hasSubscriptionAccess || hasPrelaunchAccess;
     const trialAlreadyUsed = Boolean(
       claimByUser ||
       claimByEmail ||
@@ -111,6 +117,9 @@ export async function GET(request: Request) {
         success: true,
         hasSubscription: Boolean(subscription),
         hasAccess,
+        hasSubscriptionAccess,
+        hasPrelaunchAccess,
+        prelaunchAccessUntil,
         trialEligible: !trialAlreadyUsed,
         checkoutEnabled: isDodoCheckoutEnabled(request),
         subscription: subscription || null,
