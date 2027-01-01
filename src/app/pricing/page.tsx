@@ -228,7 +228,7 @@ export default function PricingPage() {
 
     return (
       <Link
-        href={signedIn ? "/billing" : "/login"}
+        href={signedIn ? `/billing?plan=${plan}` : `/login?next=${encodeURIComponent(`/billing?plan=${plan}`)}`}
         className={`${className} bg-violet-600 text-white transition hover:bg-violet-500`}
       >
         {label}
