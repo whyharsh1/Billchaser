@@ -12,7 +12,10 @@
   },
   "vars": {
     "BILLCHASER_ENV": "production",
-    "BILLCHASER_LIVE_CHECKOUT_ENABLED": "false"
+    "BILLCHASER_LIVE_CHECKOUT_ENABLED": "false",
+    "DODO_PAYMENTS_ENVIRONMENT": "live_mode",
+    "DODO_PRODUCT_ID_MONTHLY": "pdt_0Nuzo1P7VBw72Z6fsD3Ca",
+    "DODO_PRODUCT_ID_ANNUAL": "pdt_0NuzoFOF4rlwgGWlBRksV"
   },
   "assets": {
     "directory": ".open-next/assets",
