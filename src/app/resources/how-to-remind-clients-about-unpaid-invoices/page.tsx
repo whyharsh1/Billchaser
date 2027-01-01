@@ -6,9 +6,9 @@ const pageUrl = `${siteUrl}/resources/how-to-remind-clients-about-unpaid-invoice
 const articleStructuredData = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline: "How to Remind Clients About Unpaid Invoices",
+  headline: "Overdue Invoice Follow-Up: A Practical Timeline and Email Templates",
   description:
-    "A practical guide to polite invoice follow-ups, timing and payment reminder email templates.",
+    "A practical overdue invoice follow-up timeline, with professional email examples and advice for handling late, partial or disputed payments.",
   mainEntityOfPage: pageUrl,
   author: {
     "@type": "Organization",
@@ -111,10 +111,10 @@ export default function UnpaidInvoiceGuidePage() {
 
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-violet-700">INVOICE FOLLOW-UP GUIDE</p>
         <h1 className="mt-4 text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-          How to Remind Clients About Unpaid Invoices (With Email Templates)
+          Overdue Invoice Follow-Up: A Professional Timeline and Email Templates
         </h1>
         <p className="mt-6 text-lg leading-8 text-gray-600">
-          Following up on an unpaid invoice is part of running a business. The goal is to make the next step clear without damaging a good client relationship. Use the timing tips and editable email examples below to keep your reminders professional.
+          An overdue invoice needs a clear, consistent follow-up—not a stream of repeated messages. This guide explains what to check before contacting a client, when to send each follow-up and how to keep the conversation professional while asking for a payment date. Use the editable email examples to adapt your message to the situation.
         </p>
         <p className="mt-4 text-sm text-gray-500">A practical guide for freelancers, consultants and small businesses.</p>
 
@@ -122,6 +122,7 @@ export default function UnpaidInvoiceGuidePage() {
           <h2 className="text-lg font-bold">In this guide</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-gray-700">
             <li><a href="#timing" className="underline decoration-violet-300 underline-offset-4">When to send an invoice reminder</a></li>
+            <li><a href="#overdue-timeline" className="underline decoration-violet-300 underline-offset-4">A practical overdue invoice follow-up timeline</a></li>
             <li><a href="#include" className="underline decoration-violet-300 underline-offset-4">What every reminder should include</a></li>
             <li><a href="#templates" className="underline decoration-violet-300 underline-offset-4">Four payment reminder email templates</a></li>
             <li><a href="#automation" className="underline decoration-violet-300 underline-offset-4">How to manage follow-ups consistently</a></li>
@@ -146,6 +147,35 @@ export default function UnpaidInvoiceGuidePage() {
           </ul>
           <p className="mt-5 leading-8 text-gray-700">
             Avoid sending repeated messages close together. Check the payment status before each follow-up, respect any promised payment date, and pause reminders when a client raises a genuine dispute.
+          </p>
+        </section>
+
+
+        <section id="overdue-timeline" className="mt-12 scroll-mt-8">
+          <h2 className="text-2xl font-extrabold tracking-tight">A practical overdue invoice follow-up timeline</h2>
+          <p className="mt-4 leading-8 text-gray-700">
+            The right cadence depends on the payment terms, invoice value and customer relationship. The timeline below is an example to adapt—not a legal rule or a requirement to contact every customer on each day.
+          </p>
+          <ol className="mt-5 space-y-4">
+            <li className="rounded-xl border border-black/5 bg-white p-5">
+              <h3 className="font-bold">1–3 days overdue: send a courteous first follow-up</h3>
+              <p className="mt-2 leading-7 text-gray-700">Confirm the invoice number, original due date and outstanding balance. Reattach the invoice or provide a secure link, and ask whether the client needs any information to process it.</p>
+            </li>
+            <li className="rounded-xl border border-black/5 bg-white p-5">
+              <h3 className="font-bold">7–14 days overdue: ask for a payment date</h3>
+              <p className="mt-2 leading-7 text-gray-700">Refer to the earlier message, state the amount still due and ask the customer to confirm when payment will be made. If there is a processing issue, agree on the next action and record it.</p>
+            </li>
+            <li className="rounded-xl border border-black/5 bg-white p-5">
+              <h3 className="font-bold">Around 21–30 days overdue: move to a direct conversation</h3>
+              <p className="mt-2 leading-7 text-gray-700">If email follow-ups have not resolved the issue, consider a brief phone call or a more direct written request. Keep a record of what was discussed and any payment commitment.</p>
+            </li>
+            <li className="rounded-xl border border-black/5 bg-white p-5">
+              <h3 className="font-bold">Beyond 30 days: review the agreement and decide the next step</h3>
+              <p className="mt-2 leading-7 text-gray-700">Check your contract, payment terms and applicable local rules before considering late fees, a formal demand or third-party recovery. Do not add charges or make legal threats unless you have a valid contractual and legal basis.</p>
+            </li>
+          </ol>
+          <p className="mt-5 leading-8 text-gray-700">
+            At every stage, pause routine reminders if the customer disputes the invoice, requests a statement or confirms that payment has been made. Verify the bank or payment record before marking an invoice paid.
           </p>
         </section>
 
@@ -203,6 +233,14 @@ export default function UnpaidInvoiceGuidePage() {
             <li>Keep the message courteous, specific and easy to act on.</li>
             <li>Attach or link the invoice so the client can find it quickly.</li>
             <li>Record the follow-up and pause further messages when payment or a dispute is confirmed.</li>
+          </ul>
+        </section>
+
+        <section className="mt-12 border-t border-black/10 pt-8">
+          <h2 className="text-2xl font-extrabold tracking-tight">Related invoice follow-up guides</h2>
+          <ul className="mt-4 list-disc space-y-3 pl-5 leading-7 text-violet-800">
+            <li><Link href="/resources/how-to-automate-invoice-reminders" className="underline decoration-violet-300 underline-offset-4">How to automate invoice reminders for a small business</Link></li>
+            <li><Link href="/resources/manual-vs-automated-invoice-reminders" className="underline decoration-violet-300 underline-offset-4">Manual vs automated invoice reminders: compare the workflows</Link></li>
           </ul>
         </section>
       </article>
