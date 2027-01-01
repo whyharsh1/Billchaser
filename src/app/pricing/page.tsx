@@ -167,7 +167,7 @@ export default function PricingPage() {
         ? "Manage your existing subscription securely."
         : checkoutEnabled
           ? billing?.trialEligible
-            ? "Start your 7-day free trial."
+            ? "Choose monthly with a 7-day free trial, or annual with immediate payment."
             : "Choose your subscription plan."
           : signedIn
             ? "Subscriptions opening soon."
@@ -196,7 +196,7 @@ export default function PricingPage() {
             : !signedIn
               ? "Sign in to continue"
               : checkoutEnabled
-                ? billing?.trialEligible
+                ? plan === "monthly" && billing?.trialEligible
                   ? "Start 7-day free trial"
                   : "Choose plan"
                 : "Subscriptions opening soon";
@@ -440,7 +440,7 @@ export default function PricingPage() {
             </div>
 
             <p className="mt-3 text-sm leading-6 text-violet-100/55">
-              Flexible monthly billing. All essential BillChaser features included.
+              Flexible monthly billing. Includes a 7-day free trial for eligible customers.
             </p>
 
             <ul className="mt-8 space-y-3 text-sm text-violet-50/80">
@@ -504,7 +504,7 @@ export default function PricingPage() {
             </div>
 
             <p className="mt-3 text-sm leading-6 text-violet-100/65">
-              About $7.42 per month. Save $19 compared with monthly billing.
+              About $7.42 per month. Save $19 compared with monthly billing. Billed annually at checkout, with no free trial.
             </p>
 
             <ul className="mt-8 space-y-3 text-sm text-violet-50/85">
@@ -561,8 +561,8 @@ export default function PricingPage() {
           checkoutEnabled &&
           billing?.trialEligible && (
             <section className="mx-auto mt-8 max-w-4xl rounded-2xl border border-violet-300/20 bg-violet-500/[0.07] p-5 text-sm leading-6 text-violet-100/80">
-              <strong>7-day free trial.</strong>{" "}
-              Eligible customers can try BillChaser before their first subscription payment. Review payment and renewal terms during checkout.
+              <strong>7-day monthly free trial.</strong>{" "}
+              Eligible customers can try the monthly plan before their first subscription payment. Annual membership has no free trial and is billed immediately. Review renewal terms during checkout.
             </section>
           )}
 

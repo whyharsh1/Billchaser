@@ -238,7 +238,10 @@ if (subscription?.provider_subscription_id) {
     const trialAlreadyUsed = Boolean(
       claimByUser || claimByEmail || subscription?.trial_started_at || subscription?.first_paid_at
     );
-    const trialDays = trialAlreadyUsed ? 0 : BILLING_CONFIG.trialDays;
+    const trialDays =
+      plan === "monthly" && !trialAlreadyUsed
+        ? BILLING_CONFIG.trialDays
+        : 0;
 
     // Reuse a still-valid checkout link rather than creating duplicate subscriptions.
     const { data: pending, error: pendingError } = await supabaseAdmin
@@ -252,17 +255,6 @@ if (subscription?.provider_subscription_id) {
     if (pendingError) throw pendingError;
 
        if (pending) {
-            if (
-        !pending.dodo_session_id &&
-        !pending.checkout_url &&
-        !pending.dodo_subscription_id &&
-        pending.checkout_request &&
-        pending.checkout_request_started_at
-      ) {
-        const startedAt = Date.parse(
-          pending.checkout_request_started_at
-        );
-
              if (
         pending.dodo_subscription_id &&
         pending.dodo_session_id
@@ -376,6 +368,33 @@ if (subscription?.provider_subscription_id) {
         );
       }
 
+            if (
+        !pending.dodo_session_id &&
+        !pending.checkout_url &&
+        !pending.dodo_subscription_id &&
+        pending.checkout_request &&
+        pending.checkout_request_started_at
+      ) {
+        const startedAt = Date.parse(
+          pending.checkout_request_started_at
+        );
+
+
+
+        const expectedPendingTrialDays =
+          pending.plan_interval === "monthly" && !trialAlreadyUsed
+            ? BILLING_CONFIG.trialDays
+            : 0;
+
+        if (pending.trial_days !== expectedPendingTrialDays) {
+          return NextResponse.json(
+            {
+              error:
+                "Your previous checkout uses outdated trial terms and requires verification. Please contact support before starting another checkout.",
+            },
+            { status: 409 }
+          );
+        }
 
         const elapsedMs = Date.now() - startedAt;
 
@@ -478,7 +497,8 @@ if (subscription?.provider_subscription_id) {
       if (
         noPayment &&
         isOpen &&
-        pending.plan_interval === plan
+        pending.plan_interval === plan &&
+        pending.trial_days === trialDays
       ) {
         return NextResponse.json({
           success: true,
@@ -492,7 +512,8 @@ if (subscription?.provider_subscription_id) {
       if (
         noPayment &&
         isOpen &&
-        pending.plan_interval !== plan
+        (pending.plan_interval !== plan ||
+          pending.trial_days !== trialDays)
       ) {
         await expireDodoCheckout(
           pending.dodo_session_id

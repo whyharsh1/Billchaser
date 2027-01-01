@@ -135,6 +135,10 @@ export default function BillingPage() {
   const subscription = billing?.subscription;
   const currentIsTrial = subscription?.status === "trialing";
 
+  const selectedPlanHasTrial =
+    selectedPlan === "monthly" &&
+    billing?.trialEligible === true;
+
   if (loading) {
     return (
       <main className="bc-workspace flex min-h-screen items-center justify-center bg-[#16072f] text-violet-200">
@@ -260,22 +264,26 @@ export default function BillingPage() {
               {billing?.checkoutEnabled ? (
                 <>
                   <span className="inline-flex rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
-                    {billing.trialEligible ? "7 days free" : "Trial already used"}
+                    {selectedPlanHasTrial ? "7 days free" : "Paid subscription"}
                   </span>
                   <h2 className="mt-4 text-2xl font-bold">
-                    {billing.trialEligible
-                      ? "Your first 7 days are free."
+                    {selectedPlanHasTrial
+                      ? "Your first 7 days on the monthly plan are free."
                       : "Continue with a paid subscription."}
                   </h2>
                   <p className="mt-3 text-sm leading-6 text-violet-100/70">
-                    {billing.trialEligible
-                      ? "A payment method is collected securely by Dodo Payments at checkout. You will not be charged today; the selected plan renews automatically after the 7-day trial unless you cancel before it ends."
-                      : "This account has already used its one-time free trial. Dodo Payments will collect the selected recurring plan payment at checkout. You can manage or cancel the subscription through the customer portal."}
+                    {selectedPlanHasTrial
+                      ? "A payment method is collected securely by Dodo Payments. Your monthly subscription renews automatically after the 7-day trial unless you cancel before it ends."
+                      : selectedPlan === "annual"
+                        ? "The annual plan costs $89 per year and does not include a free trial. Payment is collected at checkout. Your subscription renews annually unless cancelled."
+                        : "Dodo Payments will collect the $9 monthly subscription payment at checkout. You can manage or cancel your subscription through the customer portal."}
                   </p>
                   <p className="mt-5 text-xs leading-5 text-violet-100/45">
-                    {billing.trialEligible
+                    {selectedPlanHasTrial
                       ? "No subscription charge is taken today. The recurring charge starts after the 7-day trial."
-                      : "The one-time trial has already been used on this account. No additional free trial will be added."}
+                      : selectedPlan === "annual"
+                        ? "Annual membership is billed immediately. A 7-day free trial is available only on the monthly plan for eligible customers."
+                        : "This account is not eligible for an additional free trial."}
                   </p>
                 </>
               ) : (
@@ -309,7 +317,7 @@ export default function BillingPage() {
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-violet-200"><span>Monthly</span><span aria-hidden="true" style={{ color: selectedPlan === "monthly" ? "#0875df" : "inherit" }}>{selectedPlan === "monthly" ? "✓ Selected" : "○"}</span></span>
                   <span className="mt-2 block text-4xl font-black">$9</span>
-                  <span className="text-xs text-violet-100/50">per month</span>
+                  <span className="text-xs text-violet-100/50">per month - 7-day trial for eligible customers</span>
                 </button>
                 <button
                   type="button"
@@ -323,7 +331,7 @@ export default function BillingPage() {
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-violet-200"><span>Annual · Best value</span><span aria-hidden="true" style={{ color: selectedPlan === "annual" ? "#0875df" : "inherit" }}>{selectedPlan === "annual" ? "✓ Selected" : "○"}</span></span>
                   <span className="mt-2 block text-4xl font-black">$89</span>
-                  <span className="text-xs text-violet-100/50">per year · save $19</span>
+                  <span className="text-xs text-violet-100/50">per year · save $19 · no free trial</span>
                 </button>
               </div>
               <button
@@ -336,8 +344,8 @@ export default function BillingPage() {
                   ? "Subscriptions opening soon"
                   : working
                     ? "Preparing secure checkout..."
-                    : billing.trialEligible
-                      ? `Start 7-day free trial · ${selectedPlan === "annual" ? "Annual" : "Monthly"} →`
+                    : selectedPlanHasTrial
+                      ? "Start 7-day free trial - Monthly"
                       : `Continue to checkout · ${selectedPlan === "annual" ? "Annual" : "Monthly"} →`}
               </button>
               <p className="mt-4 text-center text-xs leading-5 text-violet-100/40">

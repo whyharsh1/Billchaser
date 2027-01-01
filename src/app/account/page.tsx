@@ -114,7 +114,7 @@ export default function AccountPage() {
           ) : null}
           <div className="mt-8 rounded-xl border border-emerald-300/20 bg-emerald-500/10 p-4">
             <p className="font-semibold text-violet-200">BillChaser subscription plans</p>
-            <p className="mt-1 text-sm text-violet-100/65">Start with a 7-day free trial, then choose $9 per month or $89 per year. Your payment method is charged after the trial unless you cancel before it ends. Manage your plan or cancellation from Billing.</p>
+            <p className="mt-1 text-sm text-violet-100/65">Eligible new customers get a 7-day free trial on the $9 monthly plan. Your payment method is charged after the trial unless you cancel before it ends. The $89 annual plan is charged immediately and does not include a free trial. Manage your plan or cancellation from Billing.</p>
             <Link href="/billing" className="mt-3 inline-flex text-sm font-semibold text-violet-200 underline underline-offset-4">Manage billing →</Link>
           </div>
         </section>
